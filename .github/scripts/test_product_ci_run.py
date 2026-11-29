@@ -392,7 +392,7 @@ class RunStepsTest(unittest.TestCase):
         steps = run.rust_steps()
         self.assertEqual([step.label for step in steps], ["playwright import boundary", "test suite"])
         self.assertEqual(steps[0].argv, ("make", "engine-playwright-imports"))
-        self.assertEqual(steps[1].argv, ("make", "cli-rust-tests"))
+        self.assertEqual(steps[1].argv, ("make", "cli-rust-tests", "CONTRACT_ENGINES=rust"))
         self.assertEqual(steps[1].counts, "cargo")
 
     def test_python_steps_run_make_cli_tests(self):
@@ -753,14 +753,16 @@ def _product_ci_jobs():
 
 
 class ProductCiRustPythonEngineTest(unittest.TestCase):
-    """The rust job can run the contract suite against the Python engine.
+    """The rust job still gives remaining Python hand-offs a checkout venv.
 
-    make cli-rust-tests starts with BLOWHORN_CONTRACT_ENGINE=python, and
-    Engine::from_env looks for the checkout's venv/bin/python. A case that names
-    the interpreter (the service dry runs print <checkout>/venv/bin/python)
-    only matches when it is that virtualenv, so the job builds product/venv
-    from engine/requirements-dev.txt instead of pointing the suite at the
-    runner's Python (BLOWHORN_CONTRACT_PYTHON), which made those cases fail.
+    The contract suite itself is Rust-engine only (CONTRACT_ENGINES=rust, as in
+    the product's ci.yml). The front door and the service parity tests still
+    start Python, and Engine::from_env looks for the checkout's venv/bin/python.
+    A case that names the interpreter (the service dry runs print
+    <checkout>/venv/bin/python) only matches when it is that virtualenv, so the
+    job builds product/venv from engine/requirements-dev.txt instead of pointing
+    the suite at the runner's Python (BLOWHORN_CONTRACT_PYTHON), which made
+    those cases fail.
     """
 
     def test_the_rust_job_gives_the_contract_suite_a_checkout_venv_with_dev_deps(self):
