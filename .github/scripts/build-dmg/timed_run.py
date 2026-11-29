@@ -214,7 +214,7 @@ def stamp() -> str:
 
 
 # The onboarding walk's public-safe marker: step id and category only.
-_ONBOARDING_WALK_FAIL = re.compile(r"^onboarding-walk step ([a-z0-9-]+) failed: ([a-z0-9-]+)$")
+_ONBOARDING_WALK_FAIL = re.compile(r"^onboarding-walk step ([a-z0-9-]+) failed: ([a-z0-9-]+(?:/[a-z0-9-]+)?)$")
 _ONBOARDING_WALK_FAILED_GATE = re.compile(r"^verify-mac-dmg: the onboarding walk failed")
 
 
