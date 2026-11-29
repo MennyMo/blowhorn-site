@@ -201,10 +201,11 @@
   color: var(--ink-wordmark);
 }
 
-// The start and quadrants headings open major sections on the docs landing
-// page: they get the full section gap above them, not the default sibling rhythm.
+// The start, quadrants, and platforms headings open major sections on the docs
+// landing page: they get the full section gap above them, not the default sibling rhythm.
 .docs-landing h2#start,
-.docs-landing h2#quadrants {
+.docs-landing h2#quadrants,
+.docs-landing h2#platforms {
   margin-top: var(--space-12);
 }
 
