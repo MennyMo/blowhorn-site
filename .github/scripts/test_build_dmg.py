@@ -503,6 +503,8 @@ class PublicLogAuditTest(unittest.TestCase):
             "onboarding-walk step account-moves-on-by-itself failed: assertion/windows-logo": "verify: gate onboarding-walk failed (exit 1): step account-moves-on-by-itself: assertion/windows-logo",
             "onboarding-walk step account-moves-on-by-itself failed: timeout/screen": "verify: gate onboarding-walk failed (exit 1): step account-moves-on-by-itself: timeout/screen",
             "onboarding-walk step account-moves-on-by-itself failed: assertion/spill-760": "verify: gate onboarding-walk failed (exit 1): step account-moves-on-by-itself: assertion/spill-760",
+            'onboarding-walk measure F07 own {"height":900,"main":0,"mainX":0,"rail":0,"page":0,"pageX":0,"inside":true}': 'onboarding-walk measure F07 own {"height":900,"main":0,"mainX":0,"rail":0,"page":0,"pageX":0,"inside":true}',
+            'onboarding-walk measure GC0b floor {"height":760,"main":12.5,"mainX":0,"rail":0,"page":2,"pageX":0,"inside":false}': 'onboarding-walk measure GC0b floor {"height":760,"main":12.5,"mainX":0,"rail":0,"page":2,"pageX":0,"inside":false}',
             "verify-mac-dmg: the onboarding walk failed (the lines above say where)": "verify: gate onboarding-walk failed (exit 1)",
             "  ok  quiet: nothing either launch started took the focus": "verify: gate quiet-windows passed (exit 0)",
             "  ok  a newly added gate the allowlist does not name yet": "verify: gate passed (exit 0)",
@@ -532,6 +534,7 @@ class PublicLogAuditTest(unittest.TestCase):
             "[onboarding-e2e] step sign-in failed: the local Cloud did not record the account (screen: You're in Blowhorn's army now, recruit) /private/tmp/x"
         ))
         self.assertIsNone(timed_run.progress_line("onboarding-walk step chrome-profile failed: launch /private/tmp/x"))
+        self.assertIsNone(timed_run.progress_line('onboarding-walk measure F07 own {"height":900,"main":0,"mainX":0,"rail":0,"page":0,"pageX":0,"inside":true} /private/tmp/x'))
         self.assertIsNone(timed_run.progress_line("/private/tmp/Blowhorn.dmg: rejected"))
         self.assertEqual(
             timed_run.progress_line("/private/tmp/Blowhorn.dmg: rejected source=Unnotarized Developer ID"),

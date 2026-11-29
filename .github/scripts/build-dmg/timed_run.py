@@ -7,7 +7,8 @@ and the elapsed time, and the few progress lines that `progress_line` lets
 through (release phase headers, notarization submission id and status, each
 DMG-verify static gate's public name with pass or fail and exit code, a short
 sanitized reason when a known Gatekeeper or stapler phrase is safe to show,
-and on a failure which build sub-step failed, its exit code and the failing
+the onboarding walk's intro-fit measurements (screen id, own or floor, and
+numeric overflow only), and on a failure which build sub-step failed, its exit code and the failing
 test file names; never the tool output, a path, a team id, a token or a value).
 On timeout the whole process group is killed and the phase fails with a clear
 message instead of running into the job's timeout.
@@ -48,6 +49,19 @@ _PROGRESS = (
     # names where the DMG verification stopped, from the product's fixed
     # stage names only.
     (re.compile(r"\s*verify-timing (static-gates|packaged-smoke|onboarding-walk) \d{1,16} \d{1,16} (ok|failed)"), "verify stage {0}: {1}"),
+    # The walk's intro-fit measure (F07 at the window's height, GC0b with the
+    # help tip open, each at own and at the 760 px floor). Fixed labels and a
+    # numeric JSON body only; page text cannot pass.
+    (
+        re.compile(
+            r'\s*onboarding-walk measure (F07|GC0b) (own|floor) '
+            r'(\{"height":-?\d+(?:\.\d+)?,"main":-?\d+(?:\.\d+)?,'
+            r'"mainX":-?\d+(?:\.\d+)?,"rail":-?\d+(?:\.\d+)?,'
+            r'"page":-?\d+(?:\.\d+)?,"pageX":-?\d+(?:\.\d+)?,'
+            r'"inside":(?:true|false)\})'
+        ),
+        "onboarding-walk measure {0} {1} {2}",
+    ),
 )
 
 # Product "  ok  <sentence>" lines, mapped by a fixed prefix of the sentence
