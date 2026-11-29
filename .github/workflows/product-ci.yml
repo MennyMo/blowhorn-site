@@ -226,11 +226,14 @@ jobs:
           path: product
           persist-credentials: false
 
-      # The contract suite runs every case against the Python engine too
-      # (make cli-rust-tests), and a case that names the interpreter (the service
-      # dry runs print <checkout>/venv/bin/python) expects the checkout's own
-      # virtualenv, as the harness's "no virtualenv in the checkout" refusal says.
-      # So the engine dependencies go into product/venv, not the runner's Python.
+      # The contract suite runs against the Rust engine only (run.py passes
+      # CONTRACT_ENGINES=rust to make cli-rust-tests, matching the product's
+      # ci.yml). The checkout venv is still required: the front door still
+      # starts Python for remaining hand-offs, and a case that names the
+      # interpreter (the service dry runs print <checkout>/venv/bin/python)
+      # expects the checkout's own virtualenv, as the harness's "no virtualenv
+      # in the checkout" refusal says. So the engine dependencies go into
+      # product/venv, not the runner's Python.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
