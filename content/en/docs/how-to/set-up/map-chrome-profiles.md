@@ -121,6 +121,18 @@ never a saved password, never a cookie's value except GitHub's
 Blowhorn account may be shown on the step for recognition; they are never
 treated as permission to post.
 
+## Troubleshooting validation errors
+
+If you encounter a validation error during Chrome profile discovery that mentions "missing lastName" or other missing fields, it means the system could not match your Chrome profile's account information with your organization's member data. The exact cause is still under investigation, and the error can appear intermittently.
+
+**To resolve this:**
+
+1. Click **Discover** again in the Confirm troops step to refresh the member data
+2. If the error persists, try logging out of Blowhorn and signing back in to refresh your local data
+3. Ensure your Chrome profile's account information (name, email) exactly matches your organization member record
+
+If the error appears, these steps usually let you continue setup. If it keeps appearing, please report it with the steps you tried.
+
 ## Before you start
 
 - Your account is reachable from this computer: `blowhorn store` says so. The
