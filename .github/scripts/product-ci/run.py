@@ -27,7 +27,7 @@ That ciphertext is the one thing product-ci.yml uploads, as a short-lived
 artifact; the upload directory never holds the plaintext log or a copy of it.
 Read it with `make product-ci-log RUN=<run id> SUITE=<suite>`.
 
-Usage: run.py --product DIR --log FILE [--encrypted-dir DIR] python|desktop|rust
+Usage: run.py --product DIR --log FILE [--encrypted-dir DIR] desktop|rust
 Exit status: 0 when every step passed, else the failing step's status.
 To see why a step failed, decrypt the log artifact, or run the same suite
 locally in the product checkout (`make tests`).
@@ -114,28 +114,6 @@ class Step:
     counts: str = ""  # "pytest" or "vitest": parse that runner's summary
 
 
-def python_suite_workers() -> int:
-    """Cores this dedicated runner should give pytest-xdist: every core, at least 2."""
-    return max(2, os.cpu_count() or 2)
-
-
-def python_steps(python: str) -> list[Step]:
-    """The Python job of the product's own ci.yml, step for step."""
-    return [
-        Step("install dependencies", (python, "-m", "pip", "install", "--disable-pip-version-check",
-                                      "-r", "engine/requirements-dev.txt"), timeout_s=600),
-        # The product's own CI runs `make cli-tests`. Its default PYTEST_WORKERS
-        # is half the cores, which is 1 (no xdist) on a 2-core runner, and a
-        # single pytest process hits the 900 s timeout. This job is a dedicated
-        # runner, so use every core, and at least 2 so xdist is on.
-        Step("test suite", ("timeout", "-s", "ABRT", "900", "make", "cli-tests",
-                            f"PYTHON={python} -u",
-                            "PYTEST_ARGS=tests/ -q -rfE -o faulthandler_timeout=300",
-                            f"PYTEST_WORKERS={python_suite_workers()}"),
-             timeout_s=960, counts="pytest"),
-    ]
-
-
 def rust_steps() -> list[Step]:
     """The Rust engine's own gates, as the product's make targets name them.
 
@@ -144,7 +122,8 @@ def rust_steps() -> list[Step]:
     script behind it, so the gate cannot drift from the product again.
     `make cli-rust-tests CONTRACT_ENGINES=rust` is the Rust engine tests in the product
     checkout, matching the product's own ci.yml: the contract suite runs against the Rust
-    engine only. The Python-engine half stays on local `make contract-tests` / `make tests`.
+    engine only. CONTRACT_ENGINES=rust is passed explicitly so a product commit from before
+    the product made it the default still runs no Python.
     Live Google Chrome tests in that suite skip when Chrome is not installed.
     """
     return [
@@ -382,16 +361,13 @@ def run_steps(steps: list[Step], product: Path, log: Path, out=sys.stdout, *,
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("suite", choices=("python", "desktop", "rust"))
+    parser.add_argument("suite", choices=("desktop", "rust"))
     parser.add_argument("--product", required=True, type=Path, help="the product repository checkout")
     parser.add_argument("--log", required=True, type=Path, help="private log file, never printed")
     parser.add_argument("--encrypted-dir", type=Path,
                         help="on a failure, write the log's age ciphertext here (the workflow uploads it)")
-    parser.add_argument("--python", default=sys.executable)
     args = parser.parse_args(argv)
-    if args.suite == "python":
-        steps = python_steps(args.python)
-    elif args.suite == "desktop":
+    if args.suite == "desktop":
         steps = desktop_steps()
     else:
         steps = rust_steps()

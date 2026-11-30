@@ -57,7 +57,7 @@ class Kind:
         return f"make {self.make_target} RUN={run_arg} {self.make_var}={name}"
 
 
-PRODUCT_CI = Kind("product-ci", ("python", "desktop", "rust"), "product-ci-log", "SUITE")
+PRODUCT_CI = Kind("product-ci", ("desktop", "rust"), "product-ci-log", "SUITE")
 BUILD_DMG = Kind("build-dmg", ("signed", "adhoc"), "build-dmg-log", "JOB")
 KINDS = {kind.prefix: kind for kind in (PRODUCT_CI, BUILD_DMG)}
 

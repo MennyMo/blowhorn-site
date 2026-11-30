@@ -156,7 +156,7 @@ team Secrets spreadsheet (row "ci-log age key"). A maintainer who holds it reads
 a log with:
 
 ```bash
-make product-ci-log RUN=<run id> SUITE=python   # KEY=<identity file>, default ~/.config/blowhorn/ci-log.agekey
+make product-ci-log RUN=<run id> SUITE=rust     # KEY=<identity file>, default ~/.config/blowhorn/ci-log.agekey
 ```
 
 Logs written before the recipient changed on 2026-11-30 were encrypted to the
