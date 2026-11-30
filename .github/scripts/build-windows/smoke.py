@@ -21,6 +21,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -157,6 +158,72 @@ def claimed_report_tick(engine, env, root):
         stand.stop()
 
 
+def resident_service(engine, env, root):
+    """The resident `service run` the sign-in task starts: it must start, run a pass and write its state.
+
+    Against the loopback stand-in Cloud (`tick_stub`): the service claims and runs the one due report row in its
+    first pass, which the stand-in sees released, and writes its `state.json`. Then it is stopped. Only labels and
+    ok or failed leave here.
+    """
+    home = root / "service-home"
+    cloud = home / "cloud"
+    cloud.mkdir(parents=True, exist_ok=True)
+    (cloud / "desktop-connection.json").write_text(json.dumps(tick_stub.CONNECTION))
+    logs = root / "service-logs"
+    stand = tick_stub.Stand().start()
+    service_env = dict(
+        env,
+        BLOWHORN_CLOUD_API_BASE=stand.base,
+        BLOWHORN_CLOUD_TOKEN="smoke-token",
+        BLOWHORN_CLOUD_ORGANIZATION=tick_stub.ORGANIZATION,
+        BLOWHORN_CLOUD_CONFIG_DIR=str(cloud),
+        BLOWHORN_HOST_NAME="smoke",
+        BLOWHORN_REPORT_ANALYTICS_DIR=str(root / "service-analytics"),
+        BLOWHORN_REPORT_PROFILE_CACHE_DIR=str(root / "service-profiles"),
+        BLOWHORN_NO_PLATFORM_HOSTS="1",
+    )
+    child = None
+    ran = False
+    state = False
+    why = ""
+    try:
+        child = subprocess.Popen(
+            [str(engine), "service", "run", "--log-dir", str(logs)],
+            env=service_env,
+            cwd=root,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        deadline = time.monotonic() + 120
+        while time.monotonic() < deadline:
+            if stand.released():
+                ran = True
+            state = any(logs.rglob("state.json")) if logs.exists() else False
+            if ran and state:
+                break
+            code = child.poll()
+            if code is not None:
+                why = f"exit {code & 0xFFFFFFFF:#x}"
+                break
+            time.sleep(1)
+        if not (ran and state) and not why:
+            why = "no pass within 120s"
+    except (OSError, ValueError) as error:
+        why = type(error).__name__
+    finally:
+        if child is not None and child.poll() is None:
+            child.terminate()
+            try:
+                child.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                child.kill()
+        stand.stop()
+    print(f"smoke: service run claims and runs a pass: {'ok' if ran else 'failed (' + why + ')'}")
+    print(f"smoke: service run wrote its state: {'ok' if state else 'failed (' + why + ')'}")
+    return ran and state
+
+
 def main(installer):
     root = Path(tempfile.mkdtemp(prefix="blowhorn-smoke-"))
     app = root / "app"
@@ -231,6 +298,7 @@ def main(installer):
         print(f"smoke: schedule tick heartbeat: {'ok' if beat else 'failed'}")
         results.append(beat)
         results.append(claimed_report_tick(engine, env, root))
+        results.append(resident_service(engine, env, root))
         # `report`, the one command a Windows pass can run as a job: with no data it writes an empty dashboard into a
         # throwaway folder and opens nothing (--no-open), exiting 0 with a JSON document.
         report_env = dict(env, BLOWHORN_REPORT_ANALYTICS_DIR=str(root / "analytics"), BLOWHORN_REPORT_PROFILE_CACHE_DIR=str(root / "profiles"))
