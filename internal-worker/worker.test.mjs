@@ -216,11 +216,11 @@ const fleetDb = (byKind, seen = []) => ({
 const fleetEnv = (byKind, seen) => ({ ...env, FLEET_DB: fleetDb(byKind, seen) });
 
 test('fleet page without a token is denied', async () =>
-  assert.equal(await status(adminReq('/engineering/fleet/'), fleetEnv({ disk: [diskSnap] })), 403));
+  assert.equal(await status(adminReq('/fleet/'), fleetEnv({ disk: [diskSnap] })), 403));
 test('fleet page without a database fails closed', async () =>
-  assert.equal((await handle(authed('/engineering/fleet/'), env, certsFetch)).status, 503));
+  assert.equal((await handle(authed('/fleet/'), env, certsFetch)).status, 503));
 test('fleet page renders the latest snapshots in Central time', async () => {
-  const res = await handle(authed('/engineering/fleet/'), fleetEnv({ disk: [diskSnap], workload: [workloadSnap] }), certsFetch);
+  const res = await handle(authed('/fleet/'), fleetEnv({ disk: [diskSnap], workload: [workloadSnap] }), certsFetch);
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('cache-control'), 'no-store');
   const html = await res.text();
@@ -235,7 +235,7 @@ test('fleet page renders the latest snapshots in Central time', async () => {
 });
 test('fleet page flags a snapshot older than two runs as stale', async () => {
   const old = { ...diskSnap, collected_at: '2020-01-01T00:00:00Z' };
-  const html = await (await handle(authed('/engineering/fleet/'), fleetEnv({ disk: [old] }), certsFetch)).text();
+  const html = await (await handle(authed('/fleet/'), fleetEnv({ disk: [old] }), certsFetch)).text();
   assert.match(html, /Stale: the cron has missed at least two runs/);
 });
 test('fleet page preserves row collected_at when body does not repeat it', async () => {
@@ -248,7 +248,7 @@ test('fleet page preserves row collected_at when body does not repeat it', async
       }),
     }),
   };
-  const html = await (await handle(authed('/engineering/fleet/'), { ...env, FLEET_DB: db }, certsFetch)).text();
+  const html = await (await handle(authed('/fleet/'), { ...env, FLEET_DB: db }, certsFetch)).text();
   assert.match(html, /Stale: the cron has missed at least two runs/);
   assert.match(html, /Collected Dec 31, 6:00 PM CST/);
 });
@@ -260,18 +260,18 @@ test('fleet page ignores array snapshot body', async () => {
       }),
     }),
   };
-  const html = await (await handle(authed('/engineering/fleet/'), { ...env, FLEET_DB: db }, certsFetch)).text();
+  const html = await (await handle(authed('/fleet/'), { ...env, FLEET_DB: db }, certsFetch)).text();
   assert.match(html, /No workload snapshot yet/);
   assert.match(html, /No disk snapshot yet/);
 });
 test('fleet page says so when there is no data yet', async () => {
-  const html = await (await handle(authed('/engineering/fleet/'), fleetEnv({}), certsFetch)).text();
+  const html = await (await handle(authed('/fleet/'), fleetEnv({}), certsFetch)).text();
   assert.match(html, /No workload snapshot yet/);
   assert.match(html, /No disk snapshot yet/);
 });
 test('fleet data.json returns latest and history, window clamped to 90 days', async () => {
   const seen = [];
-  const res = await handle(authed('/engineering/fleet/data.json?days=999'), fleetEnv({ disk: [diskSnap], workload: [workloadSnap] }, seen), certsFetch);
+  const res = await handle(authed('/fleet/data.json?days=999'), fleetEnv({ disk: [diskSnap], workload: [workloadSnap] }, seen), certsFetch);
   assert.equal(res.status, 200);
   const body = await res.json();
   assert.equal(body.days, 90);
@@ -281,16 +281,16 @@ test('fleet data.json returns latest and history, window clamped to 90 days', as
 });
 test('fleet CSVs flatten one row per machine or teammate', async () => {
   const e = fleetEnv({ disk: [diskSnap], workload: [workloadSnap] });
-  const disk = await (await handle(authed('/engineering/fleet/disk.csv'), e, certsFetch)).text();
+  const disk = await (await handle(authed('/fleet/disk.csv'), e, certsFetch)).text();
   assert.match(disk, /^collected_at,name,reachable,/);
   assert.equal(disk.trim().split('\n').length, 3);
-  const wl = await (await handle(authed('/engineering/fleet/workload.csv'), e, certsFetch)).text();
+  const wl = await (await handle(authed('/fleet/workload.csv'), e, certsFetch)).text();
   assert.match(wl, /2026-11-05T02:47:40Z,alice,alice-bot,muse-bot/);
   assert.match(wl, /yi,yi-bot,muse-bot/);
 });
 test('fleet database errors fail closed', async () => {
   const e = { ...env, FLEET_DB: { prepare: () => ({ bind: () => ({ all: async () => { throw new Error('d1'); } }) }) } };
-  assert.equal((await handle(authed('/engineering/fleet/'), e, certsFetch)).status, 503);
+  assert.equal((await handle(authed('/fleet/'), e, certsFetch)).status, 503);
 });
 
 const ipEnv = { ...env, ALLOWED_IP_RANGES: '192.0.2.1/32,2001:db8:0:73::7/128' };
@@ -317,10 +317,17 @@ test('ipAllowed matches CIDR prefixes and rejects garbage', () => {
   assert.equal(ipAllowed('1:2::3::4', ['::/0']), false);
 });
 
-test('old fleet path redirects permanently to /engineering/fleet/', async () => {
-  const res = await handle(authed('/internal/fleet/disk.csv?days=3'), fleetEnv({}), certsFetch);
-  assert.equal(res.status, 301);
-  assert.equal(new URL(res.headers.get('location')).pathname + new URL(res.headers.get('location')).search, '/engineering/fleet/disk.csv?days=3');
+test('old fleet paths redirect permanently to /fleet/', async () => {
+  const loc = (res) => new URL(res.headers.get('location')).pathname + new URL(res.headers.get('location')).search;
+  const internal = await handle(authed('/internal/fleet/disk.csv?days=3'), fleetEnv({}), certsFetch);
+  assert.equal(internal.status, 301);
+  assert.equal(loc(internal), '/fleet/disk.csv?days=3');
+  const engineering = await handle(authed('/engineering/fleet/data.json?days=2'), fleetEnv({}), certsFetch);
+  assert.equal(engineering.status, 301);
+  assert.equal(loc(engineering), '/fleet/data.json?days=2');
+  const slash = await handle(authed('/fleet'), fleetEnv({}), certsFetch);
+  assert.equal(slash.status, 301);
+  assert.equal(loc(slash), '/fleet/');
 });
 
 
@@ -343,7 +350,7 @@ test('sortWorkloadTeammates keeps input order on equal Done 24h', () => {
 });
 
 test('fleet workload table defaults to Done 24h descending in HTML order', async () => {
-  const html = await (await handle(authed('/engineering/fleet/'), fleetEnv({ disk: [diskSnap], workload: [workloadSnap] }), certsFetch)).text();
+  const html = await (await handle(authed('/fleet/'), fleetEnv({ disk: [diskSnap], workload: [workloadSnap] }), certsFetch)).text();
   assert.match(html, /data-fleet="workload"/);
   const body = html.match(/data-fleet="workload"[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/);
   assert.ok(body, 'workload tbody present');
@@ -359,7 +366,7 @@ test('fleet sort script defaults to Done 24h descending and keeps a chosen sort'
 });
 
 test('fleet page tables get sortable headers', async () => {
-  const html = await (await handle(authed('/engineering/fleet/'), fleetEnv({ disk: [diskSnap], workload: [workloadSnap] }), certsFetch)).text();
+  const html = await (await handle(authed('/fleet/'), fleetEnv({ disk: [diskSnap], workload: [workloadSnap] }), certsFetch)).text();
   assert.match(html, /<script>[\s\S]*aria-sort[\s\S]*<\/script>/);
   assert.match(html, /data-v="/);
 });
@@ -400,7 +407,7 @@ test('fleet sort script normalizes storage units and disk table embeds byte keys
   assert.match(FLEET_SORT_JS, /\[kmgt]\?b/i);
 
   const e = fleetEnv({ disk: [diskSnap], workload: [workloadSnap] });
-  const html = await (await handle(authed('/engineering/fleet/'), e, certsFetch)).text();
+  const html = await (await handle(authed('/fleet/'), e, certsFetch)).text();
   assert.match(html, /data-v="45000000000"/);
   assert.match(html, /data-v="500000000000"/);
 });
@@ -421,13 +428,13 @@ test('internal responses include security headers for MIME, frame and referrer p
   assert.equal(assetRes.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
 
   // Authenticated fleet dashboard
-  const fleetRes = await handle(authed('/engineering/fleet/'), e, certsFetch);
+  const fleetRes = await handle(authed('/fleet/'), e, certsFetch);
   assert.equal(fleetRes.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(fleetRes.headers.get('x-frame-options'), 'DENY');
   assert.equal(fleetRes.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
 
   // Authenticated fleet CSV export
-  const csvRes = await handle(authed('/engineering/fleet/disk.csv'), e, certsFetch);
+  const csvRes = await handle(authed('/fleet/disk.csv'), e, certsFetch);
   assert.equal(csvRes.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(csvRes.headers.get('x-frame-options'), 'DENY');
   assert.equal(csvRes.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
