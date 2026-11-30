@@ -81,6 +81,7 @@ environment variables.
 | `defaults.typing_micro_pause_chance_pct`, `defaults.typing_micro_pause_min_ms`, `defaults.typing_micro_pause_max_ms`, `defaults.typing_long_pause_min_chars`, `defaults.typing_long_pause_max_chars`, `defaults.typing_long_pause_min_ms`, `defaults.typing_long_pause_max_ms` | `BLOWHORN_TYPING_MICRO_PAUSE_CHANCE_PCT`, `BLOWHORN_TYPING_MICRO_PAUSE_MIN_MS`, `BLOWHORN_TYPING_MICRO_PAUSE_MAX_MS`, `BLOWHORN_TYPING_LONG_PAUSE_MIN_CHARS`, `BLOWHORN_TYPING_LONG_PAUSE_MAX_CHARS`, `BLOWHORN_TYPING_LONG_PAUSE_MIN_MS`, `BLOWHORN_TYPING_LONG_PAUSE_MAX_MS` | 7, 50, 220, 45, 85, 350, 1250 | Short hesitations between keys and longer pauses every so many keys. Playwright only: the extension driver sends one key per message and runs no pause plan (see below) |
 | `defaults.typing_allow_mistakes`, `defaults.typing_mistake_rate_pct`, `defaults.typing_max_mistakes_per_entry`, `defaults.typing_mistake_min_text_length`, `defaults.typing_mistake_delay_min_ms`, `defaults.typing_mistake_delay_max_ms`, `defaults.typing_mistake_pause_min_ms`, `defaults.typing_mistake_pause_max_ms` | `BLOWHORN_TYPING_ALLOW_MISTAKES`, `BLOWHORN_TYPING_MISTAKE_RATE_PCT`, `BLOWHORN_TYPING_MAX_MISTAKES_PER_ENTRY`, `BLOWHORN_TYPING_MISTAKE_MIN_TEXT_LENGTH`, `BLOWHORN_TYPING_MISTAKE_DELAY_MIN_MS`, `BLOWHORN_TYPING_MISTAKE_DELAY_MAX_MS`, `BLOWHORN_TYPING_MISTAKE_PAUSE_MIN_MS`, `BLOWHORN_TYPING_MISTAKE_PAUSE_MAX_MS` | on, 3, 4, 20, 55, 170, 80, 350 | Whether a typed entry may include a wrong key that is then corrected, how often, and the pauses around the correction. Playwright only, never on sign-in (see below) |
 | `defaults.pointer_click_hold_min_ms`, `defaults.pointer_click_hold_max_ms`, `defaults.pointer_key_dwell_min_ms`, `defaults.pointer_key_dwell_max_ms`, `defaults.pointer_hover_pause_min_ms`, `defaults.pointer_hover_pause_max_ms` | `BLOWHORN_POINTER_CLICK_HOLD_MIN_MS`, `BLOWHORN_POINTER_CLICK_HOLD_MAX_MS`, `BLOWHORN_POINTER_KEY_DWELL_MIN_MS`, `BLOWHORN_POINTER_KEY_DWELL_MAX_MS`, `BLOWHORN_POINTER_HOVER_PAUSE_MIN_MS`, `BLOWHORN_POINTER_HOVER_PAUSE_MAX_MS` | 40, 140, 25, 90, 50, 250 | How long a click stays held, how long a key stays pressed, and the pause after the pointer arrives before a click, all in milliseconds (see below) |
+| `defaults.humanisation_mode` | `BLOWHORN_HUMANISATION_MODE` | `v1` | How typing, the pointer and scrolling are paced from the dials above: `v1` as Blowhorn has always paced them, or `v2`, shaped more like a person's, with anything a person could not do refused (see below) |
 | `defaults.logs.directory` | `BLOWHORN_LOG_DIR` | `data/logs/` in the checkout | Where daily logs go |
 | `defaults.logs.retention_days` | `BLOWHORN_LOG_RETENTION_DAYS` | 30 | Days of daily logs kept; 0 keeps all |
 | `defaults.diagnostics.enabled` | `BLOWHORN_DIAGNOSTICS_ENABLED` | on | Queue and send anonymous failure reports (see [Failure reports](/docs/explanation/your-data/#failure-reports)); off means nothing is queued or sent, and the Send failure reports switch in Posture is the same choice. Only an on word (`1`, `true`, `yes`, `y` or `on`, in any case) turns them on; anything else written there (`false`, `0`, an empty value) turns them off |
@@ -226,6 +227,7 @@ These dials are not preset values: no preset sets a typing delay or a click hold
 | Typing pauses | [#typing-pauses](#typing-pauses) |
 | Typing mistakes | [#typing-mistakes](#typing-mistakes) |
 | Pointer timing | [#pointer-timing](#pointer-timing) |
+| Humanisation mode | [#humanisation-mode](#humanisation-mode) |
 
 ### Typing delay
 
@@ -242,6 +244,16 @@ Whether a typed entry may include a wrong key that is then corrected (`defaults.
 ### Pointer timing
 
 How long a click stays held (`defaults.pointer_click_hold_min_ms` to `defaults.pointer_click_hold_max_ms`, 40 to 140 milliseconds), how long a key stays pressed when a driver sends press and release as two events (`defaults.pointer_key_dwell_min_ms` to `defaults.pointer_key_dwell_max_ms`, 25 to 90 milliseconds), and the pause after the pointer arrives before a click (`defaults.pointer_hover_pause_min_ms` to `defaults.pointer_hover_pause_max_ms`, 50 to 250 milliseconds). The hover pause is shared by both drivers; the hold and dwell apply where a driver sends the two events, and Playwright's own click and keyboard type keep their own gaps.
+
+### Humanisation mode
+
+`defaults.humanisation_mode` (`BLOWHORN_HUMANISATION_MODE`) chooses how the dials above become keystrokes, pointer moves and scrolls. `v1`, the built-in, paces them as Blowhorn always has. `v2` reads the same dials and shapes them more like a person's:
+
+- **Typing** keeps the speed the delay band and the target duration set, but the gap between two keys varies the way a person's does: common letter pairs come faster, a shifted key or two keys under one finger slower, a word now and then in a quick burst. Thinking pauses (the long-pause band) come between words, mostly after a sentence ends. Mistakes keep the mistake dials' rate and cap, and are of several kinds (a neighbouring key, two keys swapped, an extra key, a key left out), sometimes noticed a key or two later and corrected with Backspace.
+- **The pointer** reaches a target in the time a hand takes for that distance, sometimes passes it and comes back, and rests on it for the hover band (sometimes a little longer, as if reading) before the click, drifting a pixel or two.
+- **Scrolling** to bring something into view turns the wheel in slowing steps with a pause to read between them, instead of one jump, and sometimes scrolls a little past and back. When the wheel cannot bring it (it sits in a panel of its own, or off to one side), the page's own scroll finishes the job. A click on something off screen still brings it into view in one step.
+
+`v2` also refuses, by name, an act no person could make: keys typed faster or more evenly than any hand types (a delay band of about 22 milliseconds a key or less is refused for any entry of nine keys or more, rather than typed), a pointer that jumps, or a press on a point that no longer hits what was aimed at. Nothing is typed or pressed, that item of work fails, and nothing is retried. `v2` applies to runs the Rust engine drives; leave it at `v1` unless you mean to try it.
 
 ## Approval mode
 

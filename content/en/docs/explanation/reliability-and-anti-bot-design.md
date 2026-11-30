@@ -22,7 +22,7 @@ right-skewed distribution around the computed delay and stretches
 after a word or a sentence ends. The extension path does not insert
 the plan's extra pauses and does not type-and-correct typos. In
 background mode those same per-character messages are sent as real
-key events through the browser's debugger, on that same cadence, and the
+input through the browser's debugger, on that same cadence, and the
 field is read back afterwards; in classic mode the extension writes
 each character into the field directly, which is why the flows that
 read a page's own input handling (X posting and sign-in among them)

@@ -13,7 +13,8 @@ takes a few minutes.
 
 You need:
 
-- A Blowhorn account.
+- A Blowhorn account. To create one from the command line, see
+  [Create an account as an agent](/docs/how-to/set-up/create-an-account-as-an-agent/).
 - Claude Desktop, installed and signed in.
 - A Blowhorn API token, if Claude Desktop does not finish the OAuth
   sign-in. The steps are in [Get a Blowhorn API

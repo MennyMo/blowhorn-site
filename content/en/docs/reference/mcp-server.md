@@ -6,11 +6,9 @@ weight: 225
 
 Clients connect to the hosted server at `https://mcp.blowhorn.ai/mcp`.
 The steps are in [Connect an AI assistant over
-MCP](/docs/how-to/set-up/connect-mcp-client/). That server serves nine
-tools: seven reads and two writes that queue content for human
-approval and do not approve or publish. The rest of this page
-describes the process the desktop app ships, which speaks stdio and
-is not a client configuration.
+MCP](/docs/how-to/set-up/connect-mcp-client/). That server is read-only
+today. The rest of this page describes the process the desktop app
+ships, which speaks stdio and is not a client configuration.
 
 That process is generated, not hand-written. The app's
 `blowhorn mcp-server` binary carries the bundle compiled in from
@@ -23,9 +21,7 @@ base tool refuses the split-out argument and names the tool that owns
 it. A command added to the CLI appears as a tool once that binary is
 rebuilt, and `make mcp-generate` fails if the tool list ever stops
 matching the bundle. `--schema` or `BLOWHORN_MCP_OPENAPI` can name
-another bundle. The Python server, used when
-`BLOWHORN_FRONT_DOOR=python` or when no Rust binary is built, reads
-the YAML file at startup instead. The tool inputs are the command's
+another bundle. The tool inputs are the command's
 flags and arguments, taken from the same schemas the CLI reference is
 built from.
 
@@ -86,8 +82,10 @@ and so does a checkout install (`tools/install.sh`). That command
 starts the app's process over stdio. Any arguments after the command
 go to the server unchanged, so `~/.local/bin/blowhorn-mcp --list-tools`
 prints the tool list and exits. The npm package
-[`blowhorn-mcp`](https://www.npmjs.com/package/blowhorn-mcp) is the
-same launcher the app uses. It is not a server to point a client at.
+[`blowhorn-mcp`](https://www.npmjs.com/package/blowhorn-mcp) is a
+launcher too, released separately from the app, and is not a server to
+point a client at. Until its next release it starts the server only when
+`~/.local/bin/blowhorn-mcp` exists (the app or `tools/install.sh` writes it).
 
 From a checkout with the Rust engine built (`make engine-rust-build`),
 the checkout's `blowhorn-mcp` launcher runs that binary's `mcp-server`
@@ -97,42 +95,27 @@ subcommand:
 engine/rust/target/release/blowhorn mcp-server
 ```
 
-It takes the same options and environment as below. The tool list is the
-bundle compiled into the binary, unless `--schema` or `BLOWHORN_MCP_OPENAPI`
-names another. Set `BLOWHORN_FRONT_DOOR=python` to run the Python server
-instead. Without a built binary, a checkout starts with its Python
-environment:
+It takes the same options and environment as below. The server exists
+only in that binary: `BLOWHORN_FRONT_DOOR=python`, which hands CLI
+commands to the Python engine, does not apply to it, and a checkout
+that has not built the binary cannot start it (`blowhorn-mcp` says so
+on stderr and exits 1).
 
-```bash
-PYTHONPATH=engine ./venv/bin/python -P -m blowhorn.mcp_server
-```
-
-The `-P` flag keeps the working directory off Python's import
-path, so a file there can never stand in for one of the server's own
-modules.
-
-The Python server reads the bundle from `--schema`, then
-`BLOWHORN_MCP_OPENAPI`, then `schemas/dist/openapi.yaml` under the root
-it runs from (the directory that holds `engine/`). The Rust server
-reads the same two overrides, and otherwise the bundle compiled into
-the binary. Either runs the `blowhorn` named by `--cli`, then
-`BLOWHORN_MCP_CLI`, then its own default: the Python server uses
-`blowhorn` on your PATH, then `tools/bin/blowhorn.sh` under the same
-root, and the Rust server uses the `blowhorn` binary that is serving.
-It prints nothing but protocol frames to stdout;
+The server reads the bundle from `--schema`, then
+`BLOWHORN_MCP_OPENAPI`, and otherwise the bundle compiled into the
+binary. It runs the `blowhorn` named by `--cli`, then
+`BLOWHORN_MCP_CLI`, and otherwise the `blowhorn` binary that is
+serving. It prints nothing but protocol frames to stdout;
 diagnostics go to stderr, and tool arguments are never logged,
 because an argument can itself be a secret.
 
 ### From the installed app
 
-The app carries everything the server needs inside
-`Blowhorn.app/Contents/Resources/engine`: its own Python
-(`bin/python`), the engine with the server (`engine/blowhorn/`,
-`mcp_server` included), and the command bundle
-(`schemas/dist/openapi.yaml`). When that engine also includes
-`bin/blowhorn`, `blowhorn-mcp` runs `bin/blowhorn mcp-server`;
-`BLOWHORN_FRONT_DOOR=python` runs the Python module instead. Each time
-it opens, the app also writes
+The app carries the server inside
+`Blowhorn.app/Contents/Resources/engine`: the engine binary
+(`bin/blowhorn`), with the command bundle compiled in, and
+`blowhorn-mcp` runs `bin/blowhorn mcp-server`. Each time it opens, the
+app also writes
 its commands (`blowhorn`, `blowhorn-axi` and `blowhorn-mcp`) to
 `~/.local/bin`, but only where the path is free or already holds the
 app's own command, which contains the line
@@ -150,43 +133,28 @@ to put in a client config. Clients connect to the hosted server. When
 `blowhorn` executable to use; `blowhorn-mcp` keeps a value already set
 in its environment.
 
-It finds the app again if the app moves, the way `blowhorn` does,
-sets `PYTHONPATH` itself, and sets `BLOWHORN_MCP_CLI` to the
-`blowhorn` command beside it unless the client already set one. It
-prints nothing to stdout before the server starts. With the app in the
-Trash, or no app found at all, it starts nothing: it prints one line
-to stderr and exits 1, and it never runs the uninstall or the cleanup
+It finds the app again if the app moves, the way `blowhorn` does, and
+sets `BLOWHORN_MCP_CLI` to the `blowhorn` command beside it unless the
+client already set one. It prints nothing to stdout before the server
+starts. With the app in the Trash, no app found at all, or an engine
+without `bin/blowhorn`, it starts nothing: it prints one line to
+stderr and exits 1, and it never runs the uninstall or the cleanup
 that the `blowhorn` command runs in those cases. A checkout install
 (`tools/install.sh`) also writes `~/.local/bin/blowhorn-mcp`, which
 runs `tools/bin/blowhorn-mcp.sh`. That script runs
-`engine/rust/target/release/blowhorn mcp-server` when the binary is
-executable and `BLOWHORN_FRONT_DOOR` is not `python`, and otherwise
-the checkout venv. It sets `BLOWHORN_MCP_CLI` to the `blowhorn`
-launcher beside it unless the client already set one.
-
-#### The app's own Python
-
-An app older than 1.61.0 has no `blowhorn-mcp` command. The process
-then starts from the app's interpreter. With the app in
-`/Applications`, that interpreter is
-`/Applications/Blowhorn.app/Contents/Resources/engine/bin/python`, run
-as `-P -m blowhorn.mcp_server`, with `PYTHONPATH` set to
-`/Applications/Blowhorn.app/Contents/Resources/engine/engine` and
-`BLOWHORN_MCP_CLI` set to `~/.local/bin/blowhorn`.
-
-Without `BLOWHORN_MCP_CLI`, a call fails with
-`blowhorn executable not found: blowhorn`. Without `PYTHONPATH`, the
-server does not start and stderr says `No module named 'blowhorn'`.
+`engine/rust/target/release/blowhorn mcp-server`, or, when the binary
+is not built, prints one line to stderr naming
+`make engine-rust-build` and exits 1. The tools run the `blowhorn`
+launcher beside it unless the client already set `BLOWHORN_MCP_CLI`.
 
 | Fact | With the app |
 |---|---|
 | App launcher | `/Users/<you>/.local/bin/blowhorn-mcp` (1.61.0 or later). Clients do not use this. |
-| Interpreter | `/Applications/Blowhorn.app/Contents/Resources/engine/bin/python` |
-| `PYTHONPATH` | `/Applications/Blowhorn.app/Contents/Resources/engine/engine` |
+| Server | `/Applications/Blowhorn.app/Contents/Resources/engine/bin/blowhorn mcp-server` |
 | `blowhorn` command | `~/.local/bin/blowhorn`, rewritten by the app each time it opens |
 | Config file the tools read | `~/Library/Application Support/Blowhorn/home/.blowhorn.yaml`, the app's own home, not a `.blowhorn.yaml` in the client's working directory |
 | Tool list | Follows the app's version; updating the app updates the tools |
-| A moved app | The `~/.local/bin` commands find the app again on their own. An entry that names the interpreter has the two `/Applications/...` paths written into it, so an app moved elsewhere, `~/Applications` for one, needs both changed. |
+| A moved app | The `~/.local/bin` commands find the app again on their own. |
 
 The `blowhorn` command runs through the app's engine record, the same
 way the app and the background service do, which is why its config is
@@ -311,7 +279,8 @@ The additive tools are `accept`, `analytics`, `diagnostics_bundle`, `diagnostics
 `chrome_remember`,
 `chrome_spaces_setup`, `comment`,
 `diagnostics_opened`, `diagnostics_support`, `find`, `follow`, `post`,
-`profile_create`, `slack_react`, `slack_send` and `star`, and the
+`profile_create`, `slack_react`, `slack_send`, `star` and `storage_connect`
+(it only prints your Blowhorn account's Google Drive page, which you open), and the
 page-invitation tool described in the next paragraph. Every other
 changing tool is destructive. `risk_grid` is read-only: it only reads
 your profiles and runs, so it runs for real with no `confirm`. `find`
@@ -356,19 +325,23 @@ of their flags removes something, such as `schedule_bootstrap`
 
 ### Hidden tools
 
-Eight tools are hidden from MCP clients by default. Seven of them
+Nine tools are hidden from MCP clients by default. Seven of them
 remove or replace your Blowhorn install, remove a background
 service or a LaunchAgent, or sign you out: `uninstall`,
 `service_uninstall`, `service_adopt`, `auth_logout`, `desktop_build`,
 `desktop_install`, and `chrome_attach_chrome_uninstall_agent`, which is
 the `uninstall-agent` action of `blowhorn chrome attach-chrome` split
-out of that command. The eighth, `profile_verify`, reads the app
-password or token it checks on stdin, and an MCP call never has one
-to give it. They are not in `tools/list`, and a call to one
-answers that the tool is labeled experimental and is not available for
+out of that command. `profile_verify` reads the app password or token
+it checks on stdin, and an MCP call never has one to give it.
+`auth_sign_up` creates a Blowhorn account and also reads the password
+on stdin, so it stays hidden the same way. They are not in
+`tools/list`, and a call to one answers that the tool is labeled experimental and is not available for
 use. The answer never says how to enable it: that is the operator's
 choice, below. Their `x-mcp` (or the `x-mcp` variant that
-names them) says `expose: false`.
+names them) says `expose: false`. Account creation is consequential,
+so agents use `blowhorn auth sign-up` or `blowhorn-axi auth sign-up`
+instead of opting `auth_sign_up` in. The steps are in [Create an
+account as an agent](/docs/how-to/set-up/create-an-account-as-an-agent/).
 
 To serve one, name it when the server starts, with
 `--allow-hidden-tool NAME` (repeat the flag for more) or
@@ -387,6 +360,31 @@ rules as the rest and leaves a hidden one it is not serving alone.
 BLOWHORN_MCP_ALLOW_HIDDEN_TOOLS=auth_logout \
   ~/.local/bin/blowhorn-mcp --allow-hidden-tool service_uninstall
 ```
+
+### Agent account sign-up
+
+Do not opt `auth_sign_up` in to create an account. Use
+`blowhorn auth sign-up` or `blowhorn-axi auth sign-up`, as described
+in [Create an account as an
+agent](/docs/how-to/set-up/create-an-account-as-an-agent/). The CLI
+sends these requests to `https://cloud.blowhorn.ai`. Every request
+sends `User-Agent: blowhorn-cli/<version>` and no `Cookie` header.
+
+| Step | Request | Success |
+| --- | --- | --- |
+| Challenge | `POST /api/identity/signup-challenges` | `201` |
+| Create | `POST /api/identity/signups` | `202`, returns the signup id |
+| Verify, on the same computer | `POST /api/identity/signups/{id}/verify` | `201` and a token. A `202` means provisioning, and is retried. |
+| Resend | `POST /api/identity/signups/{id}/resend-code` | `202`. Honor `verification.resendAvailableAt` (about 60 seconds), and use the newest code. |
+| After verify | `GET /api/identity/users/profile`, or `blowhorn auth status --json` | `200`. Calls use `Authorization: Bearer`. |
+| Tear down | `DELETE /api/identity/users/self` | `204`. There is no CLI delete command yet. After that, the token returns `401`. |
+
+The token is kept the same way `blowhorn auth login` keeps it, and
+never appears in `--json` output. Never print the password, the
+token, or the verifier. The commands landed in the
+[sign-up CLI change](https://github.com/blowhorn-ai/blowhorn/pull/4028).
+The axi wrappers landed in the
+[blowhorn-axi sign-up change](https://github.com/blowhorn-ai/blowhorn/pull/4042).
 
 ### MCP calls always run as an agent
 
@@ -547,12 +545,7 @@ again at 0 each time the process starts. Two processes need two ports.
 A port the server cannot bind (already in use, or not permitted) does
 not stop it. It prints one warning on stderr naming the port and the
 error, ending `metrics disabled for this process`, and then serves its
-tools as usual without metrics. The same goes for a checkout updated
-without a reinstall, which lacks the `prometheus_client` package that
-metrics need: the server prints one warning saying so, ending
-`metrics disabled for this process`, and serves its tools. Rerun
-`tools/install.sh` to install it. With metrics off the package is never
-loaded, so its absence changes nothing. A port value that is not a
+tools as usual without metrics. A port value that is not a
 number from 0 to 65535 is a usage error (exit 2).
 
 Several processes that share one fixed port leave metrics to the first
@@ -705,10 +698,10 @@ call may run at most 600 seconds by default
 The process is also checked under a real third-party client: GitHub
 Copilot CLI 1.0.116 opened a stdio session with it on 2026-11-26,
 negotiated protocol 2025-11-25 and listed its tools. The live check
-is `tests/test_copilot_cli_mcp_live.py`, and its hermetic half is in
-`tests/test_mcp_server.py`: a read call answers, a state-changing
-call dry-runs, and one with no dry-run path refuses without
-confirmation. That check exercises the process. Clients still
+is `tests/test_copilot_cli_mcp_live.py`, and its hermetic half is the
+contract suite's `mcp-call-*` cases (`make contract-tests`): a read
+call answers, a state-changing call dry-runs, and one with no dry-run
+path refuses without confirmation. That check exercises the process. Clients still
 connect to the hosted server.
 
 ## Catalog listings
@@ -751,6 +744,8 @@ entries; the one named `io.github.blowhorn-ai/blowhorn` with
 `"isLatest": true` is the current one.
 
 See also the [CLI reference](/docs/reference/cli/) for the commands themselves,
+[Create an account as an agent](/docs/how-to/set-up/create-an-account-as-an-agent/)
+for command-line account sign-up,
 [Connect an AI assistant over MCP](/docs/how-to/set-up/connect-mcp-client/)
 for the client-by-client setup steps, and
 [Settings and configuration](/docs/reference/configuration/) for the config and

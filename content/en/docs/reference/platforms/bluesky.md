@@ -18,7 +18,7 @@ account, every post, like, repost, reply and follow counted together.
 Blowhorn counts them together too and never goes past it
 ([the one hard stop](/docs/how-to/settings/choose-your-rules-of-engagement/#a-limit-the-platform-publishes-is-the-one-hard-stop)).
 
-<!-- BEGIN generated limits: release/scripts/capabilities_docs/build.py; do not edit -->
+<!-- BEGIN generated limits: cargo xtask capabilities-docs; do not edit -->
 
 ## Limits
 

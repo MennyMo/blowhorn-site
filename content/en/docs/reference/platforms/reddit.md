@@ -11,7 +11,7 @@ Posts to the subreddit the activity's "Destination" names as `r/<name>`; with
 no subreddit the activity is skipped, never guessed. Comments when "Comment
 on" holds a Reddit post or comment address. Amplifies with an upvote.
 
-<!-- BEGIN generated limits: release/scripts/capabilities_docs/build.py; do not edit -->
+<!-- BEGIN generated limits: cargo xtask capabilities-docs; do not edit -->
 
 ## Limits
 

@@ -191,13 +191,14 @@ An install from the DMG puts the `blowhorn` command on your `PATH` (see
 [The `blowhorn` command](/docs/how-to/set-up/install-the-app/#the-blowhorn-command)),
 so the commands above work as written. With an app installed before the
 command was added, or if the app has not opened since, run the same command
-through the engine the app carries, with its own interpreter, and the same
-flags:
+through the engine the app carries, and the same flags:
 
 ```bash
-BLOWHORN="$HOME/Library/Application Support/Blowhorn/home"
-"$BLOWHORN/venv/bin/python" "$BLOWHORN/engine/blowhorn.py" uninstall --dry-run
+BLOWHORN_HOME="$HOME/Library/Application Support/Blowhorn/home" \
+  /Applications/Blowhorn.app/Contents/Resources/engine/bin/blowhorn uninstall --dry-run
 ```
+
+If the app is somewhere other than `/Applications`, use that copy's path.
 
 Quit the app before the real run (see [When it refuses](#when-it-refuses));
 the engine in that folder still runs with the app closed.

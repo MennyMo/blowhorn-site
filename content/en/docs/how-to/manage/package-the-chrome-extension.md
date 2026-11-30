@@ -16,7 +16,7 @@ Google's review, and it does not open Chrome.
 make extension-package
 ```
 
-That runs `release/scripts/package_extension.py` and writes `dist/blowhorn-extension.zip`.
+That runs `cargo xtask package-extension` (`tools/bin/xtask.sh package-extension`) and writes `dist/blowhorn-extension.zip`.
 `manifest.json` is at the root of the zip. The copy inside the zip has no
 `key`. The manifest in `extension/` keeps `key`, so an unpacked load stays on
 the same id.
@@ -47,15 +47,15 @@ brand kit changes:
 make extension-assets-build   # the promo tile and the marquee
 ```
 
-`make extension-assets-build` runs `tools/scripts/brand/build-store-assets.py`,
+`make extension-assets-build` runs `cargo xtask brand-store-assets`,
 which draws the promo tile and the marquee from `marketing/brand/` with your
 installed Google Chrome. It builds no screenshots.
 
 The screenshots come from the v3 set's own build:
-`marketing/store/chrome-web-store/screenshots-v3/src/build.py`, then `render.sh`
+`tools/bin/xtask.sh store-screenshots v3` (`cargo xtask store-screenshots v3`), then `render.sh`
 beside it, writes the v3 set, whose platform image (`screenshot-5-where`) is the
 wall of platform logos. When Blowhorn supports a new platform, add its logo to the
-`WALL` list in `screenshots-v3/src/build.py` (its file to `LOGOS` there), then run
+`WALL` list in `engine/rust/xtask/src/store_screenshots_v3.rs` (its file to `LOGOS` there), then run
 `render.sh`. The live v2 set's files stay as they are until v3 is approved and v2
 is removed.
 

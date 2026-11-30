@@ -28,7 +28,7 @@ This is a standing rule, not a one-off pass. `tests/test_cli_help_coverage.py` e
 CLI framework: Python `Typer` (inspired by modern CLIs like `docker`, `kubectl`, and `gh`).
 If `typer`/`click` are missing, `blowhorn` attempts a one-time bootstrap install via `python -m pip install typer click` using the active interpreter.
 Should that bootstrap fail, `blowhorn` falls back to an argparse parser built from the same help and example constants as the Typer app, and the same test file asserts the two surfaces expose the same commands with identical prose - so the fallback can never drift into a second, staler help text.
-For a fresh virtualenv, install the full project runtime with `pip install -r engine/requirements.txt`, which declares every runtime dependency and its version range. `psycopg`, `gspread` and `oauth2client` are still listed only for one-time maintainer scripts; no command imports them, and they go with those scripts.
+For a fresh virtualenv, install the full project runtime with `pip install -r engine/requirements.txt`, which declares every runtime dependency and its version range. `psycopg` is still listed, though no command imports it any more; it goes with the Python engine.
 
 Global flags (available on all commands):
 
@@ -74,13 +74,13 @@ Every command has a page of its own, with its flags, their types and defaults, a
 examples. The pages are generated from the CLI's schema, which is itself generated from the CLI
 and checked against it, so a page says what `--help` says.
 
-<!-- BEGIN generated command table: release/scripts/cli_reference/build.py; do not edit -->
+<!-- BEGIN generated command table: cargo xtask docs cli-reference; do not edit -->
 
 | Command | What it does |
 | --- | --- |
 | [`blowhorn accept`](/docs/reference/cli/accept/) | Accept pending LinkedIn connection invitations other people have sent you, one at a time with a randomized pause between each. |
 | [`blowhorn analytics`](/docs/reference/cli/analytics/) | blowhorn analytics: activities, activity, history, import-exports, operations, pages. |
-| [`blowhorn auth`](/docs/reference/cli/auth/) | blowhorn auth: anonymous-usage-stats, login, logout, share-activity-publicly, status, switch-organization. |
+| [`blowhorn auth`](/docs/reference/cli/auth/) | blowhorn auth: anonymous-usage-stats, login, logout, share-activity-publicly, sign-up, status, switch-organization. |
 | [`blowhorn chrome`](/docs/reference/cli/chrome/) | blowhorn chrome: active-tab, attach-chrome, confirm, create-profile, discover, extension-enable, extension-install, extension-mode, extension-status, map, open, open-profile, profiles, remember, spaces-setup, status, suggest, unmap. |
 | [`blowhorn classify-url`](/docs/reference/cli/classify-url/) | Say what a link is, by the platform rules the engine keeps. |
 | [`blowhorn comment`](/docs/reference/cli/comment/) | Post LinkedIn, Reddit, or Bluesky comments from scheduled activities or ad-hoc target/message flags. |
@@ -95,7 +95,7 @@ and checked against it, so a page says what `--help` says.
 | [`blowhorn platforms`](/docs/reference/cli/platforms/) | blowhorn platforms: capabilities. |
 | [`blowhorn post`](/docs/reference/cli/post/) | Publish pending posts or amplify existing content across supported platforms. |
 | [`blowhorn profile`](/docs/reference/cli/profile/) | blowhorn profile: accounts, auth, create, current, delete, get, list, set, status, switch, update, verify. |
-| [`blowhorn report`](/docs/reference/cli/report/) | Generate a consolidated report summary from the exports already sitting in the repository-root data/analytics/ directory. |
+| [`blowhorn report`](/docs/reference/cli/report/) | Write data/analytics/analytics_report.html. |
 | [`blowhorn risk`](/docs/reference/cli/risk/) | blowhorn risk: grid, set, show. |
 | [`blowhorn schedule`](/docs/reference/cli/schedule/) | blowhorn schedule: bootstrap, delete, destinations, fleet, get, list, pause, resume, status, tick, trigger-now, upsert, validate, why. |
 | [`blowhorn service`](/docs/reference/cli/service/) | blowhorn service: adopt, cancel, install, restart, run, start, status, stop, test, uninstall, update. |
@@ -104,13 +104,14 @@ and checked against it, so a page says what `--help` says.
 | [`blowhorn source`](/docs/reference/cli/source/) | GitHub lists one audience of one or more repositories (stargazers unless you name another) and stores one row per login. |
 | [`blowhorn star`](/docs/reference/cli/star/) | Star GitHub repositories. |
 | [`blowhorn stop`](/docs/reference/cli/stop/) | Stop everything, right now: on this machine, or on every machine sharing the store with `--all`. |
+| [`blowhorn storage`](/docs/reference/cli/storage/) | blowhorn storage: connect, disconnect, list, rename. |
 | [`blowhorn store`](/docs/reference/cli/store/) | Report whether this computer can use Blowhorn, and say why not when it cannot: signed in, a client the server still accepts, and a member of the organization. |
 | [`blowhorn unfollow`](/docs/reference/cli/unfollow/) | Unfollow one Bluesky account (`--platform` bluesky `--target` &lt;handle&gt;) through the Bluesky API. |
 | [`blowhorn uninstall`](/docs/reference/cli/uninstall/) | Remove Blowhorn from this machine. |
 | [`blowhorn upgrade`](/docs/reference/cli/upgrade/) | Carry this Mac's local data from an earlier home into this one. |
 | [`blowhorn withdraw`](/docs/reference/cli/withdraw/) | Withdraw LinkedIn invitations that have been pending longer than `--older-than` days, freeing headroom under LinkedIn's cap on unaccepted invitations. |
 | [Shared flags and exit codes](/docs/reference/cli/shared-flags/) | The flags most blowhorn commands take, and its exit codes. |
-| [`blowhorn-axi`](/docs/reference/cli/blowhorn-axi/) | Reply in Slack as Blowhorn profiles, session only. Slack reads stay on the Cursor Slack connection; every write needs `--confirm`. |
+| [`blowhorn-axi`](/docs/reference/cli/blowhorn-axi/) | Reply in Slack as Blowhorn profiles, session only, or create a Blowhorn account. Slack reads stay on the Cursor Slack connection; every Slack write needs `--confirm`. |
 
 <!-- END generated command table -->
 
@@ -318,6 +319,20 @@ Confirmed writes for several profiles pause a random 10-30 seconds (scaled by
 call is stopped after 300 seconds, and a confirmed write stopped that way is
 `outcome_unknown`. It makes no Slack reads; those stay on the Cursor Slack
 connection.
+
+The rest of the account family is wrapped the same way, by one shared helper that runs
+`blowhorn <command> … --json` and prints the answer as TOON with every secret key dropped (a map of yes/no presence markers, such as which credentials are set, is kept):
+`auth` (`login`, `logout`, `status`, `switch-organization`, `anonymous-usage-stats`,
+`share-activity-publicly`), `profile` (`accounts`, `auth`, `create`, `current`, `delete`, `get`, `set`,
+`switch`, `update`, `verify`), `config` (`get`, `path`, `set`, `show`), `org members`, `risk` (`grid`,
+`set`, `show`) and `store`. A command that changes something is a dry run (blowhorn gets `--dry-run`)
+until `--confirm`, which is also what blowhorn calls `--yes` on `profile delete`; a command that only
+reads takes no `--confirm`, and one that writes only with some flags (`--on`/`--off`, `--map`/`--unmap`/`--page`,
+`store --replay-spool`) asks for it only then. `auth login` opens no browser unless `--confirm`. A
+Bluesky app password or a GitHub token goes on stdin (`profile auth --app-password-stdin`, `profile verify
+--app-password-stdin` or `--token-stdin`), never in an argument. Each command states its own exit
+codes in [its reference](/docs/reference/cli/blowhorn-axi/): 0 done (a preview included), 1 refused or failed (a
+confirmed write stopped after 300 seconds is `outcome_unknown`), 2 usage, 3 store unavailable.
 
 Desktop app:
 

@@ -8,7 +8,7 @@ weight: 244
 Blowhorn works on Facebook in your own signed-in Google Chrome,
 and this page lists what it can do there.
 
-<!-- BEGIN generated limits: release/scripts/capabilities_docs/build.py; do not edit -->
+<!-- BEGIN generated limits: cargo xtask capabilities-docs; do not edit -->
 
 ## Limits
 

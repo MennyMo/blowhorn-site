@@ -302,6 +302,8 @@ them. There is no Save button.
 
 - **General:** appearance, notifications, Major Blowhorn, sounds and usage
   sharing. See [Change how the app looks](/docs/how-to/settings/appearance/).
+- **Connections:** your Google Drive connections: connect, check again, rename
+  and disconnect. See [Connect Google Drive](/docs/how-to/set-up/connect-google-drive/).
 - **Background & updates:** startup, staying on duty after you quit, the
   update channel and uninstall.
 - **Setup:** guided setup and the extension card, which sets the

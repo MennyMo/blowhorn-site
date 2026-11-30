@@ -243,9 +243,9 @@ Blowhorn API token as a Bearer token instead.
 
 Blowhorn is not in Grok Bot's connector catalog yet. Add it as a
 custom MCP server. Grok Bot runs in the cloud, so it cannot start
-Blowhorn's local server on your computer. It connects to the hosted
-server at `https://mcp.blowhorn.ai/mcp`. No token or header is needed
-for the add step: you sign in with OAuth.
+Blowhorn's local server on your Mac. It connects to the hosted server
+at `https://mcp.blowhorn.ai/mcp`. No token or header is needed for the
+add step: you sign in with OAuth.
 
 The hosted server has the nine tools named at the top of this page, so
 your bot can read your queue, a post, your activity, your connections,
@@ -253,7 +253,7 @@ where your social accounts are signed in and your schedules, and can
 queue a draft for your approval. The writes need `content:write`. They
 do not approve or publish. To publish after you approve, use the
 [CLI](/docs/how-to/publish/post-content/) or
-[blowhorn-axi](/docs/reference/cli/blowhorn-axi/) on the computer where
+[blowhorn-axi](/docs/reference/cli/blowhorn-axi/) on the Mac where
 Blowhorn runs, or the desktop app's own process described in the
 [MCP server reference](/docs/reference/mcp-server/).
 
@@ -315,6 +315,15 @@ Arcade's public catalog.
 [Arcade Remote MCP docs](https://docs.arcade.dev/en/operate/governance/remote-mcp-servers).
 
 ## Authentication
+
+### Create an account as an agent
+
+If you do not have a Blowhorn account yet, do not look for an MCP tool
+that creates one. The `auth_sign_up` tool is intentionally not
+exposed, because account creation is consequential. Create the
+account with `blowhorn auth sign-up` or `blowhorn-axi auth sign-up`,
+then come back here for a token. The steps are in
+[Create an account as an agent](/docs/how-to/set-up/create-an-account-as-an-agent/).
 
 ### Get a Blowhorn API token
 
@@ -388,8 +397,8 @@ with `Authorization: Bearer <token>`.
 
 ## Example prompts
 
-The server can read, and it can queue a draft for your approval. Ask
-for a read, and read the result before you ask for another:
+The server can read. Ask for a read, and read the result before you
+ask for another:
 
 > List my content items.
 
@@ -397,9 +406,8 @@ for a read, and read the result before you ask for another:
 
 > What events do you see, and which connections are set up?
 
-A request to post, publish, or approve something has no tool on this
-server. The write tools queue a draft; only a person approves and
-publishes it in the app. The assistant should say so.
+A request to post, schedule, or change anything has no tool on this
+server. The assistant should say so.
 
 ## Troubleshooting
 
@@ -423,6 +431,8 @@ publishes it in the app. The assistant should say so.
 
 ## Related
 
+- [Create an account as an agent](/docs/how-to/set-up/create-an-account-as-an-agent/) -
+  create a Blowhorn account from the command line
 - [MCP server reference](/docs/reference/mcp-server/) - the hosted
   server and the desktop app's own process
 - [How the MCP server keeps you in control](/docs/explanation/mcp-and-safety/) -

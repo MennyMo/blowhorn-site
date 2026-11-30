@@ -217,10 +217,10 @@ blowhorn report --no-open
 ```
 
 `report` builds `data/analytics/analytics_report.html` and opens it;
-`--no-open` writes the file and leaves it closed. Its LinkedIn figures come
-from the store - the daily series and totals the exports landed on import -
-so collect first when you want fresh numbers. When the store cannot be
-reached, or holds nothing yet, the report falls back to the exports on disk.
+`--no-open` writes the file and leaves it closed. Its LinkedIn page figures
+come from the store. When the store has none, the report says so in one line
+and still writes the rest, including X history. Collect first when you want
+fresh numbers.
 
 ## Related
 
