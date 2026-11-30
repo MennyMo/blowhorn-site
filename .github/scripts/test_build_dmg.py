@@ -760,15 +760,60 @@ class EncryptLogsTest(unittest.TestCase):
 
     def test_a_secret_too_short_to_match_safely_uploads_nothing(self):
         self._stage_secrets()
-        (self.root / "blowhorn-signing" / "p12-passphrase").write_text("abc")
+        (self.root / "blowhorn-signing" / "keychain.pass").write_text("abc")
         _fake_age(self.bin, "encrypt")
         (self.logs / "build.log").write_text("abc\n")
         ok, out = self._encrypt(job="signed")
         self.assertFalse(ok)
         self.assertEqual(_every_file(self.upload), [])
         self.assertFalse((self.bin / "age-argv.json").exists())
-        self.assertEqual(out, "Encrypted log: none (a staged secret (blowhorn-signing/p12-passphrase) "
+        self.assertEqual(out, "Encrypted log: none (a staged secret (blowhorn-signing/keychain.pass) "
                               "is shorter than 8 characters, too short to redact safely).\n")
+
+    def test_a_short_p12_passphrase_withholds_only_the_logs_written_while_it_was_staged(self):
+        # Run 46325853619: a short passphrase refused the whole upload, so an
+        # electron-builder failure in build.log could not be read. The
+        # passphrase is staged only through install and import; the build's
+        # log is encrypted with the other secrets still redacted.
+        self._stage_secrets()
+        (self.root / "blowhorn-signing" / "p12-passphrase").write_text("abc")
+        _fake_age(self.bin, "encrypt")
+        (self.logs / "install.log").write_text("install abc\n")
+        (self.logs / "import.log").write_text("security import -P abc\n")
+        (self.logs / "build.log").write_text(
+            f"==> package\nkeychain password {KEYCHAIN_PASS}\nrelease-mac: electron-builder failed (exit 1)\n")
+        ok, out = self._encrypt(job="signed")
+        self.assertTrue(ok)
+        plain = self._age_stdin()
+        self.assertNotIn(b"abc", plain)
+        self.assertNotIn(KEYCHAIN_PASS.encode(), plain)
+        self.assertEqual(plain.count(encrypt_logs.WITHHELD), 2)
+        self.assertIn(b"===== build.log =====\n==> package\n" + encrypt_logs.REMOVED +
+                      b"\nrelease-mac: electron-builder failed (exit 1)\n", plain)
+        self.assertIn("artifact build-dmg-signed-log-attempt2", out)
+
+    def test_after_the_import_deletes_the_passphrase_its_logs_are_withheld_and_the_build_log_is_kept(self):
+        self._stage_secrets()
+        (self.root / "blowhorn-signing" / "p12-passphrase").unlink()
+        _fake_age(self.bin, "encrypt")
+        (self.logs / "install.log").write_text(f"install {PASSPHRASE}\n")
+        (self.logs / "import.log").write_text(f"import {PASSPHRASE}\n")
+        (self.logs / "build.log").write_text("==> package\nrelease-mac: electron-builder failed (exit 1)\n")
+        ok, _out = self._encrypt(job="signed")
+        self.assertTrue(ok)
+        plain = self._age_stdin()
+        self.assertNotIn(PASSPHRASE.encode(), plain)
+        self.assertEqual(plain.count(encrypt_logs.WITHHELD), 2)
+        self.assertIn(b"release-mac: electron-builder failed (exit 1)", plain)
+
+    def test_the_adhoc_job_stages_no_passphrase_and_withholds_nothing(self):
+        _fake_age(self.bin, "encrypt")
+        (self.logs / "install.log").write_text("install failed: lockfile\n")
+        ok, _out = self._encrypt(job="adhoc")
+        self.assertTrue(ok)
+        plain = self._age_stdin()
+        self.assertIn(b"install failed: lockfile", plain)
+        self.assertNotIn(encrypt_logs.WITHHELD, plain)
 
     def test_a_short_diagnostics_secret_half_does_not_refuse_the_upload(self):
         # The full key_id.secret is long enough to redact safely; the half after
@@ -866,6 +911,39 @@ class BuildDmgEncryptedLogWorkflowTest(unittest.TestCase):
                 self.assertNotIn("secrets.", yaml.dump(install))
                 first_secret = min(i for i, step in enumerate(steps) if "secrets." in yaml.dump(step))
                 self.assertLess(names.index("Install age"), first_secret)
+
+    def test_the_import_step_deletes_the_passphrase_once_the_keychain_holds_the_identity(self):
+        action = yaml.safe_load((ROOT / ".github" / "actions" / "build-dmg-mac" / "action.yml").read_text())
+        steps = action["runs"]["steps"]
+        script = next(step for step in steps if step.get("name") == "Import the temporary signing keychain")["run"]
+        for import_exit in (0, 1):
+            with self.subTest(import_exit=import_exit), tempfile.TemporaryDirectory() as tmp:
+                work = Path(tmp)
+                (work / ".github").symlink_to(ROOT / ".github")
+                fake = work / "product" / "desktop" / "scripts" / "ci-import-signing-keychain.sh"
+                fake.parent.mkdir(parents=True)
+                fake.write_text(f"#!/usr/bin/env bash\nexit {import_exit}\n")
+                fake.chmod(0o755)
+                signing = work / "rt" / "blowhorn-signing"
+                signing.mkdir(parents=True)
+                passphrase = signing / "p12-passphrase"
+                passphrase.write_text(PASSPHRASE)
+                (signing / "env.sh").write_text(
+                    f"export SIGNING_P12={signing}/developer-id.p12\n"
+                    f"export SIGNING_PASSPHRASE_FILE={passphrase}\n"
+                    f"export SIGNING_P8={signing}/api-key.p8\n"
+                    f"export SIGNING_KEYCHAIN={signing}/ci-signing.keychain-db\n"
+                    f"export SIGNING_KEYCHAIN_PASSWORD_FILE={signing}/keychain.pass\n")
+                env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "RUNNER_TEMP": str(work / "rt")}
+                done = subprocess.run(["bash", "-c", script], cwd=work, env=env, capture_output=True, text=True,
+                                      timeout=60)
+                self.assertNotIn(PASSPHRASE, done.stdout + done.stderr)
+                if import_exit == 0:
+                    self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+                    self.assertFalse(passphrase.exists())
+                else:
+                    self.assertNotEqual(done.returncode, 0)
+                    self.assertTrue(passphrase.exists())
 
     def test_the_action_encrypts_and_uploads_only_the_ciphertext_on_failure(self):
         action = yaml.safe_load((ROOT / ".github" / "actions" / "build-dmg-mac" / "action.yml").read_text())

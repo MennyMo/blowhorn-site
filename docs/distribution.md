@@ -195,7 +195,14 @@ signed job staged (the p12 passphrase, the `.p8` key, the temporary keychain's
 password, the diagnostics key, and the p12 in its base64 forms) is replaced
 with a fixed marker, and the public log says how many lines were removed. A
 staged secret shorter than 8 characters cannot be matched safely, so the job
-uploads nothing rather than guess.
+uploads nothing rather than guess, with one exception. The p12 passphrase is
+read only by the keychain import, and the job deletes it as soon as the import
+succeeds, so the build, package and verify phases can never read it. When it
+is shorter than 8 characters (or already deleted), the two logs written while
+it was staged, the desktop install's and the keychain import's, are withheld
+whole and the build's log is still encrypted, with every other secret
+redacted as above. A failed signed build stays readable without matching a
+short value by guess.
 
 A key holder reads it the same way:
 

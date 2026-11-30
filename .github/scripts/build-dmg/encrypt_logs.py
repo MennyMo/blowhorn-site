@@ -22,6 +22,17 @@ short to match safely refuses the whole upload instead of guessing. Apple's
 public identifiers (team id, API key id, issuer) and file paths are not key
 material and stay in the log.
 
+One secret is scoped to one phase (PHASE_SCOPED_SECRETS): the p12 passphrase
+is read only by the keychain import, and the action deletes it as soon as the
+import succeeds, so no later phase (preflight, build, package, verify) can
+read it. A scoped secret that is too short to match safely, or that is
+already gone, does not refuse the upload: the logs written while it was
+staged (install.log, import.log) are withheld whole (one fixed line in their
+place, no redaction by guess), and every other log is encrypted with the
+usual redaction. A scoped
+secret long enough to match, and still staged, is matched in every log like
+any other.
+
 Usage: encrypt_logs.py --job signed|adhoc --log-dir DIR --encrypted-dir DIR --secrets-root DIR
 Exit status: 0 whether or not a log was encrypted (the job has already
 failed; the public line says which), 2 on bad arguments.
@@ -52,6 +63,14 @@ SECRET_FILES = (
     "blowhorn-signing/keychain.pass",
     "blowhorn-diagnostics/key",
 )
+#: Secrets read by one phase only: (the private logs written while the secret
+#: is staged, the log of the one phase that reads it). The keychain import is
+#: the only reader of the p12 passphrase; it is staged before the desktop
+#: install, and build-dmg-mac deletes it once the import succeeds, so the
+#: build's own log is written after it is gone.
+PHASE_SCOPED_SECRETS = {
+    "blowhorn-signing/p12-passphrase": (("install.log", "import.log"), "import.log"),
+}
 #: Binary key material: matched in its base64 forms (one line, and wrapped at
 #: 64 and 76 columns), the only way it could reach a text log.
 BINARY_SECRET_FILES = ("blowhorn-signing/developer-id.p12",)
@@ -65,6 +84,8 @@ UNMATCHED_FILES = {
 #: so it refuses the upload rather than redact by guess.
 MIN_SECRET_LEN = 8
 REMOVED = b"[build-dmg: line removed before encryption: it held a staged secret value]"
+WITHHELD = (b"[build-dmg: log withheld before encryption: this phase could read a staged secret "
+            b"too short to redact safely, or one already deleted]")
 
 
 class TooShort(Exception):
@@ -85,8 +106,35 @@ def _check(value: bytes, name: str) -> bytes:
     return value
 
 
+def withheld_logs(root: Path, present: set[str]) -> set[str]:
+    """The phase logs withheld whole: those written while a scoped secret no needle covers was staged.
+
+    *present* names the private logs that exist. A scoped secret covers its
+    phases' logs only when it is still staged and long enough to match
+    (secret_needles then matches it in every log). When it is staged but too
+    short, those logs are withheld. When it is gone, it was either never
+    staged (the adhoc job: no import ran, nothing to withhold) or deleted
+    after a successful import (import.log exists): its logs are withheld,
+    since nothing is left to match them against.
+    """
+    withheld: set[str] = set()
+    for rel, (logs, reader) in PHASE_SCOPED_SECRETS.items():
+        path = root / rel
+        if path.is_file():
+            if len(path.read_bytes().strip()) >= MIN_SECRET_LEN:
+                continue
+        elif reader not in present:
+            continue
+        withheld.update(logs)
+    return withheld & present
+
+
 def secret_needles(root: Path) -> set[bytes]:
-    """Every byte string whose presence in a log line means that line holds a staged secret."""
+    """Every byte string whose presence in a log line means that line holds a staged secret.
+
+    A phase-scoped secret too short to match is not a needle and does not
+    refuse: withheld_logs withholds the logs of the phases that could read it.
+    """
     needles: set[bytes] = set()
     for rel in SECRET_FILES:
         path = root / rel
@@ -94,6 +142,8 @@ def secret_needles(root: Path) -> set[bytes]:
             continue
         value = path.read_bytes().strip()
         if not value:
+            continue
+        if rel in PHASE_SCOPED_SECRETS and len(value) < MIN_SECRET_LEN:
             continue
         needles.add(_check(value, rel))
         lines = [line.strip() for line in value.splitlines() if line.strip()]
@@ -164,6 +214,7 @@ def encrypt_logs(job: str, log_dir: Path, encrypted_dir: Path, secrets_root: Pat
         return encrypted_log.unavailable("no private build log was written before the failure", out)
     try:
         needles = secret_needles(secrets_root)
+        withheld = withheld_logs(secrets_root, {log.name for log in logs})
     except TooShort as exc:
         return encrypted_log.unavailable(
             f"a staged secret ({exc.name}) is shorter than {MIN_SECRET_LEN} characters, too short to redact safely",
@@ -172,6 +223,9 @@ def encrypt_logs(job: str, log_dir: Path, encrypted_dir: Path, secrets_root: Pat
         return encrypted_log.unavailable(f"a staged secret could not be read: {type(exc).__name__}", out)
     parts, removed = [], 0
     for log in logs:
+        if log.name in withheld:
+            parts.append(b"===== " + log.name.encode() + b" =====\n" + WITHHELD + b"\n")
+            continue
         text, count = redact(log.read_bytes(), needles)
         removed += count
         parts.append(b"===== " + log.name.encode() + b" =====\n" + text + (b"" if text.endswith(b"\n") else b"\n"))

@@ -144,6 +144,15 @@ runs:
           echo "signing keychain import failed. Run ci-import-signing-keychain.sh in a local checkout to see why."
           exit 1
         fi
+        # The keychain now holds the identity; the import was the passphrase's
+        # only reader. Delete it before the build so no later phase can read
+        # it, which is what lets encrypt_logs.py encrypt the build's log
+        # without matching the passphrase (PHASE_SCOPED_SECRETS).
+        rm -f "$SIGNING_PASSPHRASE_FILE"
+        if [[ -e "$SIGNING_PASSPHRASE_FILE" ]]; then
+          echo "the p12 passphrase file could not be deleted after the keychain import"
+          exit 1
+        fi
         echo "temporary signing keychain: ready"
 
     - name: Build, sign, notarize and verify (output withheld)
