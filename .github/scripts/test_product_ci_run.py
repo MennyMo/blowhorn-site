@@ -252,7 +252,7 @@ class RunStepsTest(unittest.TestCase):
 
     def test_a_step_does_not_inherit_the_calling_make(self):
         show = "import os; print('MAKE_STATE=' + repr([os.environ.get(n) for n in ('MAKEFLAGS', 'MAKELEVEL', 'MFLAGS', 'MAKEOVERRIDES')]))"
-        calling_make = {"MAKEFLAGS": " -- SUITE=python PRODUCT_DIR=product", "MAKELEVEL": "1", "MFLAGS": "-s",
+        calling_make = {"MAKEFLAGS": " -- SUITE=rust PRODUCT_DIR=product", "MAKELEVEL": "1", "MFLAGS": "-s",
                         "MAKEOVERRIDES": "${-*-command-variables-*-}"}
         with mock.patch.dict("os.environ", calling_make):
             status, _out = self._run([run.Step("make state", _py(show))])
@@ -395,19 +395,7 @@ class RunStepsTest(unittest.TestCase):
         self.assertEqual(steps[1].argv, ("make", "cli-rust-tests", "CONTRACT_ENGINES=rust"))
         self.assertEqual(steps[1].counts, "cargo")
 
-    def test_python_steps_run_make_cli_tests(self):
-        steps = run.python_steps("/opt/python/bin/python")
-        self.assertEqual([step.label for step in steps], [
-            "install dependencies", "test suite",
-        ])
-        self.assertEqual(steps[1].argv[:8], (
-            "timeout", "-s", "ABRT", "900", "make", "cli-tests",
-            "PYTHON=/opt/python/bin/python -u",
-            "PYTEST_ARGS=tests/ -q -rfE -o faulthandler_timeout=300",
-        ))
-        self.assertTrue(steps[1].argv[8].startswith("PYTEST_WORKERS="))
-        self.assertGreaterEqual(int(steps[1].argv[8].split("=", 1)[1]), 2)
-        self.assertEqual(steps[1].counts, "pytest")
+
 
 
 def _fake_age(directory: Path, behaviour: str) -> Path:
@@ -460,7 +448,7 @@ class EncryptedLogTest(unittest.TestCase):
         root = Path(self.tmp.name)
         self.product = root / "product"
         self.product.mkdir()
-        self.log = root / "product-ci" / "python.log"
+        self.log = root / "product-ci" / "rust.log"
         self.upload = root / "product-ci-encrypted"
         self.bin = root / "bin"
         self.bin.mkdir()
@@ -478,7 +466,7 @@ class EncryptedLogTest(unittest.TestCase):
     def _run(self, code, upload=None):
         out = io.StringIO()
         status = run.run_steps([run.Step("test suite", _py(code), counts="pytest")], self.product, self.log,
-                               out=out, suite="python", encrypted_dir=upload or self.upload)
+                               out=out, suite="rust", encrypted_dir=upload or self.upload)
         return status, out.getvalue()
 
     def _assert_no_plaintext_uploaded(self):
@@ -492,14 +480,14 @@ class EncryptedLogTest(unittest.TestCase):
         argv = json.loads((self.bin / "age-argv.json").read_text())
         self.assertEqual(argv[argv.index("--recipient") + 1],
                          "age1x2w3y6vvx8z08x0xhs8u7d4tzyc85pj3t3j7ckqtu9w7rxsamgyst3a2gh")
-        self.assertEqual(argv[-2:], ["--output", str(self.upload.resolve() / ".python.log.age.partial")])
+        self.assertEqual(argv[-2:], ["--output", str(self.upload.resolve() / ".rust.log.age.partial")])
         self.assertEqual((self.bin / "age-stdin").read_bytes(), self.log.read_bytes())
         self.assertNotIn("--armor", argv)
-        self.assertEqual([p.name for p in _every_file(self.upload)], ["python.log.age"])
-        self.assertTrue((self.upload / "python.log.age").read_bytes().startswith(b"age-encryption.org/v1\n"))
+        self.assertEqual([p.name for p in _every_file(self.upload)], ["rust.log.age"])
+        self.assertTrue((self.upload / "rust.log.age").read_bytes().startswith(b"age-encryption.org/v1\n"))
         self._assert_no_plaintext_uploaded()
-        self.assertIn("Encrypted log: available as artifact product-ci-python-log-attempt2, "
-                      "readable only with the maintainers' key (make product-ci-log RUN=1234 SUITE=python).\n", out)
+        self.assertIn("Encrypted log: available as artifact product-ci-rust-log-attempt2, "
+                      "readable only with the maintainers' key (make product-ci-log RUN=1234 SUITE=rust).\n", out)
         self.assertNotIn("hunter2", out)
         self.assertIn("hunter2", self.log.read_text())
 
@@ -597,9 +585,9 @@ args = sys.argv[1:]
 Path({str(root / "gh-argv")!r}).write_text(" ".join(args))
 dest = Path(args[args.index("-D") + 1])
 for attempt in (1, 2):
-    folder = dest / f"product-ci-python-log-attempt{{attempt}}"
+    folder = dest / f"product-ci-rust-log-attempt{{attempt}}"
     folder.mkdir(parents=True)
-    (folder / "python.log.age").write_text(f"CIPHER attempt {{attempt}} hunter2")
+    (folder / "rust.log.age").write_text(f"CIPHER attempt {{attempt}} hunter2")
 """)
         gh.chmod(0o755)
         age = self.bin / "age"
@@ -620,7 +608,7 @@ Path(args[args.index("--output") + 1]).write_text(Path(args[-1]).read_text().rep
     def test_a_missing_key_is_refused_before_anything_is_downloaded(self):
         err = io.StringIO()
         with mock.patch("sys.stderr", err):
-            status = self.fetch_log.main(["--kind", "product-ci", "--name", "python", "--run", "42",
+            status = self.fetch_log.main(["--kind", "product-ci", "--name", "rust", "--run", "42",
                                           "--key", str(self.key)])
         self.assertEqual(status, 2)
         self.assertIn("No private key at", err.getvalue())
@@ -631,13 +619,13 @@ Path(args[args.index("--output") + 1]).write_text(Path(args[-1]).read_text().rep
         with mock.patch.object(self.fetch_log.tempfile, "tempdir", str(self.workdir)):
             out = io.StringIO()
             with mock.patch("sys.stdout", out):
-                status = self.fetch_log.main(["--kind", "product-ci", "--name", "python", "--run", "42",
+                status = self.fetch_log.main(["--kind", "product-ci", "--name", "rust", "--run", "42",
                                               "--key", str(self.key)])
         self.assertEqual(status, 0)
-        self.assertIn("-p product-ci-python-log-attempt* ", (Path(self.tmp.name) / "gh-argv").read_text())
+        self.assertIn("-p product-ci-rust-log-attempt* ", (Path(self.tmp.name) / "gh-argv").read_text())
         files = _every_file(self.workdir)
         self.assertEqual(len(files), 1, files)
-        self.assertEqual(files[0].name, "product-ci-python-run42-attempt2.log")
+        self.assertEqual(files[0].name, "product-ci-rust-run42-attempt2.log")
         self.assertEqual(files[0].read_text(), "PLAIN attempt 2 hunter2")
         self.assertFalse(files[0].resolve().is_relative_to(ROOT))
         self.assertIn(f"Decrypted log: {files[0].resolve()}\n", out.getvalue())
@@ -784,24 +772,6 @@ class ProductCiRustPythonEngineTest(unittest.TestCase):
         suite_index = rust["steps"].index(suite[0])
         self.assertLess(setup_index, install_index)
         self.assertLess(install_index, suite_index)
-
-
-class ProductCiPythonRustToolingTest(unittest.TestCase):
-    """The python job can run the tests that drive `cargo xtask`.
-
-    The product's brand-kit, CLI-reference and asset-manifest tests run
-    tools/bin/xtask.sh, which needs the pinned Rust toolchain; without it they
-    error at setup (20 errors and 2 failures in run 46171570430).
-    """
-
-    def test_the_python_job_installs_the_pinned_rust_toolchain_before_its_suite(self):
-        steps = _product_ci_jobs()["python"]["steps"]
-        toolchain = [i for i, step in enumerate(steps) if step.get("name") == "Install the product's pinned Rust toolchain"]
-        suite = [i for i, step in enumerate(steps) if step.get("name") == "Python suite (output withheld)"]
-        self.assertEqual(len(toolchain), 1)
-        self.assertEqual(len(suite), 1)
-        self.assertLess(toolchain[0], suite[0])
-        self.assertIn("rustup toolchain install", steps[toolchain[0]]["run"])
 
 
 if __name__ == "__main__":
