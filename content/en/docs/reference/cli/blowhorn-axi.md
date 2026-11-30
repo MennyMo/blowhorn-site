@@ -1,6 +1,6 @@
 ---
 title: "blowhorn-axi"
-description: "Reply in Slack as Blowhorn profiles, session only, or create a Blowhorn account. Slack reads stay on the Cursor Slack connection; every Slack write needs `--confirm`."
+description: "Reply in Slack as Blowhorn profiles, session only, or create a Blowhorn account. Manage the content queue, the schedule and analytics. List Slack credentials, show platform capabilities, manage Google Drive storage, pack local diagnostics, and drive Chrome on this machine. Post, comment, follow, accept invitations, and the other social actions. Slack reads stay on the Cursor Slack connection; every Slack write needs `--confirm`. Chrome reads change nothing; every Chrome write or window needs `--confirm`. Social writes need `--confirm`; withdraw and github squatters apply only with `--confirm`. Install, start, stop or update the background service and the desktop app; set up, upgrade or uninstall this computer; or stop work on this machine (or every machine sharing the store). Service and desktop reads change nothing; every service, desktop, setup, upgrade, uninstall or stop write needs `--confirm`. service run is not on this surface."
 weight: 90
 ---
 
@@ -55,10 +55,97 @@ Exit codes:
 | [`blowhorn-axi slack react`](#blowhorn-axi-slack-react) | Add (or with `--remove` take back) an emoji reaction to any message as each profile. |
 | [`blowhorn-axi setup hooks`](#blowhorn-axi-setup-hooks) | Install or repair the SessionStart hooks that show this home view to Claude Code, Codex and OpenCode. |
 | [`blowhorn-axi store`](#blowhorn-axi-store) | Report whether this computer can use Blowhorn, and say why not when it cannot: signed in, a client the server still accepts, and a member of the organization. |
+| [`blowhorn-axi analytics`](#blowhorn-axi-analytics) | Export analytics data into the repository-root data/analytics/ directory for the selected profile. |
+| [`blowhorn-axi analytics activities`](#blowhorn-axi-analytics-activities) | Print several activities' results at once, from one set of store reads: the same result `analytics activity` prints for each. |
+| [`blowhorn-axi analytics activity`](#blowhorn-axi-analytics-activity) | Print one activity's result, read from the store. |
+| [`blowhorn-axi analytics history`](#blowhorn-axi-analytics-history) | Print the follower history the collectors have already recorded, as one dated series read from the store. |
+| [`blowhorn-axi analytics import-exports`](#blowhorn-axi-analytics-import-exports) | Read the LinkedIn page content exports already on disk and record each activity's reception figures in the store. |
+| [`blowhorn-axi analytics operations`](#blowhorn-axi-analytics-operations) | Aggregate the run ledger, read from the store, into operations per profile, per platform, per command, per day or per host. |
+| [`blowhorn-axi analytics pages`](#blowhorn-axi-analytics-pages) | List, add, remove or seed the LinkedIn pages analytics collects from for the signed-in organization. |
+| [`blowhorn-axi content approve`](#blowhorn-axi-content-approve) | Approve one activity by number, so a post run may publish it, and record who approved it and when. |
+| [`blowhorn-axi content delete`](#blowhorn-axi-content-delete) | Delete one activity by number. |
+| [`blowhorn-axi content get`](#blowhorn-axi-content-get) | Print one post by number: every column, its state, its validation problems, and the fingerprint that content upsert and content delete take as `--expected-fingerprint`. |
+| [`blowhorn-axi content list`](#blowhorn-axi-content-list) | List the content queue's activities with their state and, for each, the profiles a post run would select it for right now. |
+| [`blowhorn-axi content posts`](#blowhorn-axi-content-posts) | List the posts as one list: every post in the content queue with its own schedule inline, then the schedule's jobs as rows of their own, labelled by their command. |
+| [`blowhorn-axi content upsert`](#blowhorn-axi-content-upsert) | Create a post, or update one in place, from a JSON object of column: value pairs in the queue's own column names. |
+| [`blowhorn-axi schedule bootstrap`](#blowhorn-axi-schedule-bootstrap) | Preview or write a validated schedule starter set. |
+| [`blowhorn-axi schedule delete`](#blowhorn-axi-schedule-delete) | Delete a scheduled action by number. |
+| [`blowhorn-axi schedule destinations`](#blowhorn-axi-schedule-destinations) | List the post destinations that belong to an organization rather than to a person and whether this organization has each one. |
+| [`blowhorn-axi schedule fleet`](#blowhorn-axi-schedule-fleet) | List every computer sharing your schedule whose background service has reported lately, and whether each is on duty, read from the last scheduler pass it recorded in the store. |
+| [`blowhorn-axi schedule get`](#blowhorn-axi-schedule-get) | Return a single scheduled action with all fields. |
+| [`blowhorn-axi schedule list`](#blowhorn-axi-schedule-list) | List scheduled actions and whether they are currently due. |
+| [`blowhorn-axi schedule pause`](#blowhorn-axi-schedule-pause) | Pause all scheduled processing: every tick keeps running but claims no activities until blowhorn-axi schedule resume. |
+| [`blowhorn-axi schedule resume`](#blowhorn-axi-schedule-resume) | Resume scheduled processing after blowhorn-axi schedule pause. |
+| [`blowhorn-axi schedule status`](#blowhorn-axi-schedule-status) | Show whether processing is paused, the last pass's heartbeat, whether passes are still running, today's run counts from the run ledger, and the background service's state. |
+| [`blowhorn-axi schedule tick`](#blowhorn-axi-schedule-tick) | Run one scheduler polling pass against due scheduled actions, executing each through the same command routing the CLI uses. |
+| [`blowhorn-axi schedule trigger-now`](#blowhorn-axi-schedule-trigger-now) | Force a specific scheduled action to run immediately. |
+| [`blowhorn-axi schedule upsert`](#blowhorn-axi-schedule-upsert) | Create or update a scheduled action from a JSON payload. |
+| [`blowhorn-axi schedule validate`](#blowhorn-axi-schedule-validate) | Validate the schedule's actions against the supported schema. |
+| [`blowhorn-axi schedule why`](#blowhorn-axi-schedule-why) | Explain why a scheduled activity has or has not run on this machine, in the order the scheduler decides it. |
+| [`blowhorn-axi diagnostics bundle`](#blowhorn-axi-diagnostics-bundle) | Collect a private, redacted support package locally. |
+| [`blowhorn-axi diagnostics bundle-preview`](#blowhorn-axi-diagnostics-bundle-preview) | Show every JSON file in a local support archive and its approval checksum. |
+| [`blowhorn-axi diagnostics case-prepare`](#blowhorn-axi-diagnostics-case-prepare) | Prepare one feedback point and bind it to the exact reviewed package checksum. |
+| [`blowhorn-axi diagnostics case-send`](#blowhorn-axi-diagnostics-case-send) | Upload the approved support package and feedback to Cloud. |
+| [`blowhorn-axi platforms capabilities`](#blowhorn-axi-platforms-capabilities) | Show what each platform allows: text limits and counting, media, tagging, actions and published rates, with the provenance of every fact and the tier overrides a profile's account unlocks. |
+| [`blowhorn-axi slack profiles`](#blowhorn-axi-slack-profiles) | List every profile's captured Slack workspaces (or only the `--profile` names given), the credentials each holds (session, user-token, bot-token) and which one `--slack-auth` would use. |
+| [`blowhorn-axi slack whoami`](#blowhorn-axi-slack-whoami) | Ask Slack (auth.test) who a profile's Slack credential is in one workspace: user, user id and team, with the credential `--slack-auth` allowed and whether that was a fallback. |
+| [`blowhorn-axi storage connect`](#blowhorn-axi-storage-connect) | Connect a Google Drive account. |
+| [`blowhorn-axi storage disconnect`](#blowhorn-axi-storage-disconnect) | Disconnect one of your Google Drive connections, named by its id: your Blowhorn account revokes Blowhorn's access with Google and removes the connection. |
+| [`blowhorn-axi storage list`](#blowhorn-axi-storage-list) | List your Google Drive connections in your Blowhorn account, by email. |
+| [`blowhorn-axi storage rename`](#blowhorn-axi-storage-rename) | Rename one of your Google Drive connections, named by its id (as storage list prints it). |
+| [`blowhorn-axi chrome active-tab`](#blowhorn-axi-chrome-active-tab) | Ask the Chrome extension for the front tab's address and title, through the bridge, and print it. |
+| [`blowhorn-axi chrome attach-chrome`](#blowhorn-axi-chrome-attach-chrome) | Start or report a dedicated Chrome that is open to remote debugging with no Allow dialog, on a tree of its own (~/.blowhorn/attach-chrome), never your daily one. |
+| [`blowhorn-axi chrome confirm`](#blowhorn-axi-chrome-confirm) | Apply the confirm screen's confirmed choices: turn Chrome profiles into Blowhorn profiles, attach the discovered platform accounts, and map each Chrome profile. |
+| [`blowhorn-axi chrome create-profile`](#blowhorn-axi-chrome-create-profile) | Give Blowhorn a Google Chrome profile of its own. |
+| [`blowhorn-axi chrome discover`](#blowhorn-axi-chrome-discover) | Report, for every Chrome profile, the platform accounts discovery can see there - the read behind onboarding's confirm screen. |
+| [`blowhorn-axi chrome extension-enable`](#blowhorn-axi-chrome-extension-enable) | Open the Blowhorn extension's Chrome Web Store page in each Chrome profile you name with `--chrome-profile`, so you can turn the extension on there. |
+| [`blowhorn-axi chrome extension-install`](#blowhorn-axi-chrome-extension-install) | Write the native-messaging host manifest Chrome launches for the Blowhorn Chrome extension, and print where the unpacked extension lives so you can load it. |
+| [`blowhorn-axi chrome extension-mode`](#blowhorn-axi-chrome-extension-mode) | Show or set how runs drive the Blowhorn Chrome extension. |
+| [`blowhorn-axi chrome extension-status`](#blowhorn-axi-chrome-extension-status) | Report whether the Blowhorn Chrome extension is installed and connected. |
+| [`blowhorn-axi chrome map`](#blowhorn-axi-chrome-map) | Map a Blowhorn profile to one of this machine's Chrome profiles, by the Chrome profile's directory name as chrome profiles prints it (`Default`, `Profile 12`). |
+| [`blowhorn-axi chrome open`](#blowhorn-axi-chrome-open) | Open Google Chrome itself, so a Chrome that has never been opened can write its local state. |
+| [`blowhorn-axi chrome open-profile`](#blowhorn-axi-chrome-open-profile) | Open a window in the Chrome profile a Blowhorn profile is mapped to on this machine, so you can look at it or sign in to a platform there yourself. |
+| [`blowhorn-axi chrome profiles`](#blowhorn-axi-chrome-profiles) | List every profile Chrome knows: its directory name, its display name, the signed-in Google account, a marker on the profile Chrome used last, and the Blowhorn profile it is mapped to on this machine. |
+| [`blowhorn-axi chrome remember`](#blowhorn-axi-chrome-remember) | Remember the confirm screen's choices as they stand, before Confirm. |
+| [`blowhorn-axi chrome spaces-setup`](#blowhorn-axi-chrome-spaces-setup) | Set up Blowhorn's desktop on this Mac: a macOS desktop (Space) for Blowhorn's Chrome window, so runs stop landing on your own desktop. |
+| [`blowhorn-axi chrome status`](#blowhorn-axi-chrome-status) | Report whether Google Chrome is installed, whether it is running, whether its remote-debugging switch is on, the debugging port it recorded, how many profiles it has, and the launch mode a run woul... |
+| [`blowhorn-axi chrome suggest`](#blowhorn-axi-chrome-suggest) | Print a proposed mapping from every Blowhorn profile in the store to a Chrome profile on this machine, matched by display name, and apply nothing. |
+| [`blowhorn-axi chrome unmap`](#blowhorn-axi-chrome-unmap) | Remove one of a Blowhorn profile's Chrome profile mappings on this machine. |
+| [`blowhorn-axi accept`](#blowhorn-axi-accept) | Accept pending LinkedIn connection invitations other people have sent you, one at a time with a randomized pause between each. |
+| [`blowhorn-axi classify-url`](#blowhorn-axi-classify-url) | Say what a link is, by the platform rules the engine keeps. |
+| [`blowhorn-axi comment`](#blowhorn-axi-comment) | Post LinkedIn, Reddit, or Bluesky comments from scheduled activities or ad-hoc target and message flags. |
+| [`blowhorn-axi find`](#blowhorn-axi-find) | Search Bluesky and GitHub for posts, issues, and pull requests matching a query, with optional date, author, and relevancy filters. |
+| [`blowhorn-axi follow`](#blowhorn-axi-follow) | Follow accounts on X, Bluesky, or GitHub. |
+| [`blowhorn-axi github squatters`](#blowhorn-axi-github-squatters) | Sweep a repository's assigned-but-stalled issues through GitHub's GraphQL API. |
+| [`blowhorn-axi post`](#blowhorn-axi-post) | Publish pending posts or amplify existing content across supported platforms. |
+| [`blowhorn-axi report`](#blowhorn-axi-report) | Write data/analytics/analytics_report.html. |
+| [`blowhorn-axi source`](#blowhorn-axi-source) | GitHub lists one audience of one or more repositories and stores one row per login. |
+| [`blowhorn-axi star`](#blowhorn-axi-star) | Star GitHub repositories. |
+| [`blowhorn-axi unfollow`](#blowhorn-axi-unfollow) | Unfollow one Bluesky account (`--platform` bluesky `--target` &lt;handle&gt;) through the Bluesky API. |
+| [`blowhorn-axi withdraw`](#blowhorn-axi-withdraw) | Withdraw LinkedIn invitations that have been pending longer than `--older-than` days, freeing headroom under LinkedIn's cap on unaccepted invitations. |
+| [`blowhorn-axi service status`](#blowhorn-axi-service-status) | Show the background service: who registered it, whether it runs, its last pass. |
+| [`blowhorn-axi service test`](#blowhorn-axi-service-test) | Validate the schedule and preview a pass, the way the service would run it. |
+| [`blowhorn-axi service install`](#blowhorn-axi-service-install) | Install the background service as a per-user LaunchAgent on a machine without the desktop app. |
+| [`blowhorn-axi service uninstall`](#blowhorn-axi-service-uninstall) | Stop and remove the per-user background service this CLI installed. |
+| [`blowhorn-axi service start`](#blowhorn-axi-service-start) | Start the installed background service, or ask a running one for a pass now. |
+| [`blowhorn-axi service stop`](#blowhorn-axi-service-stop) | Stop the background service, waiting for the pass in flight to finish; the installed definition stays. |
+| [`blowhorn-axi service restart`](#blowhorn-axi-service-restart) | Restart the background service between passes, so it picks up a changed checkout. |
+| [`blowhorn-axi service update`](#blowhorn-axi-service-update) | Bring the installed service definition up to date with this checkout's template. |
+| [`blowhorn-axi service adopt`](#blowhorn-axi-service-adopt) | Retire what stands in one owner's way so one owner holds the label: with `--by` app, the file-installed service. |
+| [`blowhorn-axi service cancel`](#blowhorn-axi-service-cancel) | Ask the running background service to stop its pass at the next safe point; the activity in progress returns to the queue. |
+| [`blowhorn-axi desktop status`](#blowhorn-axi-desktop-status) | Show whether desktop dependencies and packaged output are present. |
+| [`blowhorn-axi desktop activity-kinds`](#blowhorn-axi-desktop-activity-kinds) | List the activity kinds (command and platform) this organization has ever run, from the run ledger in the store. |
+| [`blowhorn-axi desktop install`](#blowhorn-axi-desktop-install) | Install the Electron desktop app dependencies with pnpm (pnpm install `--frozen-lockfile`). |
+| [`blowhorn-axi desktop build`](#blowhorn-axi-desktop-build) | Package the Electron desktop app as an ad-hoc-signed universal macOS build. |
+| [`blowhorn-axi desktop start`](#blowhorn-axi-desktop-start) | Launch the Electron desktop app through pnpm dev; refuse when one is already running. |
+| [`blowhorn-axi setup`](#blowhorn-axi-setup) | Set up Blowhorn on this computer, safely and repeatably. |
+| [`blowhorn-axi upgrade`](#blowhorn-axi-upgrade) | Carry this Mac's local data from an earlier home into this one. |
+| [`blowhorn-axi uninstall`](#blowhorn-axi-uninstall) | Remove Blowhorn from this machine: the background service, the Chrome native host, launchers and the checkout venv. |
+| [`blowhorn-axi stop`](#blowhorn-axi-stop) | Stop everything, right now: on this machine, or on every machine sharing the store with `--all`. |
 
 ## blowhorn-axi
 
-Reply in Slack as Blowhorn profiles, session only, or create a Blowhorn account. Slack reads stay on the Cursor Slack connection; every Slack write needs `--confirm`.
+Reply in Slack as Blowhorn profiles, session only, or create a Blowhorn account. Manage the content queue, the schedule and analytics. List Slack credentials, show platform capabilities, manage Google Drive storage, pack local diagnostics, and drive Chrome on this machine. Post, comment, follow, accept invitations, and the other social actions. Slack reads stay on the Cursor Slack connection; every Slack write needs `--confirm`. Chrome reads change nothing; every Chrome write or window needs `--confirm`. Social writes need `--confirm`; withdraw and github squatters apply only with `--confirm`. Install, start, stop or update the background service and the desktop app; set up, upgrade or uninstall this computer; or stop work on this machine (or every machine sharing the store). Service and desktop reads change nothing; every service, desktop, setup, upgrade, uninstall or stop write needs `--confirm`. service run is not on this surface.
 
 ```text
 blowhorn-axi
@@ -1105,5 +1192,2832 @@ Output: text.
 | --- | --- |
 | `0` | This computer's readiness was reported, or the spool was drained or previewed |
 | `1` | The report failed or blowhorn refused it. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi analytics
+
+Export analytics data into the repository-root data/analytics/ directory for the selected profile. LinkedIn exports honor `--lookback`; X and Bluesky append a follower/following trend row to the profile's CSV history.
+
+```text
+blowhorn-axi analytics [-h] [--lookback LOOKBACK] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run] {activities,activity,history,import-exports,operations,pages} ...
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--lookback` | string |  | LinkedIn lookback window |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi analytics --profile work
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The report was printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi analytics activities
+
+Print several activities' results at once, from one set of store reads: the same result `analytics activity` prints for each. An activity number the queue does not have is listed as not found rather than failing the rest. A computer with no store prints a short explanation and exits 3.
+
+```text
+blowhorn-axi analytics activities [-h] [--activities ACTIVITIES] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--activities` | string, repeatable |  | Activity numbers |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi analytics activities --activities 164 --activities 165
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The report was printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi analytics activity
+
+Print one activity's result, read from the store. A computer with no store prints a short explanation and exits 3.
+
+```text
+blowhorn-axi analytics activity [-h] [--activity ACTIVITY] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--activity` | string |  | Activity number |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi analytics activity --activity 12
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The report was printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi analytics history
+
+Print the follower history the collectors have already recorded, as one dated series read from the store. A store that cannot be reached exits 3.
+
+```text
+blowhorn-axi analytics history [-h] [--since SINCE] [--subject SUBJECT] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--since` | string |  | Start of the window |
+| `--subject` | string |  | Limit the series to one subject |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi analytics history
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The report was printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi analytics import-exports
+
+Read the LinkedIn page content exports already on disk and record each activity's reception figures in the store. `--dry-run` reads and matches without writing. Needs `--confirm`; without it nothing is written.
+
+```text
+blowhorn-axi analytics import-exports [-h] [--paths PATHS] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--paths` | string, repeatable |  | Export files to read; default is the usual analytics export folder |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Write the readings; without it they are only previewed |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi analytics import-exports
+blowhorn-axi analytics import-exports --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The readings were stored, or the import was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi analytics operations
+
+Aggregate the run ledger, read from the store, into operations per profile, per platform, per command, per day or per host. Reads the ledger only. A store that cannot be reached exits 3.
+
+```text
+blowhorn-axi analytics operations [-h] [--since SINCE] [--group-by GROUP_BY] [--kind KIND] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--since` | string |  | Start of the window |
+| `--group-by` | string |  | How to group the rows |
+| `--kind` | string |  | Which kind of operation to include |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi analytics operations
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The report was printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi analytics pages
+
+List, add, remove or seed the LinkedIn pages analytics collects from for the signed-in organization. `--dry-run` shows an add, remove or seed without writing. Changing the list needs `--confirm`; without it nothing is written. A store that cannot be reached exits 3.
+
+```text
+blowhorn-axi analytics pages [-h] [--pages-action PAGES_ACTION] [--pages-name PAGES_NAME] [--pages-kind PAGES_KIND] [--pages-id PAGES_ID] [--disabled] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--pages-action` | string |  | list, add, remove or seed |
+| `--pages-name` | string |  | Page name, for add or remove |
+| `--pages-kind` | string |  | company or showcase, for add |
+| `--pages-id` | string |  | Numeric page id, for add |
+| `--disabled` | boolean | `false` | Add the page disabled, or list only disabled pages |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Write an add, remove or seed; without it the change is only previewed |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi analytics pages
+blowhorn-axi analytics pages --pages-action seed --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The page list was reported or changed, or the change was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi content approve
+
+Approve one activity by number, so a post run may publish it, and record who approved it and when. Approving is a person's act, so a caller marked as an agent or without a terminal is refused in every mode. Needs `--confirm`; without it nothing is approved.
+
+```text
+blowhorn-axi content approve [-h] [--activity ACTIVITY] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--activity` | string |  | Activity number |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Approve the activity; without it nothing is approved |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi content approve --activity 12
+blowhorn-axi content approve --activity 12 --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The activity was approved, or the approval was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi content delete
+
+Delete one activity by number. Needs `--confirm` (blowhorn calls it `--yes`); without it nothing is deleted. `--expected-fingerprint` refuses the delete if the activity changed since it was read.
+
+```text
+blowhorn-axi content delete [-h] [--activity ACTIVITY] [--expected-fingerprint EXPECTED_FINGERPRINT] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--activity` | string |  | Activity number |
+| `--expected-fingerprint` | string |  | Refuse the delete if the activity changed since it was read |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Actually delete the activity; without it nothing is deleted |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi content delete --activity 12
+blowhorn-axi content delete --activity 12 --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The activity was deleted, or the delete was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi content get
+
+Print one post by number: every column, its state, its validation problems, and the fingerprint that content upsert and content delete take as `--expected-fingerprint`.
+
+```text
+blowhorn-axi content get [-h] [--activity ACTIVITY] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--activity` | string |  | Activity number |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi content get --activity 12
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The report was printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi content list
+
+List the content queue's activities with their state and, for each, the profiles a post run would select it for right now. One read of the store; nothing is written and no browser opens.
+
+```text
+blowhorn-axi content list [-h] [--pending] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--pending` | boolean | `false` | Only activities still pending |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi content list
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The report was printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi content posts
+
+List the posts as one list: every post in the content queue with its own schedule inline, then the schedule's jobs as rows of their own, labelled by their command.
+
+```text
+blowhorn-axi content posts [-h] [--pending] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--pending` | boolean | `false` | Only activities still pending |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi content posts
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The report was printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi content upsert
+
+Create a post, or update one in place, from a JSON object of column: value pairs in the queue's own column names. Without `--activity` a new activity is created; with `--activity` the payload is merged over that activity. Needs `--confirm`; without it nothing is written. `--expected-fingerprint` refuses the write if the activity changed since it was read.
+
+```text
+blowhorn-axi content upsert [-h] [--payload PAYLOAD] [--activity ACTIVITY] [--expected-fingerprint EXPECTED_FINGERPRINT] [--thread-id THREAD_ID] [--reply-to-id REPLY_TO_ID] [--thread-index THREAD_INDEX] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--payload` | string |  | JSON object of queue column: value pairs |
+| `--activity` | string |  | Update this activity; omit to create one |
+| `--expected-fingerprint` | string |  | Refuse the write if the activity changed since it was read |
+| `--thread-id` | string |  | Thread this post belongs to |
+| `--reply-to-id` | string |  | Post this is a reply to |
+| `--thread-index` | string |  | Index in the thread |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Write the post; without it the payload is only previewed |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi content upsert --payload '{"Platform":"x","Profile":"work","Message Text":"hello"}'
+blowhorn-axi content upsert --payload '{"Platform":"x","Profile":"work","Message Text":"hello"}' --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The post was written, or the payload was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi schedule bootstrap
+
+Preview or write a validated schedule starter set. Needs `--confirm`; without it nothing is written.
+
+```text
+blowhorn-axi schedule bootstrap [-h] [--replace] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--replace` | boolean | `false` | Replace an existing starter set |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Write the starter set; without it it is only previewed |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi schedule bootstrap
+blowhorn-axi schedule bootstrap --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The starter set was written, or it was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi schedule delete
+
+Delete a scheduled action by number. Needs `--confirm`; without it nothing is deleted. `--expected-fingerprint` refuses the delete if the activity changed since it was read.
+
+```text
+blowhorn-axi schedule delete [-h] [--activity ACTIVITY] [--expected-fingerprint EXPECTED_FINGERPRINT] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--activity` | string |  | Activity number |
+| `--expected-fingerprint` | string |  | Refuse the delete if the activity changed since it was read |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Actually delete the action; without it nothing is deleted |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi schedule delete --activity 7
+blowhorn-axi schedule delete --activity 7 --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The action was deleted, or the delete was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi schedule destinations
+
+List the post destinations that belong to an organization rather than to a person and whether this organization has each one. Reads the store once; writes nothing.
+
+```text
+blowhorn-axi schedule destinations [-h] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi schedule destinations
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The report was printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi schedule fleet
+
+List every computer sharing your schedule whose background service has reported lately, and whether each is on duty, read from the last scheduler pass it recorded in the store. Reads only.
+
+```text
+blowhorn-axi schedule fleet [-h] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi schedule fleet
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The report was printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi schedule get
+
+Return a single scheduled action with all fields.
+
+```text
+blowhorn-axi schedule get [-h] [--activity ACTIVITY] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--activity` | string |  | Activity number |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi schedule get --activity 7
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The report was printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi schedule list
+
+List scheduled actions and whether they are currently due. With several machines sharing the store the Locked By column names the holder.
+
+```text
+blowhorn-axi schedule list [-h] [--due-only] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--due-only` | boolean | `false` | Only actions that are currently due |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi schedule list
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The report was printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi schedule pause
+
+Pause all scheduled processing: every tick keeps running but claims no activities until blowhorn-axi schedule resume. Without a flag it is this machine only, `--all` is every machine sharing the store, and `--activity` N is one scheduled activity on every machine. Needs `--confirm`; without it nothing is paused.
+
+```text
+blowhorn-axi schedule pause [-h] [--reason REASON] [--all] [--activity ACTIVITY] [--by BY] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--reason` | string |  | Why the schedule is paused |
+| `--all` | boolean | `false` | Pause every machine sharing the store |
+| `--activity` | string |  | Pause one scheduled activity on every machine |
+| `--by` | string |  | Who paused it |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Pause it; without it the pause is only previewed |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi schedule pause
+blowhorn-axi schedule pause --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The pause was set, or it was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi schedule resume
+
+Resume scheduled processing after blowhorn-axi schedule pause. The same three scopes: without a flag this machine's own pause is lifted, `--all` lifts the pause every machine honours, and `--activity` N lifts one paused action. Needs `--confirm`; without it nothing is resumed.
+
+```text
+blowhorn-axi schedule resume [-h] [--all] [--activity ACTIVITY] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--all` | boolean | `false` | Resume every machine sharing the store |
+| `--activity` | string |  | Resume one scheduled activity |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Resume it; without it the resume is only previewed |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi schedule resume
+blowhorn-axi schedule resume --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The pause was lifted, or the resume was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi schedule status
+
+Show whether processing is paused, the last pass's heartbeat, whether passes are still running, today's run counts from the run ledger, and the background service's state.
+
+```text
+blowhorn-axi schedule status [-h] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi schedule status
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The report was printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi schedule tick
+
+Run one scheduler polling pass against due scheduled actions, executing each through the same command routing the CLI uses. Needs `--confirm`; without it the pass is only previewed and claims nothing. A timeout after `--confirm` reports outcome_unknown.
+
+```text
+blowhorn-axi schedule tick [-h] [--limit LIMIT] [--ignore-pause] [--ignore-quiet-hours] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--limit` | string |  | Maximum actions to claim this pass |
+| `--ignore-pause` | boolean | `false` | Claim work even while a pause is in effect |
+| `--ignore-quiet-hours` | boolean | `false` | Claim work even during quiet hours |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Run the pass; without it nothing is claimed |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi schedule tick
+blowhorn-axi schedule tick --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The pass finished, or it was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi schedule trigger-now
+
+Force a specific scheduled action to run immediately. Needs `--confirm`; without it the run is only previewed. A timeout after `--confirm` reports outcome_unknown.
+
+```text
+blowhorn-axi schedule trigger-now [-h] [--activity ACTIVITY] [--ignore-pause] [--ignore-quiet-hours] [--ignore-risk] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--activity` | string |  | Activity number |
+| `--ignore-pause` | boolean | `false` | Run even while a pause is in effect |
+| `--ignore-quiet-hours` | boolean | `false` | Run even during quiet hours |
+| `--ignore-risk` | boolean | `false` | Run even while a risk-profile hold is in effect |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Run the action; without it the run is only previewed |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi schedule trigger-now --activity 7
+blowhorn-axi schedule trigger-now --activity 7 --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The action ran, or the run was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi schedule upsert
+
+Create or update a scheduled action from a JSON payload. Needs `--confirm`; without it nothing is written. `--expected-fingerprint` refuses the write if the activity changed since it was read.
+
+```text
+blowhorn-axi schedule upsert [-h] [--payload PAYLOAD] [--activity ACTIVITY] [--expected-fingerprint EXPECTED_FINGERPRINT] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--payload` | string |  | JSON object of scheduled action fields |
+| `--activity` | string |  | Update this activity; omit to create one |
+| `--expected-fingerprint` | string |  | Refuse the write if the activity changed since it was read |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Write the action; without it the payload is only previewed |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi schedule upsert --payload '{"Command":"report","Profile":"all","Run At":"2026-03-12 08:00:00"}'
+blowhorn-axi schedule upsert --payload '{"Command":"report","Profile":"all","Run At":"2026-03-12 08:00:00"}' --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The action was written, or the payload was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi schedule validate
+
+Validate the schedule's actions against the supported schema.
+
+```text
+blowhorn-axi schedule validate [-h] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi schedule validate
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The report was printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi schedule why
+
+Explain why a scheduled activity has or has not run on this machine, in the order the scheduler decides it.
+
+```text
+blowhorn-axi schedule why [-h] [--activity ACTIVITY] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--activity` | string |  | Activity number |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi schedule why --activity 7
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The report was printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi diagnostics bundle
+
+Collect a private, redacted support package locally. Nothing is uploaded. Read only the selected scoped log directory, never other accounts or browser profiles. Needs `--confirm`; without it nothing is written and blowhorn is not called, because the child has no `--dry-run`.
+
+```text
+blowhorn-axi diagnostics bundle [-h] [--output OUTPUT] [--log-dir LOG_DIR] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--output` | string |  | New private directory to create; it must not already exist |
+| `--log-dir` | string |  | Scoped log directory to read; no other accounts or browser profiles are read |
+| `--confirm` | boolean | `false` | Write the private support package; without it nothing is written |
+| `--dry-run` | boolean | `false` | Nothing is written and blowhorn is not called |
+
+Examples:
+
+```bash
+blowhorn-axi diagnostics bundle --output /tmp/support-pack --log-dir ~/.blowhorn/logs
+blowhorn-axi diagnostics bundle --output /tmp/support-pack --log-dir ~/.blowhorn/logs --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The support package was written locally, or nothing was written because `--confirm` was absent |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi diagnostics bundle-preview
+
+Show every JSON file in a local support archive and its approval checksum. No upload. Inspect this exact preview before approving a transfer.
+
+```text
+blowhorn-axi diagnostics bundle-preview [-h] [--file FILE]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--file` | string |  | Local support archive to inspect |
+
+Examples:
+
+```bash
+blowhorn-axi diagnostics bundle-preview --file /tmp/support-pack.tgz
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The archive preview and checksums were printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi diagnostics case-prepare
+
+Prepare one feedback point and bind it to the exact reviewed package checksum. Writes private retry state; sends nothing. Needs `--confirm`; without it nothing is written and blowhorn is not called, because the child has no `--dry-run`.
+
+```text
+blowhorn-axi diagnostics case-prepare [-h] [--file FILE] [--feedback-file FEEDBACK_FILE] [--state-file STATE_FILE] [--approve-sha256 APPROVE_SHA256] [--api-base API_BASE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--file` | string |  | Reviewed local support archive |
+| `--feedback-file` | string |  | Reviewed JSON with one feedback point and reply preference |
+| `--state-file` | string |  | New private retry state file; never share it |
+| `--approve-sha256` | string |  | Exact SHA256 shown by bundle-preview |
+| `--api-base` | string |  | Approved HTTPS Cloud origin, without a path |
+| `--confirm` | boolean | `false` | Write the private retry state; without it nothing is written |
+| `--dry-run` | boolean | `false` | Nothing is written and blowhorn is not called |
+
+Examples:
+
+```bash
+blowhorn-axi diagnostics case-prepare --file pack.tgz --feedback-file note.json --state-file state.json --approve-sha256 abc --api-base https://cloud.blowhorn.ai
+blowhorn-axi diagnostics case-prepare --file pack.tgz --feedback-file note.json --state-file state.json --approve-sha256 abc --api-base https://cloud.blowhorn.ai --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The retry state was written, or nothing was written and blowhorn was not called because `--confirm` was absent |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi diagnostics case-send
+
+Upload the approved support package and feedback to Cloud. Requires both preview checksums; preserves private state for safe retry. Needs `--confirm`; without it nothing is uploaded and blowhorn is not called, because the child has no `--dry-run`.
+
+```text
+blowhorn-axi diagnostics case-send [-h] [--state-file STATE_FILE] [--approve-sha256 APPROVE_SHA256] [--approve-feedback-sha256 APPROVE_FEEDBACK_SHA256] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--state-file` | string |  | Private case retry state file |
+| `--approve-sha256` | string |  | Approved archive digest |
+| `--approve-feedback-sha256` | string |  | Exact request digest from case-prepare |
+| `--confirm` | boolean | `false` | Upload the approved package; without it nothing is sent |
+| `--dry-run` | boolean | `false` | Nothing is sent and blowhorn is not called |
+
+Examples:
+
+```bash
+blowhorn-axi diagnostics case-send --state-file state.json --approve-sha256 abc --approve-feedback-sha256 def
+blowhorn-axi diagnostics case-send --state-file state.json --approve-sha256 abc --approve-feedback-sha256 def --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The package was uploaded, or nothing was sent and blowhorn was not called because `--confirm` was absent |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi platforms capabilities
+
+Show what each platform allows: text limits and counting, media, tagging, actions and published rates, with the provenance of every fact and the tier overrides a profile's account unlocks. A fact with no value is not on record and is never enforced. `--platform` reads one platform; `--stale` keeps only the platforms with a fact past its review date.
+
+```text
+blowhorn-axi platforms capabilities [-h] [--profile PROFILE] [--platform PLATFORM] [--stale] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Read one platform; omit to read them all |
+| `--stale` | boolean | `false` | Keep only the platforms with a fact past their review date |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi platforms capabilities --platform x
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The capabilities were printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi slack profiles
+
+List every profile's captured Slack workspaces (or only the `--profile` names given), the credentials each holds (session, user-token, bot-token) and which one `--slack-auth` would use. Reads the store and makes no Slack call. No secret is printed.
+
+```text
+blowhorn-axi slack profiles [-h] [--slack-auth SLACK_AUTH] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--slack-auth` | string |  | Which Slack credential may be used for one run: session, user-token or bot-token |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi slack profiles --profile work
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The captured workspaces and credentials were listed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi slack whoami
+
+Ask Slack (auth.test) who a profile's Slack credential is in one workspace: user, user id and team, with the credential `--slack-auth` allowed and whether that was a fallback. Sends no message. `--workspace` may be left out when the profile has captured exactly one workspace.
+
+```text
+blowhorn-axi slack whoami [-h] [--workspace WORKSPACE] [--slack-auth SLACK_AUTH] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--workspace` | string |  | Workspace host to ask; may be omitted when the profile has exactly one |
+| `--slack-auth` | string |  | Which Slack credential may be used for one run: session, user-token or bot-token |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi slack whoami --profile work --workspace acme.slack.com
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The workspace identity was printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi storage connect
+
+Connect a Google Drive account. Without `--confirm` the address is printed and no browser opens, nothing is waited for and nothing is saved (a dry run). With `--confirm` the browser opens, and the connection is kept on your Blowhorn account once you allow access; add `--no-browser` to `--confirm` to open nothing and finish the connection at the printed address. Google's answer goes to your Blowhorn account, never to this computer. `--wait` SECONDS checks every 2 seconds for the new connection, or names the timeout (exit 1).
+
+```text
+blowhorn-axi storage connect [-h] [--kind KIND] [--no-browser] [--wait WAIT] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--kind` | string |  | The storage to connect: gdrive (Google Drive), the one kind Blowhorn connects today |
+| `--no-browser` | boolean | `false` | Print the address and do not open a browser (`--json` implies it) |
+| `--wait` | string |  | Wait up to SECONDS (0 to 1800) for the connection, checking every 2 seconds; 0, the default, does not wait |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Open the browser and finish the connection; without it only the address is printed |
+| `--dry-run` | boolean | `false` | Print the address; open, read and wait for nothing |
+
+Examples:
+
+```bash
+blowhorn-axi storage connect --kind gdrive
+blowhorn-axi storage connect --kind gdrive --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The address was printed, or the connection finished |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi storage disconnect
+
+Disconnect one of your Google Drive connections, named by its id: your Blowhorn account revokes Blowhorn's access with Google and removes the connection. Needs `--confirm` (mapped to blowhorn `--yes`); without it the disconnect is only previewed.
+
+```text
+blowhorn-axi storage disconnect [-h] [--connection-id CONNECTION_ID] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--connection-id` | string |  | The connection's id, as storage list prints it |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Actually disconnect the account; without it nothing is revoked |
+| `--dry-run` | boolean | `false` | Preview only; nothing is revoked |
+
+Examples:
+
+```bash
+blowhorn-axi storage disconnect --connection-id conn_1
+blowhorn-axi storage disconnect --connection-id conn_1 --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The connection was revoked, or the disconnect was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi storage list
+
+List your Google Drive connections in your Blowhorn account, by email. Each one's id, name, email and state: connected, or needs reconnect when Google no longer lets Blowhorn in. A connection is yours alone, never a profile's. A store that cannot be reached exits 3.
+
+```text
+blowhorn-axi storage list [-h] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi storage list
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The connections were listed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi storage rename
+
+Rename one of your Google Drive connections, named by its id (as storage list prints it). Only the name changes. Needs `--confirm`; without it the rename is only previewed.
+
+```text
+blowhorn-axi storage rename [-h] [--connection-id CONNECTION_ID] [--name NAME] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--connection-id` | string |  | The connection's id, as storage list prints it |
+| `--name` | string |  | The connection's new name (1 to 255 characters) |
+| `--profile` | string |  | Profile context |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Actually rename the connection; without it nothing is written |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written |
+
+Examples:
+
+```bash
+blowhorn-axi storage rename --connection-id conn_1 --name Work
+blowhorn-axi storage rename --connection-id conn_1 --name Work --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The connection was renamed, or the rename was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi chrome active-tab
+
+Ask the Chrome extension for the front tab's address and title, through the bridge, and print it. This command navigates nowhere, probes no tab, and contacts no platform. A reachable extension may return its last remembered tab when the live read has none.
+
+```text
+blowhorn-axi chrome active-tab [-h] [--profile PROFILE] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi chrome active-tab
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The front tab's address and title were printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi chrome attach-chrome
+
+Start or report a dedicated Chrome that is open to remote debugging with no Allow dialog, on a tree of its own (~/.blowhorn/attach-chrome), never your daily one. status (the default) only reads that tree; start, stop, signin, install-agent and uninstall-agent change it and need `--confirm`. start and install-agent also need `--allow-other-users`, because the debugging port has no password and any other macOS user signed in on this Mac can control that Chrome.
+
+```text
+blowhorn-axi chrome attach-chrome [-h] [--action ACTION] [--allow-other-users] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--action` | string |  | `status` (the default) reports the tree without starting anything; `signin` opens it with no remote debugging for the one-time sign-in; `start` launches Chrome on it with the port open; `stop` quits that Chrome cleanly; `install-agent` / `uninstall-agent` manage the LaunchAgent that starts it at login One of `status`, `start`, `signin`, `stop`, `install-agent`, `uninstall-agent`. |
+| `--allow-other-users` | boolean | `false` | Required by start and install-agent: accept that the debugging port has no password and that any other macOS user signed in on this Mac can control that Chrome through it |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Do the start, stop, sign-in or agent change; without it the call is a dry run and nothing is started, stopped or installed. Not needed for status |
+| `--dry-run` | boolean | `false` | Preview only; nothing is started, stopped or installed |
+
+Examples:
+
+```bash
+blowhorn-axi chrome attach-chrome
+blowhorn-axi chrome attach-chrome --action start --allow-other-users
+blowhorn-axi chrome attach-chrome --action start --allow-other-users --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The tree was reported, or the change was applied or previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi chrome confirm
+
+Apply the confirm screen's confirmed choices: turn Chrome profiles into Blowhorn profiles, attach the discovered platform accounts, and map each Chrome profile. The choices arrive as one JSON document on stdin (`--payload-stdin`), so a GitHub token or a Bluesky app password in it reaches neither argv nor the printed answer. Needs `--confirm`; without it the write is only previewed.
+
+```text
+blowhorn-axi chrome confirm [-h] [--payload-stdin] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--payload-stdin` | boolean | `false` | Read the confirm-screen JSON document from stdin (may include a GitHub token or a Bluesky app password; never pass one as an argument) |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Apply the confirmed choices; without it the write is only previewed |
+| `--dry-run` | boolean | `false` | Preview only; nothing is created, attached or mapped |
+
+Examples:
+
+```bash
+blowhorn-axi chrome confirm --payload-stdin
+blowhorn-axi chrome confirm --payload-stdin --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The confirmed choices were applied, or previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi chrome create-profile
+
+Give Blowhorn a Google Chrome profile of its own. Asks Chrome to open a new window in a Blowhorn profile directory (`Blowhorn`, or `Blowhorn 2`, `Blowhorn 3`, and so on). Needs `--confirm`; without it nothing opens.
+
+```text
+blowhorn-axi chrome create-profile [-h] [--sign-in SIGN_IN_PLATFORM] [--profile-directory PROFILE_DIRECTORY] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--sign-in` | string |  | Open on this platform's sign-in page instead of a new tab, so the person signs in there first; the profile is not mapped yet |
+| `--profile-directory` | string |  | A Blowhorn profile directory to open: `Blowhorn` or `Blowhorn N` for N of 2 or more. With no directory the command picks the first unused Blowhorn directory |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Open the Chrome window; without it nothing opens |
+| `--dry-run` | boolean | `false` | Preview only; no window opens |
+
+Examples:
+
+```bash
+blowhorn-axi chrome create-profile
+blowhorn-axi chrome create-profile --confirm
+blowhorn-axi chrome create-profile --sign-in linkedin --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The Chrome window was opened, or the open was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi chrome discover
+
+Report, for every Chrome profile, the platform accounts discovery can see there - the read behind onboarding's confirm screen. For each profile: its directory, display name and signed-in Google account, the Blowhorn profile it is mapped to, and the platform rows discovery found. Apply nothing.
+
+```text
+blowhorn-axi chrome discover [-h] [--local] [--profile PROFILE] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--local` | boolean | `false` | Read Chrome's files only, without the store: works before sign-in, resolves nobody |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi chrome discover
+blowhorn-axi chrome discover --local
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The discovered accounts were printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi chrome extension-enable
+
+Open the Blowhorn extension's Chrome Web Store page in each Chrome profile you name with `--chrome-profile`, so you can turn the extension on there. If no Chrome is running, Chrome starts to open the page and is left running; Blowhorn drives nothing in it. Needs `--confirm`; without it no page opens and Chrome is not started.
+
+```text
+blowhorn-axi chrome extension-enable [-h] [--chrome-profile CHROME_PROFILES] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--chrome-profile` | string, repeatable |  | A Chrome profile directory, exactly as chrome profiles prints it (`Profile 12`): open the store page there. Repeatable |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Open the store page; without it nothing opens and Chrome is not started |
+| `--dry-run` | boolean | `false` | Preview only; no page opens |
+
+Examples:
+
+```bash
+blowhorn-axi chrome extension-enable --chrome-profile 'Profile 12'
+blowhorn-axi chrome extension-enable --chrome-profile 'Profile 12' --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The store page was opened, or the open was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi chrome extension-install
+
+Write the native-messaging host manifest Chrome launches for the Blowhorn Chrome extension, and print where the unpacked extension lives so you can load it. This command does not launch Chrome and does not load the extension. Needs `--confirm`; without it the paths and manifest are printed and nothing is written.
+
+```text
+blowhorn-axi chrome extension-install [-h] [--all-profiles] [--external] [--ensure] [--chrome-profile CHROME_PROFILES] [--native-host NATIVE_HOST] [--rust-host RUST_HOST] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--all-profiles` | boolean | `false` | Also ask Chrome to install the Chrome extension in every Chrome profile on this machine |
+| `--external` | boolean | `false` | With `--all-profiles`, write Chrome's external-extensions file instead of the policy, so Chrome offers the install in each profile |
+| `--ensure` | boolean | `false` | Ensure the extension for one named Chrome profile, the way a run does when it finds the extension missing, stale, or outdated |
+| `--chrome-profile` | string, repeatable |  | A Chrome profile directory, exactly as chrome profiles prints it (`Profile 12`): write the host and print the steps to load the extension in that profile alone. Repeatable. Refused with `--all-profiles` |
+| `--native-host` | string |  | Which native host the launcher runs. rust, the default and the only host, is the Rust host the app ships One of `rust`, `python`. |
+| `--rust-host` | string |  | The Rust host binary the launcher runs instead of the engine's own blowhorn-host. A binary that is missing or not executable is refused |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Write the manifest; without it the paths and manifest are printed and nothing is written |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written |
+
+Examples:
+
+```bash
+blowhorn-axi chrome extension-install
+blowhorn-axi chrome extension-install --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The manifest was written, or the write was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi chrome extension-mode
+
+Show or set how runs drive the Blowhorn Chrome extension. With no MODE, `--group` or `--window` it reports the mode a run started now would use. Setting a mode, tab group or window writes your Blowhorn account and needs `--confirm`; without it the write is only previewed.
+
+```text
+blowhorn-axi chrome extension-mode [-h] [--extension-mode EXTENSION_MODE] [--group GROUP] [--window WINDOW] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--extension-mode` | string |  | classic, background, or default to clear the account setting; omit to show One of `classic`, `background`, `default`. |
+| `--group` | string |  | collapsed or open: how the Blowhorn tab group sits beside your tabs between steps. default clears the account setting (collapsed) One of `collapsed`, `open`, `default`. |
+| `--window` | string |  | side-tab, own-window or split-view: where Blowhorn works; default clears the account setting One of `side-tab`, `own-window`, `split-view`, `default`. |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Write the mode, group or window; without it the write is only previewed. Not needed when only reporting |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written to your account |
+
+Examples:
+
+```bash
+blowhorn-axi chrome extension-mode
+blowhorn-axi chrome extension-mode --extension-mode background
+blowhorn-axi chrome extension-mode --extension-mode background --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The mode was reported, or the change was applied or previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi chrome extension-status
+
+Report whether the Blowhorn Chrome extension is installed and connected: the unpacked extension directory, the native-host manifest, the launcher, and whether the Chrome extension answers hello on its socket. This command navigates nowhere, probes no tab, and contacts no platform.
+
+```text
+blowhorn-axi chrome extension-status [-h] [--profile PROFILE] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi chrome extension-status
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The extension status was printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi chrome map
+
+Map a Blowhorn profile to one of this machine's Chrome profiles, by the Chrome profile's directory name as chrome profiles prints it (`Default`, `Profile 12`). The command checks that the Blowhorn profile is in the store and that Chrome has that directory, then records the mapping. Needs `--confirm`; without it the mapping is only previewed.
+
+```text
+blowhorn-axi chrome map [-h] [--name NAME] [--directory DIRECTORY] [--for FOR_PLATFORMS] [--default] [--replace] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--name` | string |  | The Blowhorn profile, as the store's profiles name it (company) |
+| `--directory` | string |  | The Chrome profile directory, exactly as chrome profiles prints it (`Default`, `Profile 12`) |
+| `--for` | string, repeatable |  | The platforms this Chrome profile is the one for (comma-separated or repeated: linkedin,x); they move off the profile's other mappings on this machine |
+| `--default` | boolean | `false` | Name no platform for this mapping: it serves every platform no other mapping of the profile names |
+| `--replace` | boolean | `false` | Remove the profile's other Chrome profile mappings on this machine in the same write |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Record the mapping; without it the mapping is only previewed |
+| `--dry-run` | boolean | `false` | Preview only; nothing is recorded |
+
+Examples:
+
+```bash
+blowhorn-axi chrome map --name company --directory 'Profile 12'
+blowhorn-axi chrome map --name company --directory 'Profile 12' --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The mapping was recorded, or previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi chrome open
+
+Open Google Chrome itself, so a Chrome that has never been opened can write its local state. The launch is on Chrome's main profile and with no page. If no Chrome is running, Chrome starts and is left running. Needs `--confirm`; without it nothing opens.
+
+```text
+blowhorn-axi chrome open [-h] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Open Chrome; without it nothing opens |
+| `--dry-run` | boolean | `false` | Preview only; no window opens |
+
+Examples:
+
+```bash
+blowhorn-axi chrome open
+blowhorn-axi chrome open --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Chrome was opened, or the open was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi chrome open-profile
+
+Open a window in the Chrome profile a Blowhorn profile is mapped to on this machine, so you can look at it or sign in to a platform there yourself. With `--sign-in` the window opens on that platform's sign-in page; without it, on a new tab. Needs `--confirm`; without it nothing opens.
+
+```text
+blowhorn-axi chrome open-profile [-h] [--name NAME] [--sign-in SIGN_IN_PLATFORM] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--name` | string |  | The Blowhorn profile, as the store's profiles name it (company) |
+| `--sign-in` | string |  | Open on this platform's sign-in page instead of a new tab, and choose the mapping by that platform, as a run would |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Open the window; without it nothing opens |
+| `--dry-run` | boolean | `false` | Preview only; no window opens |
+
+Examples:
+
+```bash
+blowhorn-axi chrome open-profile --name company
+blowhorn-axi chrome open-profile --name company --confirm
+blowhorn-axi chrome open-profile --name company --sign-in linkedin --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The window was opened, or the open was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi chrome profiles
+
+List every profile Chrome knows: its directory name, its display name, the signed-in Google account, a marker on the profile Chrome used last, and the Blowhorn profile it is mapped to on this machine. The list is read from Local State; no browser opens.
+
+```text
+blowhorn-axi chrome profiles [-h] [--profile PROFILE] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi chrome profiles
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The Chrome profiles were listed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi chrome remember
+
+Remember the confirm screen's choices as they stand, before Confirm: write one Chrome profile's on/off choices into the local not-in-use record, so a choice made before Confirm survives an app restart. The choices arrive as one JSON document on stdin (`--payload-stdin`). Nothing is created, mapped or written to your Blowhorn account. Needs `--confirm`; without it the write is only previewed.
+
+```text
+blowhorn-axi chrome remember [-h] [--payload-stdin] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--payload-stdin` | boolean | `false` | Read the confirm-screen on/off JSON document from stdin; never pass it as an argument |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Write the not-in-use record; without it the write is only previewed |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written |
+
+Examples:
+
+```bash
+blowhorn-axi chrome remember --payload-stdin
+blowhorn-axi chrome remember --payload-stdin --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The choices were recorded, or previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi chrome spaces-setup
+
+Set up Blowhorn's desktop on this Mac: a macOS desktop (Space) for Blowhorn's Chrome window, so runs stop landing on your own desktop. It reuses a second desktop or display that already exists first; otherwise it may open Mission Control. Needs `--confirm`; without it nothing is opened and no desktop is created.
+
+```text
+blowhorn-axi chrome spaces-setup [-h] [--create CREATE] [--display DISPLAY] [--no-reuse] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--create` | string |  | ask (default): reuse, else one press when Accessibility is granted, else the guided click. guided: reuse, else the guided click only. never: reuse only, and never open Mission Control One of `ask`, `guided`, `never`. |
+| `--display` | string |  | The display UUID to use, as the helper reports it; omit for the main display |
+| `--no-reuse` | boolean | `false` | Skip an existing desktop you could reuse and make a new one |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Run setup; without it nothing is opened and no desktop is created |
+| `--dry-run` | boolean | `false` | Preview only; nothing is opened and no desktop is created |
+
+Examples:
+
+```bash
+blowhorn-axi chrome spaces-setup
+blowhorn-axi chrome spaces-setup --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The desktop was set up, or the setup was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi chrome status
+
+Report whether Google Chrome is installed, whether it is running, whether its remote-debugging switch is on, the debugging port it recorded, how many profiles it has, and the launch mode a run would use right now.
+
+```text
+blowhorn-axi chrome status [-h] [--profile PROFILE] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi chrome status
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The Chrome status was printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi chrome suggest
+
+Print a proposed mapping from every Blowhorn profile in the store to a Chrome profile on this machine, matched by display name, and apply nothing. Apply a row you agree with by running chrome map `--confirm`.
+
+```text
+blowhorn-axi chrome suggest [-h] [--profile PROFILE] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi chrome suggest
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The proposed mappings were printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi chrome unmap
+
+Remove one of a Blowhorn profile's Chrome profile mappings on this machine. Name the Chrome profile directory when the profile has more than one mapped here; with one, it may be left out. Chrome is not read and nothing under its directory is touched: only the row in this machine's mapping file goes. Needs `--confirm`; without it the removal is only previewed.
+
+```text
+blowhorn-axi chrome unmap [-h] [--name NAME] [--directory DIRECTORY] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--name` | string |  | The Blowhorn profile, as the store's profiles name it (company) |
+| `--directory` | string |  | The Chrome profile directory to unmap, as chrome profiles prints it; needed only when the profile has more than one mapped on this machine |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Remove the mapping; without it the removal is only previewed |
+| `--dry-run` | boolean | `false` | Preview only; nothing is removed |
+
+Examples:
+
+```bash
+blowhorn-axi chrome unmap --name company
+blowhorn-axi chrome unmap --name company --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The mapping was removed, or the removal was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi accept
+
+Accept pending LinkedIn connection invitations other people have sent you, one at a time with a randomized pause between each. An invitation LinkedIn flags with its Take care when connecting warning is dismissed and skipped, never accepted, and the run carries on; accepts and skips are reported separately, by name. Ignoring or declining an invitation is out of scope: this command only accepts. Needs `--confirm`: its dry run opens LinkedIn in Chrome, so without `--confirm` nothing runs and only the flags are checked.
+
+```text
+blowhorn-axi accept [-h] [--ignore-risk] [--limit LIMIT] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--ignore-risk` | boolean | `false` | Run this once even if your Risk Profile would hold it |
+| `--limit` | string |  | Maximum acceptances confirmed in one run |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Accept invitations; without it nothing runs and only the flags are checked |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written or posted |
+
+Examples:
+
+```bash
+blowhorn-axi accept --limit 5
+blowhorn-axi accept --limit 5 --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Invitations were accepted, or the flags were checked and nothing ran |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi classify-url
+
+Say what a link is, by the platform rules the engine keeps: post when it names an existing post or comment on a supported platform, with the verbs that platform takes (respond, amplify); page for any other web link, with the platform whose site it is on; none for anything that is not a web link. It reads the link text only: it opens no browser and contacts no platform.
+
+```text
+blowhorn-axi classify-url [-h] [--url URL] [--profile PROFILE] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--url` | string |  | The link to classify |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi classify-url --url https://example.invalid/post/1
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The link was classified |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi comment
+
+Post LinkedIn, Reddit, or Bluesky comments from scheduled activities or ad-hoc target and message flags. Needs `--confirm`; without it the comment is only previewed.
+
+```text
+blowhorn-axi comment [-h] [--ignore-risk] [--target TARGET] [--message MESSAGE] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--ignore-risk` | boolean | `false` | Run this once even if your Risk Profile would hold it |
+| `--target` | string |  | Post URL for ad-hoc mode |
+| `--message` | string |  | Comment text for ad-hoc mode |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Post the comment; without it the run is only previewed |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written or posted |
+
+Examples:
+
+```bash
+blowhorn-axi comment --target https://example.invalid/post/1 --message hello
+blowhorn-axi comment --target https://example.invalid/post/1 --message hello --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The comment was posted, or the run was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi find
+
+Search Bluesky and GitHub for posts, issues, and pull requests matching a query, with optional date, author, and relevancy filters. Read-only: results are printed, never posted, and no browser is opened.
+
+```text
+blowhorn-axi find [-h] [--query QUERY] [--sort SORT] [--since SINCE] [--until UNTIL] [--author AUTHOR] [--mentions MENTIONS] [--lang LANG] [--domain DOMAIN] [--url URL] [--tag TAG] [--limit LIMIT] [--repo REPO] [--type TYPE] [--state STATE] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--query` | string |  | Search query string (Lucene syntax supported) |
+| `--sort` | string |  | Ranking order: top or latest |
+| `--since` | string |  | Only results after this date |
+| `--until` | string |  | Only results before this date |
+| `--author` | string |  | Only results by this author |
+| `--mentions` | string |  | Only results that mention this handle |
+| `--lang` | string |  | Only results in this language |
+| `--domain` | string |  | Only results from this domain |
+| `--url` | string |  | Only results that link to this URL |
+| `--tag` | string |  | Only results with this tag |
+| `--limit` | string |  | Maximum results to print |
+| `--repo` | string, repeatable |  | GitHub only: search only in these owner/name repositories; repeatable |
+| `--type` | string |  | GitHub only: issue, pr, or all |
+| `--state` | string |  | GitHub only: open, closed, or all |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi find --query blowhorn --platform github
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The matches were printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi follow
+
+Follow accounts on X, Bluesky, or GitHub. `--limit` 0 is target-only mode: the `--target` handle itself is followed and nothing else. With a positive `--limit`, `--target` is only the seed: the run follows up to `--limit` accounts drawn from that account's follower graph, and never follows the target. Needs `--confirm`. X, or an unset or all platform scope that can reach it, is refused without `--confirm` because its dry run still signs in; name `--platform` bluesky or github to preview.
+
+```text
+blowhorn-axi follow [-h] [--ignore-risk] [--target TARGET] [--limit LIMIT] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--ignore-risk` | boolean | `false` | Run this once even if your Risk Profile would hold it |
+| `--target` | string |  | Target account handle (comma-delimited when `--limit` 0) |
+| `--limit` | string |  | Max follows; 0 means target-only mode |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Follow accounts; without it the run is only previewed, except that X (or an unset or all platform scope) is refused because its dry run signs in |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written or posted |
+
+Examples:
+
+```bash
+blowhorn-axi follow --platform bluesky --target example.bsky.social --limit 0
+blowhorn-axi follow --platform bluesky --target example.bsky.social --limit 0 --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Accounts were followed, or the run was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi github squatters
+
+Sweep a repository's assigned-but-stalled issues through GitHub's GraphQL API. For each assignee whose silence reaches `--nudge-after-days`, the action posts a nudge; `--warn-after-days` later it posts a final warning; `--unassign-after-days` later it releases the assignment. Needs `--confirm`, which maps to blowhorn's `--apply`; without it the run is a preview and writes nothing.
+
+```text
+blowhorn-axi github squatters [-h] [--repo REPO] [--limit LIMIT] [--nudge-after-days NUDGE_AFTER_DAYS] [--warn-after-days WARN_AFTER_DAYS] [--unassign-after-days UNASSIGN_AFTER_DAYS] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--repo` | string |  | Repository to sweep, as owner/name |
+| `--limit` | string |  | Maximum open issues examined in the run |
+| `--nudge-after-days` | string |  | Days of assignee silence before a nudge is posted |
+| `--warn-after-days` | string |  | Days after a nudge with still no reply before the final warning |
+| `--unassign-after-days` | string |  | Days after the final warning before the assignment is released |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Perform the writes; without it the run is a preview and writes nothing |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written or posted |
+
+Examples:
+
+```bash
+blowhorn-axi github squatters --repo owner/name
+blowhorn-axi github squatters --repo owner/name --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The sweep ran, or it was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi post
+
+Publish pending posts or amplify existing content across supported platforms. GitHub is amplify-only, so `--platform` github needs an issue or pull-request URL. `--check-queue` lists pending posts without publishing and does not need `--confirm`. Other paths need `--confirm`. Hacker News, or an unset or all platform scope that can reach it, is refused without `--confirm` because its dry run still signs in; name another platform to preview.
+
+```text
+blowhorn-axi post [-h] [--ignore-risk] [--target TARGET] [--message MESSAGE] [--amplify AMPLIFY] [--check-queue] [--slack-auth SLACK_AUTH] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--ignore-risk` | boolean | `false` | Run this once even if your Risk Profile would hold it |
+| `--target` | string |  | Ad-hoc target that overrides the activity's values for this run |
+| `--message` | string |  | Send this text as one ad-hoc Slack message instead of posting from the content queue |
+| `--amplify` | string |  | URL of existing content to amplify instead of publishing something new |
+| `--check-queue` | boolean | `false` | Show pending posts from the content queue without publishing anything. Read-only |
+| `--slack-auth` | string |  | Which Slack credential may send, for one run: session, user-token or bot-token |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Publish or amplify; without it the run is only previewed, except that Hacker News (or an unset or all platform scope) is refused because its dry run signs in |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written or posted |
+
+Examples:
+
+```bash
+blowhorn-axi post --check-queue
+blowhorn-axi post --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The post ran, or it was previewed, or the queue was listed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi report
+
+Write data/analytics/analytics_report.html. LinkedIn page figures come from the store. When the store has none, the report says so and still writes the X history and the rest. Run blowhorn analytics first if you want fresh numbers. Without `--confirm` the file is written and no browser opens; `--confirm` also opens the report.
+
+```text
+blowhorn-axi report [-h] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Open the report in a browser after writing it; without it the file is written and no window opens |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi report
+blowhorn-axi report --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The report was written, or the browser was opened |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi source
+
+GitHub lists one audience of one or more repositories and stores one row per login. Needs `--confirm`; without it the run is only previewed.
+
+```text
+blowhorn-axi source [-h] [--repo REPO] [--audience AUDIENCE] [--project PROJECT] [--start-page START_PAGE] [--limit LIMIT] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--repo` | string, repeatable |  | GitHub only, repeatable: a repository as owner/name |
+| `--audience` | string |  | GitHub only: which people to list |
+| `--limit` | string |  | Maximum people examined in the run |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Collect people into the store; without it the run is only previewed |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written or posted |
+
+Examples:
+
+```bash
+blowhorn-axi source --platform github --repo owner/name
+blowhorn-axi source --platform github --repo owner/name --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | People were collected, or the run was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi star
+
+Star GitHub repositories. From every selected profile, over the REST API with no browser: `--platform` github `--repo` owner/repo, repeatable. Already-starred repositories are counted apart, never re-credited. Needs `--confirm`; without it the run is only previewed.
+
+```text
+blowhorn-axi star [-h] [--ignore-risk] [--repo REPO] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--ignore-risk` | boolean | `false` | Run this once even if your Risk Profile would hold it |
+| `--repo` | string, repeatable |  | GitHub only, repeatable: a repository as owner/name, or a github.com URL for one |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Star repositories; without it the run is only previewed |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written or posted |
+
+Examples:
+
+```bash
+blowhorn-axi star --platform github --repo owner/name
+blowhorn-axi star --platform github --repo owner/name --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Repositories were starred, or the run was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi unfollow
+
+Unfollow one Bluesky account (`--platform` bluesky `--target` &lt;handle&gt;) through the Bluesky API. X unfollow does not run: it is refused before a browser opens. Unfollow cannot be scheduled. Needs `--confirm`; without it the run is only previewed.
+
+```text
+blowhorn-axi unfollow [-h] [--target TARGET] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--target` | string |  | Bluesky handle to unfollow |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Unfollow the account; without it the run is only previewed |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written or posted |
+
+Examples:
+
+```bash
+blowhorn-axi unfollow --platform bluesky --target example.bsky.social
+blowhorn-axi unfollow --platform bluesky --target example.bsky.social --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The account was unfollowed, or the run was previewed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi withdraw
+
+Withdraw LinkedIn invitations that have been pending longer than `--older-than` days, freeing headroom under LinkedIn's cap on unaccepted invitations. People only, never Pages. Needs `--confirm`, which maps to blowhorn's `--apply`: its dry run opens LinkedIn in Chrome, so without `--confirm` nothing runs and only the flags are checked.
+
+```text
+blowhorn-axi withdraw [-h] [--older-than OLDER_THAN] [--limit LIMIT] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--older-than` | string |  | Minimum days an invitation must have been pending to be eligible |
+| `--limit` | string |  | Maximum withdrawals confirmed in one run |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--platform` | string |  | Platform scope |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Actually withdraw; without it nothing runs and only the flags are checked |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written or posted |
+
+Examples:
+
+```bash
+blowhorn-axi withdraw --older-than 21
+blowhorn-axi withdraw --older-than 21 --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Invitations were withdrawn, or the flags were checked and nothing ran |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi service status
+
+Show the background service: who registered it, whether it runs, its last pass. This is a read: blowhorn is called and nothing is changed.
+
+```text
+blowhorn-axi service status [-h] [--profile PROFILE] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi service status
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The service status was printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi service test
+
+Validate the schedule and preview a pass, the way the service would run it. This is a read: blowhorn is called and nothing is started or changed.
+
+```text
+blowhorn-axi service test [-h] [--profile PROFILE] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi service test
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The preview was printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi service install
+
+Install the background service as a per-user LaunchAgent on a machine without the desktop app. Needs `--confirm`; without it the run is only previewed and nothing is installed.
+
+```text
+blowhorn-axi service install [-h] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Do it; without it the run is only previewed and nothing is written |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written |
+
+Examples:
+
+```bash
+blowhorn-axi service install
+blowhorn-axi service install --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The service was installed, or the preview was printed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi service uninstall
+
+Stop and remove the per-user background service this CLI installed. Needs `--confirm`; without it the run is only previewed and nothing is removed.
+
+```text
+blowhorn-axi service uninstall [-h] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Do it; without it the run is only previewed and nothing is written |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written |
+
+Examples:
+
+```bash
+blowhorn-axi service uninstall
+blowhorn-axi service uninstall --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The service was removed, or the preview was printed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi service start
+
+Start the installed background service, or ask a running one for a pass now. Needs `--confirm`; without it the run is only previewed and the service is not started.
+
+```text
+blowhorn-axi service start [-h] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Do it; without it the run is only previewed and nothing is written |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written |
+
+Examples:
+
+```bash
+blowhorn-axi service start
+blowhorn-axi service start --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The service was started, or the preview was printed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi service stop
+
+Stop the background service, waiting for the pass in flight to finish; the installed definition stays. Needs `--confirm`; without it the run is only previewed and the service is not stopped.
+
+```text
+blowhorn-axi service stop [-h] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Do it; without it the run is only previewed and nothing is written |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written |
+
+Examples:
+
+```bash
+blowhorn-axi service stop
+blowhorn-axi service stop --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The service was stopped, or the preview was printed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi service restart
+
+Restart the background service between passes, so it picks up a changed checkout. Needs `--confirm`; without it the run is only previewed and the service is not restarted.
+
+```text
+blowhorn-axi service restart [-h] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Do it; without it the run is only previewed and nothing is written |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written |
+
+Examples:
+
+```bash
+blowhorn-axi service restart --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The service was restarted, or the preview was printed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi service update
+
+Bring the installed service definition up to date with this checkout's template. Needs `--confirm`; without it the run is only previewed and the definition is not changed.
+
+```text
+blowhorn-axi service update [-h] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Do it; without it the run is only previewed and nothing is written |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written |
+
+Examples:
+
+```bash
+blowhorn-axi service update --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The service definition was updated, or the preview was printed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi service adopt
+
+Retire what stands in one owner's way so one owner holds the label: with `--by` app, the file-installed service. Needs `--confirm`; without it the run is only previewed and ownership is not changed.
+
+```text
+blowhorn-axi service adopt [-h] [--by BY] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--by` | string |  | Who takes the label: file (this CLI's LaunchAgent) or app (the desktop app; retires the file agent) |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Do it; without it the run is only previewed and nothing is written |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written |
+
+Examples:
+
+```bash
+blowhorn-axi service adopt --by app --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Ownership was changed, or the preview was printed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi service cancel
+
+Ask the running background service to stop its pass at the next safe point; the activity in progress returns to the queue. Needs `--confirm`; without it the run is only previewed and no cancel is sent.
+
+```text
+blowhorn-axi service cancel [-h] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Do it; without it the run is only previewed and nothing is written |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written |
+
+Examples:
+
+```bash
+blowhorn-axi service cancel --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The cancel was sent, or the preview was printed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi desktop status
+
+Show whether desktop dependencies and packaged output are present. Read-only: it names the package manager an install would start from. This is a read: blowhorn is called and nothing is changed.
+
+```text
+blowhorn-axi desktop status [-h] [--profile PROFILE] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi desktop status
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The desktop status was printed |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi desktop activity-kinds
+
+List the activity kinds (command and platform) this organization has ever run, from the run ledger in the store: one read of the organization's run records, reduced to the distinct pairs, so the desktop app can tell what has been tried on any computer, not just this one. An organization with no recorded runs, or a store that cannot be reached, answers an empty list, not an error. This is a read: blowhorn is called and nothing is changed.
+
+```text
+blowhorn-axi desktop activity-kinds [-h] [--profile PROFILE] [--exclude EXCLUDE] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--dry-run` | boolean | `false` | Simulate execution without making changes |
+
+Examples:
+
+```bash
+blowhorn-axi desktop activity-kinds
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The activity kinds were printed, or the list was empty |
+| `1` | The command failed or blowhorn refused it |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi desktop install
+
+Install the Electron desktop app dependencies with pnpm (pnpm install `--frozen-lockfile`). Needs `--confirm`; without it the run is only previewed and nothing is installed. A dry run prints the planned command and does not run pnpm.
+
+```text
+blowhorn-axi desktop install [-h] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Do it; without it the run is only previewed and nothing is written |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written |
+
+Examples:
+
+```bash
+blowhorn-axi desktop install
+blowhorn-axi desktop install --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Dependencies were installed, or the preview was printed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi desktop build
+
+Package the Electron desktop app as an ad-hoc-signed universal macOS build. Needs `--confirm`; without it the run is only previewed and nothing is packaged. A dry run prints the planned command and does not build. `--dir-only` builds the unpacked app directory instead of a distributable.
+
+```text
+blowhorn-axi desktop build [-h] [--dir-only] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--dir-only` | boolean | `false` | Build the unpacked app directory instead of a distributable |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Do it; without it the run is only previewed and nothing is written |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written |
+
+Examples:
+
+```bash
+blowhorn-axi desktop build --confirm
+blowhorn-axi desktop build --dir-only --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The app was packaged, or the preview was printed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi desktop start
+
+Launch the Electron desktop app through pnpm dev; refuse when one is already running. Needs `--confirm`; without it the run is only previewed and no window opens. A dry run prints the planned command and does not launch the app. `--wait` stays attached until the process exits.
+
+```text
+blowhorn-axi desktop start [-h] [--wait] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--wait` | boolean | `false` | Wait for the desktop app process to exit instead of detaching |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Do it; without it the run is only previewed and nothing is written |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written |
+
+Examples:
+
+```bash
+blowhorn-axi desktop start
+blowhorn-axi desktop start --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The app was launched, or the preview was printed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi setup
+
+Set up Blowhorn on this computer, safely and repeatably. Each step checks first and changes only what is missing or stale, so running it again is safe. Needs `--confirm`, which maps to blowhorn's `--yes` so setup is not asked interactively; without it the run is only previewed and nothing is written. This is the machine setup command; `blowhorn-axi setup hooks` remains the agent-hook installer.
+
+```text
+blowhorn-axi setup [-h] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run] {hooks} ...
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Agree to the writes setup asks about; maps to blowhorn's `--yes`. Without it the run is only previewed |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written |
+
+Examples:
+
+```bash
+blowhorn-axi setup
+blowhorn-axi setup --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Setup finished, or the preview was printed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi upgrade
+
+Carry this Mac's local data from an earlier home into this one. It carries profiles, analytics history, every run-ledger line, and the write-back spool. Without `--source` the engine record from before this launch is read, then the previous checkout at ~/code/blowhorn. Needs `--confirm`; without it the run is only previewed and nothing is copied.
+
+```text
+blowhorn-axi upgrade [-h] [--source SOURCE] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--source` | string |  | The earlier version's home to carry data from; without it the engine record from before this launch is read, then the previous checkout at ~/code/blowhorn |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Do it; without it the run is only previewed and nothing is written |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written |
+
+Examples:
+
+```bash
+blowhorn-axi upgrade
+blowhorn-axi upgrade --confirm
+blowhorn-axi upgrade --source ~/code/blowhorn-old --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The data was carried, or the preview was printed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi uninstall
+
+Remove Blowhorn from this machine: the background service, the Chrome native host, launchers and the checkout venv. A plain run keeps local data. `--purge` also removes local data a plain uninstall keeps; `--from-trash` is the run the app makes on itself after you drag Blowhorn.app to the Trash (purge scope is forced); `--discard-unsynced-runs` gives up run records waiting in a write-back spool this run removes. Needs `--confirm`; without it the run is only previewed and nothing is removed. `--purge`, `--from-trash` or `--discard-unsynced-runs` also pass blowhorn's `--yes` when confirmed, because those flags need a prompt or `--yes`, and `--yes` alone is refused. `--yes` is not an axi flag.
+
+```text
+blowhorn-axi uninstall [-h] [--purge] [--from-trash] [--discard-unsynced-runs] [--bin-dir BIN_DIR] [--venv-dir VENV_DIR] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--purge` | boolean | `false` | Also remove local data a plain uninstall keeps |
+| `--from-trash` | boolean | `false` | The run the app makes on itself after you drag Blowhorn.app to the Trash: purge scope is forced |
+| `--discard-unsynced-runs` | boolean | `false` | Give up the run records waiting in a write-back spool this run removes, instead of refusing |
+| `--bin-dir` | string |  | Where tools/install.sh wrote the launchers (its `--bin-dir`; default ~/.local/bin) |
+| `--venv-dir` | string |  | The virtualenv tools/install.sh created (its `--venv-dir`). Removed only when it holds pyvenv.cfg |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Remove Blowhorn from this machine; without it the run is only previewed and nothing is removed. With `--purge`, `--from-trash` or `--discard-unsynced-runs` this also passes `--yes`, because blowhorn refuses those flags without a prompt or `--yes` |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written |
+
+Examples:
+
+```bash
+blowhorn-axi uninstall
+blowhorn-axi uninstall --confirm
+blowhorn-axi uninstall --purge --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Blowhorn was removed, or the preview was printed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
+| `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
+| `3` | The shared store could not be reached |
+
+## blowhorn-axi stop
+
+Stop everything, right now: on this machine, or on every machine sharing the store with `--all`. A stop does what a pause does: nothing new is claimed, and work already running stops at its next safe point. `--resume` lifts a stop instead of setting one. `--reason` is stored with the stop; `--by` records who stopped, as &lt;tool&gt;@&lt;host&gt;. Needs `--confirm`; without it the run is only previewed and no stop is set or lifted.
+
+```text
+blowhorn-axi stop [-h] [--all] [--resume] [--reason REASON] [--by BY] [--profile PROFILE] [--exclude EXCLUDE] [--confirm] [--dry-run]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--all` | boolean | `false` | Stop every machine sharing this store, not just this one |
+| `--resume` | boolean | `false` | Lift a stop instead of setting one: this machine's, or every machine's with `--all` |
+| `--reason` | string |  | Short note stored with the stop and shown wherever the stop is reported |
+| `--by` | string |  | Tool name recorded as who stopped, as &lt;tool&gt;@&lt;host&gt; (default: cli) |
+| `--profile` | string |  | Profile context (name, comma-delimited names, or `all` alias for all profiles) |
+| `--exclude` | string |  | Profiles to exclude when using `--profile` all |
+| `--confirm` | boolean | `false` | Do it; without it the run is only previewed and nothing is written |
+| `--dry-run` | boolean | `false` | Preview only; nothing is written |
+
+Examples:
+
+```bash
+blowhorn-axi stop
+blowhorn-axi stop --confirm
+blowhorn-axi stop --all --confirm
+blowhorn-axi stop --resume --confirm
+```
+
+Output: text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The stop was set or lifted, or the preview was printed |
+| `1` | The request was refused or failed. A timeout after `--confirm` reports outcome_unknown |
 | `2` | A usage error: an unknown flag, command or missing value, caught before blowhorn runs |
 | `3` | The shared store could not be reached |

@@ -608,21 +608,112 @@ Blowhorn desktop app has no screen for creating one.
 as a Remote MCP and leaves the OAuth client fields empty so dynamic
 client registration can run.
 
-Cloud serves nine tools through the gateway: seven reads,
-`listContentItems`, `getContentItem`, `getEvents`, `getConnections`,
-`listSchedules`, `getScheduleById` and `getPlatformSessions`, and two
-writes, `insertContentItem` and `updateContentItem`. The reads let a
-client review your queue, a post, your activity, your connections,
-where your social accounts are signed in and your schedules. The
-writes need the `content:write` scope. They queue content for human
-approval and do not approve or publish: an insert lands
-`approved=false` with a pending approval request, and only a person
-approves it in the app. Send an `Idempotency-Key` on
+Cloud serves 14 tools through the gateway at Cloud 1.0.405 and later.
+Ten reads: `listContentItems`, `getContentItem`, `getEvents`,
+`getConnections`, `listSchedules`, `getScheduleById`,
+`getPlatformSessions`, `getMediaAssetQuota`, `listMediaAssets` and
+`getMediaAsset`. Four writes: `insertContentItem`, `updateContentItem`,
+`createMediaAsset` and `completeMediaAsset`. The first seven reads let
+a client review your queue, a post, your activity, your connections,
+where your social accounts are signed in and your schedules. The media
+reads and writes are for attaching an image or video, as in
+[Upload images and video](#upload-images-and-video). The writes need
+the `content:write` scope. `insertContentItem` and `updateContentItem`
+queue content for human approval and do not approve or publish: an
+insert lands `approved=false` with a pending approval request, and
+only a person approves it in the app. Send an `Idempotency-Key` on
 `insertContentItem` so a retry is safe. Send `expectedFingerprint`
 from the latest read on `updateContentItem`; a stale value answers 409
 and changes nothing. A token without `content:write` is refused with
 `403 insufficient_scope`. Where a tool needs an organization, pass it
 as the `organizationId` argument.
+
+### Upload images and video
+
+An agent can attach an image or video to a content item. The bytes go
+from the agent straight to your own Google Drive; Cloud never carries
+them. The five media tools are `getMediaAssetQuota`, `listMediaAssets`
+and `getMediaAsset` (reads) and `createMediaAsset` and
+`completeMediaAsset` (writes, `content:write`). Only the `gdrive`
+backend is served.
+
+Before the first upload, connect Google Drive once, in a browser,
+through `GET /api/integrations/gdrive/authorize` on the same Cloud host
+you are signed in on (production and staging are different hosts, and a
+connection on one is not on the other). The agent cannot do this step
+and never signs in to Google.
+
+The flow:
+
+1. `getMediaAssetQuota` lists the limits below and `driveConnections`,
+   your live Drive connections (an empty array, never null, when there
+   is none). `connectionId` is optional on create: omitted, your single
+   live Drive connection is used. None named and none exist is `404`
+   `meshery_cloud-3880`; several and none named is `400`
+   `meshery_cloud-3871`, so pass one `id` from `driveConnections`.
+2. `createMediaAsset` with `contentType`, `bytes`, `sha256`,
+   `locationStripped` (`false` unless the agent removed location
+   metadata before hashing) and `backend` `gdrive`. It answers a
+   `pending` asset and an `upload` object: a Google resumable session
+   `url`, `headers` and `expiresAt`.
+3. `PUT` the bytes to that session URL in one request, with the
+   `Content-Type` from `upload.headers` and no `Authorization` header.
+   Cloud is not in this path. The session URL is a one-file grant:
+   never store it, log it or put it in a content item.
+4. `completeMediaAsset` checks the stored file against the declared
+   size, type and SHA-256 and makes the asset `ready`. Completing a
+   `ready` asset again is `200` and changes nothing, so a retry is
+   safe. A `409` `meshery_cloud-3881` means the file is not in Drive
+   yet: the asset stays `pending`, retry after the upload finishes.
+5. `insertContentItem` or `updateContentItem` with `mediaAssetIds`: at
+   most 20 distinct `ready` assets of the organization, or the write is
+   `400` `meshery_cloud-3879`.
+6. A human approves. There is no hosted approve or post tool, and
+   approval stays with a person in the app.
+
+`updateMediaAsset`, delete, download and the signed content relay are
+not hosted tools: changing retention can shorten it, which acts as a
+delete, and a download URL is a bearer grant that an AI app must not
+hold. A `rejected` or `expired` asset, or one past its `retainUntil`,
+answers `409` `meshery_cloud-3874` to a complete.
+
+Limits (defaults; `getMediaAssetQuota` is the source of truth for the
+caller):
+
+| Limit | Default |
+|-------|---------|
+| Content types | `image/png`, `image/jpeg`, `image/gif`, `image/webp`, `image/heic`, `video/mp4`, `video/quicktime`, `video/webm` |
+| Largest image | 20 MiB |
+| Largest video | 2 GiB (the schema also caps one `PUT` at 5 GiB) |
+| Upload window | 86400 seconds from create |
+| Retention | 30 days by default, 90 days at most |
+| Storage per organization | 50 GiB (`bytesLimit`; 0 means no limit). `bytesUsed` is `null` when it could not be measured, never a made-up 0 |
+| Pending uploads | 10 per OAuth client and 25 per user (0 means no cap) |
+| Request rate (`media_assets`) | 10 requests per second, burst 200 |
+
+Past a pending cap, create answers `429` `meshery_cloud-3882` with
+`Retry-After: 60`. Complete or wait out the pending assets, then retry.
+
+Errors (`meshery_cloud-3870` to `meshery_cloud-3882`):
+
+| Code | HTTP | Meaning |
+|------|------|---------|
+| `meshery_cloud-3870` | 400 | The id in the path is not a UUID |
+| `meshery_cloud-3871` | 400 | Invalid payload, including several Drive connections with none named |
+| `meshery_cloud-3872` | 404 | Not found, or the caller is not a member of the organization |
+| `meshery_cloud-3873` | 409 | The upload would exceed `bytesLimit` |
+| `meshery_cloud-3874` | 409 | The asset's status does not accept the call |
+| `meshery_cloud-3875` | 409 | Complete rejected the file for its size, type or checksum (the file is trashed) |
+| `meshery_cloud-3876` | 502 | Google Drive refused or failed |
+| `meshery_cloud-3877` | 403 | The content URL signature is bad or has lapsed |
+| `meshery_cloud-3878` | 500 | A database, key or `SERVER_BASE_URL` failure |
+| `meshery_cloud-3879` | 400 | A `mediaAssetIds` entry is not a live `ready` asset of the organization |
+| `meshery_cloud-3880` | 404 | `connectionId` is not the caller's live Drive connection, or none was named and the caller has none |
+| `meshery_cloud-3881` | 409 | Complete while the file is not in Drive yet: retry |
+| `meshery_cloud-3882` | 429 | Too many pending uploads |
+
+A token without `content:write` is refused with `403` `insufficient_scope`
+before any of these.
 
 ### Where an account is signed in
 

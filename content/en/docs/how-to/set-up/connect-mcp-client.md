@@ -5,18 +5,22 @@ weight: 70
 ---
 
 Connect an MCP client to Blowhorn's hosted MCP server at
-`https://mcp.blowhorn.ai/mcp`. The server is Streamable HTTP. It serves
-seven read tools: `listContentItems`, `getContentItem`, `getEvents`,
-`getConnections`, `listSchedules`, `getScheduleById` and
-`getPlatformSessions`, and two write tools, `insertContentItem` and
-`updateContentItem`. The writes need the `content:write` scope. They
-queue content for human approval and do not approve or publish: an
-insert lands `approved=false` with a pending approval request. Send an
-`Idempotency-Key` on insert, and `expectedFingerprint` from the latest
-read on update. A token without `content:write` is refused with
-`403 insufficient_scope`. The server serves tools only: no prompts,
-resources, or sampling. Where a tool needs an organization, pass it as
-the `organizationId` argument.
+`https://mcp.blowhorn.ai/mcp`. The server is Streamable HTTP. At Cloud
+1.0.405 and later it serves 14 tools. Ten reads: `listContentItems`,
+`getContentItem`, `getEvents`, `getConnections`, `listSchedules`,
+`getScheduleById`, `getPlatformSessions`, `getMediaAssetQuota`,
+`listMediaAssets` and `getMediaAsset`. Four writes: `insertContentItem`,
+`updateContentItem`, `createMediaAsset` and `completeMediaAsset`. The
+writes need the `content:write` scope. `insertContentItem` and
+`updateContentItem` queue content for human approval and do not approve
+or publish: an insert lands `approved=false` with a pending approval
+request. Send an `Idempotency-Key` on insert, and
+`expectedFingerprint` from the latest read on update. A token without
+`content:write` is refused with `403 insufficient_scope`. The media
+writes upload an image or video through your Google Drive, as in
+[Upload images and video](#upload-images-and-video). The server serves
+tools only: no prompts, resources, or sampling. Where a tool needs an
+organization, pass it as the `organizationId` argument.
 
 Sign in with OAuth when the client can. A client that supports MCP
 OAuth 2.1 needs only the URL. Dynamic client registration and PKCE are
@@ -247,10 +251,11 @@ Blowhorn's local server on your Mac. It connects to the hosted server
 at `https://mcp.blowhorn.ai/mcp`. No token or header is needed for the
 add step: you sign in with OAuth.
 
-The hosted server has the nine tools named at the top of this page, so
+The hosted server has the 14 tools named at the top of this page, so
 your bot can read your queue, a post, your activity, your connections,
-where your social accounts are signed in and your schedules, and can
-queue a draft for your approval. The writes need `content:write`. They
+where your social accounts are signed in and your schedules, can
+queue a draft for your approval, and can upload an image or video
+through your Google Drive. The writes need `content:write`. They
 do not approve or publish. To publish after you approve, use the
 [CLI](/docs/how-to/publish/post-content/) or
 [blowhorn-axi](/docs/reference/cli/blowhorn-axi/) on the Mac where
@@ -273,7 +278,7 @@ Blowhorn runs, or the desktop app's own process described in the
    > Which Blowhorn tools do you have? Then list my Blowhorn
    > connections.
 
-   The bot should list the nine tools above and answer from
+   The bot should list the 14 tools above and answer from
    `getConnections`. Where a tool needs an organization, it is passed
    as the `organizationId` argument.
 
@@ -308,11 +313,41 @@ MCP.
 5. Save, then complete the Blowhorn OAuth sign-in.
 6. Pick the tools in an MCP Gateway.
 
-The tools are the nine tools named at the top of this page.
+The tools are the 14 tools named at the top of this page.
 This is a connection in your Arcade account. Blowhorn is not listed in
 Arcade's public catalog.
 
 [Arcade Remote MCP docs](https://docs.arcade.dev/en/operate/governance/remote-mcp-servers).
+
+
+## Upload images and video
+
+Before the first upload, connect Google Drive once, in a browser,
+through `GET /api/integrations/gdrive/authorize` on the same Cloud host
+you are signed in on. The agent cannot do this step and never signs in
+to Google. Only the `gdrive` backend is served.
+
+1. `getMediaAssetQuota` lists the limits and your live
+   `driveConnections` (an empty array, never null, when there is none).
+2. `createMediaAsset` with `contentType`, `bytes`, `sha256`,
+   `locationStripped` and `backend` `gdrive`. It answers a `pending`
+   asset and a Google resumable session URL.
+3. `PUT` the bytes to that session URL with the `Content-Type` and no
+   `Authorization` header. Cloud is not in this path. Never store or
+   log the session URL.
+4. `completeMediaAsset` makes the asset `ready`. Completing a `ready`
+   asset again is `200`. If the file is not in Drive yet, you get `409`
+   `meshery_cloud-3881`; retry after the upload finishes.
+5. `insertContentItem` or `updateContentItem` with `mediaAssetIds` (at
+   most 20 distinct ready assets).
+6. A human approves in the app. There is no hosted approve or post
+   tool.
+
+Limits, error codes (`meshery_cloud-3870` to `meshery_cloud-3882`) and
+the optional `connectionId` rules are in the
+[MCP server reference](/docs/reference/mcp-server/#upload-images-and-video).
+A token without `content:write` is refused with `403 insufficient_scope`.
+
 
 ## Authentication
 
@@ -423,7 +458,7 @@ server. The assistant should say so.
 - **A tool call returns 401 after the client connected.** The sign-in
   expired, or the token was revoked. Sign in again, or create a new
   token and update the header.
-- **The tool list is not the nine tools.** The client is pointed
+- **The tool list is not the 14 tools.** The client is pointed
   at a different server. Set the URL to `https://mcp.blowhorn.ai/mcp`
   and remove any command that starts a local process.
 - **A browser shows a JSON error at `/mcp`.** That is expected. See

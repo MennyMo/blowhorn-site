@@ -167,7 +167,7 @@ What each public command needs, and which engine answers it:
 | `classify-url` | - | - | - | - | - | - | rust | yes | ro | - | yes |
 | `comment` | >=142, branded | >=1.23.1 | yes | yes | yes | yes | rust, part | no | write | yes | - |
 | `config get` | - | - | - | - | - | - | rust | yes | ro | - | yes |
-| `config path` | - | - | - | - | - | - | rust | yes | ro | - | - |
+| `config path` | - | - | - | - | - | - | rust | yes | ro | - | yes |
 | `config set` | - | - | - | - | - | - | rust | yes | destructive | - | yes |
 | `config show` | - | - | - | - | - | - | rust | yes | ro | - | yes |
 | `content approve` | - | - | - | yes | yes | - | rust | yes | destructive | - | yes |
@@ -194,13 +194,13 @@ What each public command needs, and which engine answers it:
 | `profile accounts` | - | - | - | yes | yes | - | rust | yes | destructive | - | yes |
 | `profile auth` | >=142, branded | >=1.23.1 | yes | yes | yes | yes | rust, part | part | destructive | - | yes |
 | `profile create` | - | - | - | yes | yes | - | rust | yes | write | - | yes |
-| `profile current` | - | - | - | - | - | - | rust | yes | ro | - | - |
+| `profile current` | - | - | - | - | - | - | rust | yes | ro | - | yes |
 | `profile delete` | - | - | - | yes | yes | - | rust | yes | destructive | - | yes |
 | `profile get` | - | - | - | yes | yes | - | rust | yes | ro | - | yes |
 | `profile list` | - | - | - | yes | yes | - | rust | yes | ro | - | yes |
 | `profile set` | - | - | - | yes | yes | - | rust | yes | destructive | - | yes |
 | `profile status` | >=142, branded | >=1.23.1 | - | yes | yes | - | rust, part | part | destructive | - | yes |
-| `profile switch` | - | - | - | - | - | - | rust | yes | destructive | - | - |
+| `profile switch` | - | - | - | - | - | - | rust | yes | destructive | - | yes |
 | `profile update` | - | - | - | yes | yes | - | rust | yes | destructive | - | yes |
 | `profile verify` | - | - | - | - | yes | - | rust | yes | hidden | - | yes |
 | `python -m blowhorn.axi` | - | - | - | - | - | - | rust | no | hidden | - | - |
@@ -219,7 +219,7 @@ What each public command needs, and which engine answers it:
 | `schedule pause` | - | - | yes | yes | yes | - | rust | yes | destructive | - | yes |
 | `schedule resume` | - | - | yes | yes | yes | - | rust | yes | destructive | - | yes |
 | `schedule status` | - | - | yes | yes | yes | - | rust | yes | ro | - | yes |
-| `schedule tick` | - | - | yes | yes | yes | - | rust | no | destructive | - | yes |
+| `schedule tick` | - | - | yes | yes | yes | - | rust, part | part | destructive | - | yes |
 | `schedule trigger-now` | - | - | yes | yes | yes | - | rust, part | part | destructive | - | yes |
 | `schedule upsert` | - | - | yes | yes | yes | - | rust | yes | destructive | - | yes |
 | `schedule validate` | - | - | yes | yes | yes | - | rust | yes | ro | - | yes |
