@@ -181,6 +181,14 @@ def main(installer):
         results.append(run("schedule pause", [str(engine), "schedule", "pause", "--json"], env, True, cwd=work))
         results.append(run("schedule status sees the pause", [str(engine), "schedule", "status", "--json"], env, True, cwd=work) and pause_stands(engine, env, work))
         results.append(run("schedule resume", [str(engine), "schedule", "resume", "--json"], env, True, cwd=work))
+        # A real pass, signed out, in the same throwaway folders: it takes the tick lock, writes its heartbeat and its
+        # ledger line, claims nothing (a Windows pass claims only the rows this computer can run) and exits 3, the
+        # named cause of a store it cannot read. A pass that crashed, hung or left no heartbeat fails the build.
+        tick_logs = root / "tick-logs"
+        results.append(run("schedule tick (signed out)", [str(engine), "schedule", "tick", "--log-dir", str(tick_logs)], env, False, (3,), cwd=work))
+        beat = any(tick_logs.rglob("last-tick.json"))
+        print(f"smoke: schedule tick heartbeat: {'ok' if beat else 'failed'}")
+        results.append(beat)
         # The native host registration: write it, read the registry value back, and remove it so the
         # runner's profile is left as found. The key names a throwaway manifest under the smoke's own folder.
         # Called as the desktop app calls it: with the runner's own --json --tee-stdout and --log-dir.
