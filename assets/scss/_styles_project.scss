@@ -364,8 +364,6 @@ div.docs-quadrants {
 @media (min-width: 768px) {
   .td-sidebar__inner {
     top: calc(var(--header-h) + var(--space-4));
-    max-height: calc(100vh - var(--header-h) - var(--space-8));
-    overflow-y: auto;
   }
 }
 

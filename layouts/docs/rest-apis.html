@@ -23,7 +23,6 @@
       {{ partial "page-meta-lastmod.html" . -}}
       {{ partial "docs-page-edit-link.html" . -}}
     </div>
-    {{ partial "docs-contributor-resources.html" . -}}
   </footer>
 </div>
 {{- $js := resources.Get "js/api-reference.js" | minify | fingerprint }}

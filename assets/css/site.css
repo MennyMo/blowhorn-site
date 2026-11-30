@@ -4033,7 +4033,7 @@ a.docs-card.platform-card[href$="/facebook/"]::before { background-image: url(".
   cursor: pointer;
 }
 
-/* ---------- Docs page footer (edit link + contributor resources) ---------- */
+/* ---------- Docs page footer (last modified + edit link) ---------- */
 .docs-page-meta {
   display: flex;
   align-items: baseline;
@@ -4054,21 +4054,6 @@ a.docs-card.platform-card[href$="/facebook/"]::before { background-image: url(".
   text-underline-offset: 2px;
 }
 .docs-page-edit-link:hover { color: var(--link); }
-.docs-contributor-resources {
-  margin-top: var(--space-10);
-  font-size: 0.875rem;
-  color: var(--ink-muted);
-}
-.docs-contributor-eyebrow {
-  margin: 0 0 var(--space-2);
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
-}
-.docs-contributor-links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); align-items: center; }
-.docs-contributor-link { color: var(--ink-muted); text-decoration: underline; text-decoration-style: dotted; text-decoration-thickness: 0.5px; text-underline-offset: 2px; }
-.docs-contributor-link:hover { color: var(--link); }
-.docs-contributor-sep { color: var(--line); }
-.docs-contributor-plain { color: var(--ink-muted); }
 
 /* ---------- Support page (/support/) ---------- */
 .support-contact-grid {
