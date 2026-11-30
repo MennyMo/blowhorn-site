@@ -152,13 +152,15 @@ so in one line (`Encrypted log: available as artifact ...`). A passing suite
 uploads nothing, and a runner without `age` says so and uploads nothing.
 
 The private key is never in a repository, a secret or a runner; it is kept in the
-team Secrets spreadsheet (row "ci-log age key"), and a maintainer who holds it
-reads a log with. Logs written before the recipient changed on 2026-11-30 were
-encrypted to the previous recipient and cannot be read with the current key:
+team Secrets spreadsheet (row "ci-log age key"). A maintainer who holds it reads
+a log with:
 
 ```bash
 make product-ci-log RUN=<run id> SUITE=python   # KEY=<identity file>, default ~/.config/blowhorn/ci-log.agekey
 ```
+
+Logs written before the recipient changed on 2026-11-30 were encrypted to the
+previous recipient and cannot be read with the current key.
 
 The target downloads the artifact (the latest attempt, or `ATTEMPT=<n>`) with
 `gh run download` into a new temporary directory outside the repository,
