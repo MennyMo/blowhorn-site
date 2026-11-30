@@ -1,0 +1,75 @@
+name: PR guards
+
+# Fast pull-request checks that should not wait for the site build in site.yml,
+# and that need to run again when the title, body, or labels change (site.yml
+# would also rebuild the site on those events).
+#
+#   Docs sync pairing  - a change under content/en/docs/ needs a matching
+#     blowhorn-ai/blowhorn pull request link in the body, or the site-only
+#     label. The product docs sync overwrites that tree after each public
+#     release, so a site-only docs edit is otherwise lost. The official
+#     docs-sync pull request (head branch docs-sync, body names its
+#     blowhorn-ai/blowhorn source) is the sync itself and is allowed.
+#   Em dash guard - the title and body must not contain an em dash
+#     (Unicode U+2014, or the HTML entities &mdash; or &#8212;). Use a
+#     hyphen instead. Ordinary hyphens and double-hyphen command flags pass.
+#
+# Run the same checks locally:
+#   make pr-guards PR_TITLE=... PR_BODY_FILE=... PR_LABELS=... PR_BASE_SHA=... PR_HEAD_SHA=...
+# Unit tests: make test-scripts
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: pr-guards-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  docs-sync-pairing:
+    name: Docs sync pairing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Require a matching blowhorn docs PR or the site-only label
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: make pr-docs-sync
+
+  em-dash-guard:
+    name: Em dash guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Reject an em dash in the pull request title or body
+        run: make pr-emdash

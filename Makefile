@@ -92,6 +92,12 @@ include .github/build/Makefile.show-help.mk
 #                      Unit tests for the internal Worker's Access token check.
 #   test-scripts       Unit tests for the check scripts in .github/scripts/.
 #   workflow-check     actionlint on this repository's workflows.
+#   pr-guards          Docs-sync pairing and em dash guard for pull requests
+#                      (pr-guards.yml).
+#   pr-docs-sync       Fail if content/en/docs/ changed without a matching
+#                      blowhorn PR link or the site-only label.
+#   pr-emdash          Fail if the pull request title or body contains an
+#                      em dash.
 #   copilot-pr-handle  Mark a Copilot draft PR ready and approve pending runs
 #                      for its current head.
 #   check              site-check, test-scripts and workflow-check.
@@ -472,6 +478,17 @@ copilot-pr-handle:
 	@test -n "$(PR_NUMBER)" || { echo "Error: pass PR_NUMBER=<pull request number>."; exit 1; }
 	PR_NUMBER="$(PR_NUMBER)" python3 .github/scripts/copilot_pr_handler.py
 
+## Fail if a pull request edits content/en/docs/ without a matching blowhorn PR link or the site-only label.
+pr-docs-sync:
+	python3 .github/scripts/check_docs_sync_pairing.py
+
+## Fail if a pull request title or body contains an em dash. Use a hyphen instead.
+pr-emdash:
+	python3 .github/scripts/check_pr_emdash.py
+
+## Run both pull request guards (docs-sync pairing and em dash).
+pr-guards: pr-docs-sync pr-emdash
+
 ## Lint this repo's GitHub Actions workflows with actionlint.
 workflow-check:
 ifeq ($(ACTIONLINT),)
@@ -690,6 +707,9 @@ clean:
 	check-blowhorn \
 	test-scripts \
 	copilot-pr-handle \
+	pr-docs-sync \
+	pr-emdash \
+	pr-guards \
 	workflow-check \
 	check \
 	ci \
