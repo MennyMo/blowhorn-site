@@ -1,6 +1,6 @@
 name: Cut desktop release
 
-# Master-only worker for a published public vX.Y.Z release. Started by
+# Master-only worker for a draft public vX.Y.Z release. Started by
 # release-desktop.yml with --ref master (or by a manual workflow_dispatch
 # from master). This is the run whose github.ref is refs/heads/master, so
 # the macos-dmg-signing environment (restricted to master, no required
@@ -8,8 +8,9 @@ name: Cut desktop release
 #
 # Steps: prepare the private product (bump, commit, tag desktop-vVERSION,
 # draft release) with release-mac.mjs --prepare-release; call build-dmg.yml
-# for Linux gates, sign, notarize and verify; attach the DMG to the private
-# and public releases.
+# for Linux gates, sign, notarize, verify and cut the CLI tarball from the
+# signed DMG; attach the DMG and tarball to the public draft (and the DMG
+# to the private draft), publish both, and stamp the Homebrew cask.
 #
 # BLOWHORN_RELEASE_TOKEN (blowhorn-ai org secret, selected for blowhorn and
 # blowhorn-site) is passed only to the prepare checkout/push and the
@@ -166,16 +167,46 @@ jobs:
           name: blowhorn-desktop-dmg
           path: dist
 
-      - name: Attach to the private and public releases
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: blowhorn-cli-tarball
+          path: dist
+
+      - name: Check out the product for the cask stamp
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: blowhorn-ai/blowhorn
+          ref: ${{ needs.prepare.outputs.ref }}
+          token: ${{ secrets.BLOWHORN_RELEASE_TOKEN }}
+          path: product
+          persist-credentials: false
+
+      - name: Attach the DMG and CLI tarball, publish the draft, and stamp the cask
         env:
           BLOWHORN_RELEASE_TOKEN: ${{ secrets.BLOWHORN_RELEASE_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
+          HOMEBREW_TAP_TOKEN: ${{ secrets.BLOWHORN_RELEASE_TOKEN }}
           VERSION: ${{ needs.prepare.outputs.version }}
           SITE_TAG: ${{ inputs.site_tag }}
         run: |
           set -euo pipefail
+          tarball="dist/blowhorn-cli-${VERSION}-macos-universal.tar.gz"
+          cli_flags=()
+          if [[ -f "$tarball" && -f "${tarball}.sha256" ]]; then
+            cli_flags=(--cli-tarball "$tarball" --cli-sha256 "${tarball}.sha256")
+          fi
           python3 .github/scripts/release-desktop/attach_dmg.py \
             --dmg "dist/Blowhorn-${VERSION}-universal.dmg" \
             --manifest dist/build-dmg-manifest.json \
             --version "$VERSION" \
-            --site-tag "$SITE_TAG"
+            --site-tag "$SITE_TAG" \
+            "${cli_flags[@]}"
+          if [[ "$VERSION" == *-* ]]; then
+            echo "prerelease ${VERSION}: not stamping the stable cask"
+            exit 0
+          fi
+          python3 .github/scripts/release-desktop/stamp_cask.py \
+            --product product \
+            --version "$VERSION" \
+            --sha256-file "${tarball}.sha256"

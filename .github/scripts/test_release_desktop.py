@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for the published-release desktop cut: tag schema, maintainer check, attach, dispatch."""
+"""Tests for the draft-release desktop cut: tag schema, maintainer check, attach, dispatch."""
 
 import json
 import tempfile
@@ -112,6 +112,11 @@ class AttachDmgTest(unittest.TestCase):
             "size_bytes": len(payload),
             "dmg_name": "Blowhorn-2.15.0-universal.dmg",
         }))
+        self.tarball = self.dir / "blowhorn-cli-2.15.0-macos-universal.tar.gz"
+        self.tarball.write_bytes(b"cli-tarball-bytes")
+        self.tarball_digest = attach_dmg.sha256_of(self.tarball)
+        self.tarball_sha = self.dir / "blowhorn-cli-2.15.0-macos-universal.tar.gz.sha256"
+        self.tarball_sha.write_text(f"{self.tarball_digest}  {self.tarball.name}\n")
         self.uploads = []
 
     def tearDown(self):
@@ -120,11 +125,16 @@ class AttachDmgTest(unittest.TestCase):
     def test_uploads_to_both_releases_and_publishes_the_private_draft(self):
         def run_gh(args, token, timeout=120):
             self.uploads.append((tuple(args), token))
+            if args[:2] == ["release", "view"] and "isDraft" in args:
+                return "true"
             return ""
 
         def digest(repo, tag, name, token):
-            self.assertEqual(name, "Blowhorn-2.15.0-universal.dmg")
-            return (self.dmg.stat().st_size, self.digest)
+            if name == "Blowhorn-2.15.0-universal.dmg":
+                return (self.dmg.stat().st_size, self.digest)
+            if name == "blowhorn-cli-2.15.0-macos-universal.tar.gz":
+                return (self.tarball.stat().st_size, self.tarball_digest)
+            raise AssertionError(f"unexpected asset {name}")
 
         result = attach_dmg.attach(
             dmg=self.dmg,
@@ -133,6 +143,8 @@ class AttachDmgTest(unittest.TestCase):
             site_tag="v2.15.0",
             product_token="product-token",
             site_token="site-token",
+            cli_tarball=self.tarball,
+            cli_sha256_file=self.tarball_sha,
             run_gh=run_gh,
             read_digest=digest,
         )
@@ -143,6 +155,7 @@ class AttachDmgTest(unittest.TestCase):
         self.assertTrue(any(args[:3] == ("release", "upload", "v2.15.0") and token == "site-token"
                             for args, token in self.uploads))
         self.assertIn(("release", "edit", "desktop-v2.15.0", "--repo", "blowhorn-ai/blowhorn", "--draft=false"), commands)
+        self.assertIn(("release", "edit", "v2.15.0", "--repo", "blowhorn-ai/blowhorn-site", "--draft=false"), commands)
 
     def test_refuses_a_manifest_mismatch(self):
         with self.assertRaises(attach_dmg.AttachError):
@@ -161,7 +174,8 @@ class AttachDmgTest(unittest.TestCase):
 class WorkflowAuditTest(unittest.TestCase):
     def test_thin_workflow_has_no_write_or_signing_secrets(self):
         text = (ROOT / ".github" / "workflows" / "release-desktop.yml").read_text()
-        self.assertIn("types: [published]", text)
+        self.assertIn("types: [created]", text)
+        self.assertNotIn("types: [published]", text)
         self.assertIn("ref: master", text)
         self.assertIn("dispatch_cut.py", text)
         self.assertNotIn("secrets.BLOWHORN_RELEASE_TOKEN", text)

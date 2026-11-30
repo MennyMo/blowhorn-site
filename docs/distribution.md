@@ -79,7 +79,7 @@ bumps and tags `desktop-vX.Y.Z` in the private product repository, calls
 to both the private `desktop-vX.Y.Z` release and this public `vX.Y.Z`
 release. `axi-v*` publishes are skipped; any other tag is rejected.
 
-The published-release run's `github.ref` is the tag, not `master`, so
+The created-release run's `github.ref` is the tag, not `master`, so
 `release-desktop.yml` does not run the signed job and does not see
 `BLOWHORN_RELEASE_TOKEN` or the signing secrets. Those stay on the
 master-pinned `cut-desktop-release.yml` run, which is what
@@ -92,8 +92,10 @@ checkout and the private release attach).
 `make release` in the product repository can still bump, tag and dispatch
 `build-dmg.yml` from a laptop (the previous default). `make release LOCAL_SIGN=1`
 remains the local sign and notarize fallback. `make release-request VERSION=X.Y.Z`
-creates and publishes the public `vX.Y.Z` release, which is enough to start
-the preferred path.
+creates a draft public `vX.Y.Z` release, which is enough to start
+the preferred path. The cut attaches the signed DMG and the CLI tarball
+to that draft, publishes it, and stamps the Homebrew cask. The release
+must be created as a draft: a published release is immutable.
 
 **Triggers for `build-dmg.yml`:** `workflow_dispatch`, `repository_dispatch`
 with event type `build-dmg`, and `workflow_call` from

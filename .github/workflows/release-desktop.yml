@@ -1,6 +1,6 @@
 name: Release desktop
 
-# Thin dispatcher. A published GitHub release on this public repository
+# Thin dispatcher. A created GitHub release (including a draft) on this public repository
 # whose tag is vX.Y.Z (see .github/schemas/desktop-release-published.schema.json)
 # starts a desktop cut. The run's github.ref is the tag, not master, so this
 # workflow must not run the signed Mac job or touch BLOWHORN_RELEASE_TOKEN or
@@ -19,7 +19,7 @@ name: Release desktop
 
 on:
   release:
-    types: [published]
+    types: [created]
 
 run-name: Release desktop ${{ github.event.release.tag_name }}
 
@@ -42,7 +42,7 @@ jobs:
           ref: master
           persist-credentials: false
 
-      - name: Classify the published tag
+      - name: Classify the created tag
         id: tag
         env:
           TAG: ${{ github.event.release.tag_name }}

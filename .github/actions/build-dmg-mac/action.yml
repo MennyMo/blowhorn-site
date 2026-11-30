@@ -221,6 +221,34 @@ runs:
         print(f"staged {manifest['dmg_name']} ({manifest['size_bytes']} bytes)")
         PY
 
+    - name: Cut the CLI tarball from the signed DMG
+      if: inputs.mode == 'developer-id'
+      shell: bash
+      env:
+        BUILD_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        script=product/tools/scripts/release/build-cli-tarball.sh
+        if [[ ! -f "$script" ]]; then
+          echo "build-cli-tarball.sh is not on this product ref; skipping the CLI tarball"
+          exit 0
+        fi
+        if ! grep -q -- '--dmg' "$script"; then
+          echo "build-cli-tarball.sh on this product ref cannot cut from a DMG; skipping the CLI tarball"
+          exit 0
+        fi
+        if [[ "$BUILD_VERSION" == *-* ]]; then
+          echo "prerelease ${BUILD_VERSION}: not cutting a CLI tarball for the stable cask"
+          exit 0
+        fi
+        shopt -s nullglob
+        dmgs=(dist/Blowhorn-*-universal.dmg)
+        if [[ ${#dmgs[@]} -ne 1 ]]; then
+          echo "expected one staged DMG, found ${#dmgs[@]}"
+          exit 1
+        fi
+        bash "$script" --version "$BUILD_VERSION" --dmg "${dmgs[0]}" --arch universal --out-dir dist
+
     - name: Upload the DMG artifact
       uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
       with:
@@ -229,6 +257,18 @@ runs:
           dist/Blowhorn-*-universal.dmg
           dist/build-dmg-manifest.json
         if-no-files-found: error
+        retention-days: 1
+        compression-level: 0
+
+    - name: Upload the CLI tarball artifact
+      if: inputs.mode == 'developer-id'
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: blowhorn-cli-tarball
+        path: |
+          dist/blowhorn-cli-*-macos-universal.tar.gz
+          dist/blowhorn-cli-*-macos-universal.tar.gz.sha256
+        if-no-files-found: ignore
         retention-days: 1
         compression-level: 0
 
