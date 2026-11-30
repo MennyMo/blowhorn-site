@@ -158,6 +158,23 @@ def claimed_report_tick(engine, env, root):
         stand.stop()
 
 
+# One refusal sentence of the service's own (`service run` says why it will not start in one line): kept to a narrow
+# alphabet and a length, so nothing else the program printed leaves here.
+REFUSAL = re.compile(r"^[A-Za-z0-9 ,.'()=_:/\\-]{20,260}$")
+
+
+def captured_text(path):
+    try:
+        return path.read_text(errors="replace")
+    except OSError:
+        return ""
+
+
+def refusal_line(text):
+    """The first line of `text` that looks like one fixed refusal sentence; nothing else of it leaves here."""
+    return next((line.strip() for line in text.splitlines() if REFUSAL.match(line.strip())), None)
+
+
 def resident_service(engine, env, root):
     """The resident `service run` the sign-in task starts: it must start, run a pass and write its state.
 
@@ -181,19 +198,23 @@ def resident_service(engine, env, root):
         BLOWHORN_REPORT_ANALYTICS_DIR=str(root / "service-analytics"),
         BLOWHORN_REPORT_PROFILE_CACHE_DIR=str(root / "service-profiles"),
         BLOWHORN_NO_PLATFORM_HOSTS="1",
+        # An AF_UNIX path may be about a hundred bytes: the runner's temp folder is long, so the control socket gets a
+        # short folder of its own (the product refuses a longer path and says so).
+        BLOWHORN_SERVICE_SOCKET_DIR=tempfile.mkdtemp(prefix="bh"),
     )
     child = None
     ran = False
     state = False
     why = ""
+    captured = open(root / "service-output.txt", "w+b")
     try:
         child = subprocess.Popen(
             [str(engine), "service", "run", "--log-dir", str(logs)],
             env=service_env,
             cwd=root,
             stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            stdout=captured,
+            stderr=subprocess.STDOUT,
         )
         deadline = time.monotonic() + 120
         while time.monotonic() < deadline:
@@ -205,6 +226,10 @@ def resident_service(engine, env, root):
             code = child.poll()
             if code is not None:
                 why = f"exit {code & 0xFFFFFFFF:#x}"
+                captured.flush()
+                said = refusal_line(captured_text(root / "service-output.txt"))
+                if said:
+                    why += f"; {said}"
                 break
             time.sleep(1)
         if not (ran and state) and not why:
@@ -212,6 +237,7 @@ def resident_service(engine, env, root):
     except (OSError, ValueError) as error:
         why = type(error).__name__
     finally:
+        captured.close()
         if child is not None and child.poll() is None:
             child.terminate()
             try:
