@@ -491,7 +491,7 @@ class EncryptedLogTest(unittest.TestCase):
         self.assertEqual(status, 1)
         argv = json.loads((self.bin / "age-argv.json").read_text())
         self.assertEqual(argv[argv.index("--recipient") + 1],
-                         "age14zuswrahtrqh7ksyjjv7u0vxqsrxzykhymfavt6x9yvuram67p9se6ngeq")
+                         "age1x2w3y6vvx8z08x0xhs8u7d4tzyc85pj3t3j7ckqtu9w7rxsamgyst3a2gh")
         self.assertEqual(argv[-2:], ["--output", str(self.upload.resolve() / ".python.log.age.partial")])
         self.assertEqual((self.bin / "age-stdin").read_bytes(), self.log.read_bytes())
         self.assertNotIn("--armor", argv)
