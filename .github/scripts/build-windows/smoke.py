@@ -23,6 +23,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import tick_stub  # noqa: E402
+
 TIMEOUT = 300
 # The native messaging host's registry key under HKEY_CURRENT_USER (Chrome reads it on Windows).
 HOST_KEY = r"HKCU\Software\Google\Chrome\NativeMessagingHosts\com.blowhorn.chrome_extension"
@@ -116,6 +119,44 @@ def pause_stands(engine, env, cwd):
         return False
 
 
+def claimed_report_tick(engine, env, root):
+    """A real pass that claims one due `report` row, runs it as the binary's own child and releases it.
+
+    Against the loopback stand-in Cloud (`tick_stub`): one due report schedule, claimed and released. A pass that
+    cannot start its job child, runs it wrong or never releases the row fails. Only labels and ok or failed leave here.
+    """
+    home = root / "claimed-home"
+    cloud = home / "cloud"
+    cloud.mkdir(parents=True, exist_ok=True)
+    (cloud / "desktop-connection.json").write_text(json.dumps(tick_stub.CONNECTION))
+    stand = tick_stub.Stand().start()
+    try:
+        tick_env = dict(
+            env,
+            BLOWHORN_CLOUD_API_BASE=stand.base,
+            BLOWHORN_CLOUD_TOKEN="smoke-token",
+            BLOWHORN_CLOUD_ORGANIZATION=tick_stub.ORGANIZATION,
+            BLOWHORN_CLOUD_CONFIG_DIR=str(cloud),
+            BLOWHORN_HOST_NAME="smoke",
+            BLOWHORN_REPORT_ANALYTICS_DIR=str(root / "claimed-analytics"),
+            BLOWHORN_REPORT_PROFILE_CACHE_DIR=str(root / "claimed-profiles"),
+            BLOWHORN_NO_PLATFORM_HOSTS="1",
+        )
+        ran = run(
+            "schedule tick claims and runs a report row",
+            [str(engine), "schedule", "tick", "--log-dir", str(root / "claimed-logs")],
+            tick_env,
+            False,
+            (0,),
+            cwd=root,
+        )
+        released = stand.released()
+        print(f"smoke: the claimed row was released: {'ok' if released else 'failed'}")
+        return ran and released
+    finally:
+        stand.stop()
+
+
 def main(installer):
     root = Path(tempfile.mkdtemp(prefix="blowhorn-smoke-"))
     app = root / "app"
@@ -189,6 +230,7 @@ def main(installer):
         beat = any(tick_logs.rglob("last-tick.json"))
         print(f"smoke: schedule tick heartbeat: {'ok' if beat else 'failed'}")
         results.append(beat)
+        results.append(claimed_report_tick(engine, env, root))
         # `report`, the one command a Windows pass can run as a job: with no data it writes an empty dashboard into a
         # throwaway folder and opens nothing (--no-open), exiting 0 with a JSON document.
         report_env = dict(env, BLOWHORN_REPORT_ANALYTICS_DIR=str(root / "analytics"), BLOWHORN_REPORT_PROFILE_CACHE_DIR=str(root / "profiles"))
