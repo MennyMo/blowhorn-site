@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Iterable
 
 #: The public half of the maintainers' age key. Safe to print and commit.
-LOG_RECIPIENT = "age14zuswrahtrqh7ksyjjv7u0vxqsrxzykhymfavt6x9yvuram67p9se6ngeq"
+LOG_RECIPIENT = "age1x2w3y6vvx8z08x0xhs8u7d4tzyc85pj3t3j7ckqtu9w7rxsamgyst3a2gh"
 #: The first line of every binary age file. Anything else is not uploaded.
 AGE_HEADER = b"age-encryption.org/v1\n"
 AGE_TIMEOUT_S = 300
