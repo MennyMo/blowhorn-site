@@ -189,6 +189,13 @@ def main(installer):
         beat = any(tick_logs.rglob("last-tick.json"))
         print(f"smoke: schedule tick heartbeat: {'ok' if beat else 'failed'}")
         results.append(beat)
+        # `report`, the one command a Windows pass can run as a job: with no data it writes an empty dashboard into a
+        # throwaway folder and opens nothing (--no-open), exiting 0 with a JSON document.
+        report_env = dict(env, BLOWHORN_REPORT_ANALYTICS_DIR=str(root / "analytics"), BLOWHORN_REPORT_PROFILE_CACHE_DIR=str(root / "profiles"))
+        results.append(run("report (no data, not opened)", [str(engine), "report", "--no-open", "--json"], report_env, True, cwd=work))
+        page = any((root / "analytics").glob("*.html"))
+        print(f"smoke: report page written: {'ok' if page else 'failed'}")
+        results.append(page)
         # The native host registration: write it, read the registry value back, and remove it so the
         # runner's profile is left as found. The key names a throwaway manifest under the smoke's own folder.
         # Called as the desktop app calls it: with the runner's own --json --tee-stdout and --log-dir.
