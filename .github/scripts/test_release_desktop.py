@@ -190,6 +190,10 @@ class WorkflowAuditTest(unittest.TestCase):
         self.assertIn("uses: ./.github/workflows/build-dmg.yml", text)
         # The called build-dmg job must not be passed the write token.
         self.assertNotIn("BLOWHORN_RELEASE_TOKEN: ${{ secrets.BLOWHORN_RELEASE_TOKEN }}", text.split("uses: ./.github/workflows/build-dmg.yml", 1)[1].split("publish:", 1)[0])
+        # A hyphenated version is cut as a prerelease: prepare-release gets
+        # --prerelease, and the CLI tarball is not passed to attach_dmg.
+        self.assertIn("prepare_flags+=(--prerelease)", text)
+        self.assertIn('if [[ "$VERSION" != *-* && -f "$tarball" && -f "${tarball}.sha256" ]]; then', text)
 
 
 if __name__ == "__main__":

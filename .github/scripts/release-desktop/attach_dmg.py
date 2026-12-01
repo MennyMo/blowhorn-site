@@ -191,7 +191,10 @@ def attach(
     prod_size, prod_digest = lookup(product_repo, product_tag, name, product_token)
     if prod_size != size or prod_digest != digest:
         raise AttachError("private release asset digest or size does not match the DMG")
-    run_gh(["release", "edit", product_tag, "--repo", product_repo, "--draft=false"], product_token)
+    product_edit = ["release", "edit", product_tag, "--repo", product_repo, "--draft=false"]
+    if is_prerelease(version):
+        product_edit.append("--prerelease")
+    run_gh(product_edit, product_token)
 
     sums_entries = [(digest, name)]
     if tarball_digest and tarball_name:
@@ -239,7 +242,10 @@ def attach(
         if cli_size != cli_tarball.stat().st_size or cli_digest != tarball_digest:
             raise AttachError("public release CLI tarball digest or size does not match the file")
 
-    run_gh(["release", "edit", site_tag, "--repo", site_repo, "--draft=false"], site_token)
+    site_edit = ["release", "edit", site_tag, "--repo", site_repo, "--draft=false"]
+    if is_prerelease(version):
+        site_edit.append("--prerelease")
+    run_gh(site_edit, site_token)
     result = {
         "dmg_name": name,
         "sha256": digest,
