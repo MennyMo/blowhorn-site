@@ -15,10 +15,11 @@
     "_site": "npm run _hugo-dev -- --cleanDestinationDir --minify server",
     "_serve": "npm run _hugo-dev -- --cleanDestinationDir --minify --watch=false server",
     "_check:links": "python3 .github/scripts/check-site-links.py public",
-    "build": "npm run _build",
+    "build": "npm run _build && npm run index:search",
     "build:preview": "npm run _hugo-dev -- --cleanDestinationDir --minify --baseURL \"${BASE_URL:-${DEPLOY_PRIME_URL:-/}}\" && python3 .github/scripts/site_preview.py rebase",
-    "build:production": "npm run _hugo -- --cleanDestinationDir --minify --gc",
+    "build:production": "npm run _hugo -- --cleanDestinationDir --minify --gc && npm run index:search",
     "build:internal": "npm run _hugo -- --environment internal --cleanDestinationDir --minify --gc --destination public-internal",
+    "index:search": "pagefind --site public",
     "site": "npm run _site",
     "serve": "npm run _serve",
     "clean": "rm -Rf public/* resources",
@@ -29,6 +30,7 @@
   "devDependencies": {
     "autoprefixer": "^10.5.0",
     "hugo-extended": "0.158.0",
+    "pagefind": "^1.6.0",
     "postcss": "^8.5.25",
     "postcss-cli": "^11.0.1"
   },
