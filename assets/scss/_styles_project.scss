@@ -481,12 +481,18 @@ div.docs-quadrants {
 }
 
 // Offline search results: an inline box under the field (see
-// assets/js/offline-search.js), not a Bootstrap popover.
+// assets/js/offline-search.js), not a Bootstrap popover. The sidebar column
+// is only 15rem, so a box as wide as the field is too narrow for result
+// titles and excerpts: widen it to 34rem, capped by the viewport, and never
+// narrower than the field itself. Plain width/max-width/min-width, not
+// min()/max(): the SCSS compiler rejects calc() with var() inside min().
 .td-offline-search-results {
   position: absolute;
   top: calc(100% - var(--space-4) + var(--space-2));
   left: 0;
-  right: 0;
+  width: 34rem;
+  max-width: calc(100vw - 2 * var(--space-4));
+  min-width: 100%;
   z-index: 100;
   background: var(--surface);
   border: 1px solid var(--line);
