@@ -20,11 +20,48 @@
     // Register handler
     //
 
-    $searchInput.on('change', (event) => {
-      render($(event.target));
+    let searchTimer = null;
+    $searchInput.on('input', (event) => {
+      clearTimeout(searchTimer);
+      const $target = $(event.target);
+      searchTimer = setTimeout(() => {
+        render($target);
+      }, 150);
+    });
 
-      // Hide keyboard on mobile browser
-      $searchInput.blur();
+    $searchInput.on('change', (event) => {
+      clearTimeout(searchTimer);
+      render($(event.target));
+    });
+
+    // Dismiss results on Escape or click outside, and focus on '/'.
+    $(document).on('keydown', (event) => {
+      if (event.key === 'Escape' && $('.td-offline-search-results').length) {
+        $('.td-offline-search-results').remove();
+        $searchInput.blur();
+        return;
+      }
+      if (
+        event.key === '/' &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !$(event.target).is('input, textarea, select, [contenteditable="true"]')
+      ) {
+        if ($searchInput.length) {
+          event.preventDefault();
+          $searchInput.first().trigger('focus');
+        }
+      }
+    });
+
+    $(document).on('click', (event) => {
+      if (
+        $('.td-offline-search-results').length &&
+        !$(event.target).closest('.td-offline-search-results, .td-search').length
+      ) {
+        $('.td-offline-search-results').remove();
+      }
     });
 
     // Prevent reloading page by enter key on sidebar search.
