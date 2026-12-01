@@ -37,7 +37,7 @@
   "steps": [
     {
       "t": "Add a custom connector",
-      "b": "In Grok Bot, add a custom connector with the URL https://mcp.blowhorn.ai/mcp"
+      "b": "In Grok Bot, add a custom connector with the URL https://mcp.blowhorn.ai"
     },
     {
       "t": "Sign in",

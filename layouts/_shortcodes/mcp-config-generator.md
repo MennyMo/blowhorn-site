@@ -2,7 +2,7 @@
 ### Claude Code
 
 ```bash
-claude mcp add --transport http blowhorn https://mcp.blowhorn.ai/mcp
+claude mcp add --transport http blowhorn https://mcp.blowhorn.ai
 ```
 
 ### Cursor
@@ -11,7 +11,7 @@ claude mcp add --transport http blowhorn https://mcp.blowhorn.ai/mcp
 {
   "mcpServers": {
     "blowhorn": {
-      "url": "https://mcp.blowhorn.ai/mcp"
+      "url": "https://mcp.blowhorn.ai"
     }
   }
 }
@@ -24,7 +24,7 @@ claude mcp add --transport http blowhorn https://mcp.blowhorn.ai/mcp
   "servers": {
     "blowhorn": {
       "type": "http",
-      "url": "https://mcp.blowhorn.ai/mcp"
+      "url": "https://mcp.blowhorn.ai"
     }
   }
 }
@@ -37,7 +37,7 @@ claude mcp add --transport http blowhorn https://mcp.blowhorn.ai/mcp
   "mcpServers": {
     "blowhorn": {
       "type": "http",
-      "url": "https://mcp.blowhorn.ai/mcp"
+      "url": "https://mcp.blowhorn.ai"
     }
   }
 }
@@ -50,7 +50,7 @@ claude mcp add --transport http blowhorn https://mcp.blowhorn.ai/mcp
   "mcpServers": {
     "blowhorn": {
       "type": "http",
-      "url": "https://mcp.blowhorn.ai/mcp"
+      "url": "https://mcp.blowhorn.ai"
     }
   }
 }
@@ -63,7 +63,7 @@ claude mcp add --transport http blowhorn https://mcp.blowhorn.ai/mcp
   "context_servers": {
     "blowhorn": {
       "type": "http",
-      "url": "https://mcp.blowhorn.ai/mcp"
+      "url": "https://mcp.blowhorn.ai"
     }
   }
 }
@@ -72,5 +72,5 @@ claude mcp add --transport http blowhorn https://mcp.blowhorn.ai/mcp
 ### Gemini CLI
 
 ```bash
-gemini mcp add --transport http blowhorn https://mcp.blowhorn.ai/mcp
+gemini mcp add --transport http blowhorn https://mcp.blowhorn.ai
 ```

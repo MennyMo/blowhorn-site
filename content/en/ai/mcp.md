@@ -14,7 +14,7 @@
   "steps": [
     {
       "t": "Get your endpoint",
-      "b": "Blowhorn's hosted MCP server runs at https://mcp.blowhorn.ai/mcp over Streamable HTTP."
+      "b": "Blowhorn's hosted MCP server runs at https://mcp.blowhorn.ai over Streamable HTTP."
     },
     {
       "t": "Connect your assistant",
@@ -27,13 +27,13 @@
   ],
   "wire_title": "Plug it into your assistant",
   "mcp_generator": true,
-  "wire_body": "Point your MCP client at Blowhorn's hosted server at https://mcp.blowhorn.ai/mcp. Streamable HTTP with OAuth 2.1 or Bearer token fallback. For Claude Code, one command connects it. Cursor, VS Code, and Claude Desktop configure in JSON.",
+  "wire_body": "Point your MCP client at Blowhorn's hosted server at https://mcp.blowhorn.ai. Streamable HTTP with OAuth 2.1 or Bearer token fallback. For Claude Code, one command connects it. Cursor, VS Code, and Claude Desktop configure in JSON.",
   "wire_file": "terminal",
   "wire_lang": "bash",
-  "wire_code": "claude mcp add --transport http blowhorn https://mcp.blowhorn.ai/mcp",
+  "wire_code": "claude mcp add --transport http blowhorn https://mcp.blowhorn.ai",
   "extra_file": ".cursor/mcp.json",
   "extra_lang": "json",
-  "extra_code": "{\n  \"mcpServers\": {\n    \"blowhorn\": {\n      \"url\": \"https://mcp.blowhorn.ai/mcp\"\n    }\n  }\n}",
+  "extra_code": "{\n  \"mcpServers\": {\n    \"blowhorn\": {\n      \"url\": \"https://mcp.blowhorn.ai\"\n    }\n  }\n}",
   "wire_note": "New to this? [Connect an AI assistant over MCP](/docs/how-to/set-up/connect-mcp-client/) has the steps for every client, including [Claude Code](/docs/how-to/set-up/connect-mcp-client/#claude-code), [Cursor](/docs/how-to/set-up/connect-mcp-client/#cursor), [VS Code](/docs/how-to/set-up/connect-mcp-client/#vs-code-with-github-copilot), [Claude Desktop](/docs/how-to/set-up/connect-mcp-client/#claude-desktop), [Windsurf](/docs/how-to/set-up/connect-mcp-client/#windsurf-devin-desktop), [Zed](/docs/how-to/set-up/connect-mcp-client/#zed), [Gemini CLI](/docs/how-to/set-up/connect-mcp-client/#gemini-cli), [Grok](/docs/how-to/set-up/connect-mcp-client/#grok) and [Grok Bot](/docs/how-to/set-up/connect-mcp-client/#grok-bot). Grok Bot also has a [product page](/agents/grok-bot/). [Source and listings](https://github.com/blowhorn-ai/blowhorn-mcp): the launcher, plugin manifests and listing files live in the public blowhorn-mcp repo.",
   "prompts": [
     "What posts are currently scheduled across all my connected social accounts for this week?",
@@ -45,7 +45,7 @@
   "commands_file": "assistant",
   "commands_lang": "text",
   "commands_prompt": false,
-  "commands": "# claude mcp list\nblowhorn: https://mcp.blowhorn.ai/mcp (HTTP) - Connected\n\n# the nine tools served by the hosted MCP server\nlistContentItems       read only, inspects queued and draft content\ngetContentItem         read only, retrieves item details and assets\ngetEvents              read only, views recent publish events and delivery logs\ngetConnections         read only, lists active platform channels and credentials\nlistSchedules          read only, retrieves posting schedules\ngetScheduleById        read only, inspects timing and recurrence rules\ngetPlatformSessions    read only, checks active session status across platforms\ninsertContentItem      write, queues a draft for your approval; needs content:write\nupdateContentItem      write, updates a draft for your approval; needs content:write",
+  "commands": "# claude mcp list\nblowhorn: https://mcp.blowhorn.ai (HTTP) - Connected\n\n# the nine tools served by the hosted MCP server\nlistContentItems       read only, inspects queued and draft content\ngetContentItem         read only, retrieves item details and assets\ngetEvents              read only, views recent publish events and delivery logs\ngetConnections         read only, lists active platform channels and credentials\nlistSchedules          read only, retrieves posting schedules\ngetScheduleById        read only, inspects timing and recurrence rules\ngetPlatformSessions    read only, checks active session status across platforms\ninsertContentItem      write, queues a draft for your approval; needs content:write\nupdateContentItem      write, updates a draft for your approval; needs content:write",
   "uses": [
     {
       "t": "Release day",
@@ -63,11 +63,11 @@
   "faq": [
     {
       "q": "Does it run in the cloud?",
-      "a": "Yes. The hosted server runs at https://mcp.blowhorn.ai/mcp over Streamable HTTP with OAuth 2.1. See [Connect an AI assistant over MCP](/docs/how-to/set-up/connect-mcp-client/)."
+      "a": "Yes. The hosted server runs at https://mcp.blowhorn.ai over Streamable HTTP with OAuth 2.1. Setups saved with https://mcp.blowhorn.ai/mcp keep working. See [Connect an AI assistant over MCP](/docs/how-to/set-up/connect-mcp-client/)."
     },
     {
       "q": "Can I npx it?",
-      "a": "Coming soon. Today, connect directly to the hosted server URL at https://mcp.blowhorn.ai/mcp."
+      "a": "Coming soon. Today, connect directly to the hosted server URL at https://mcp.blowhorn.ai."
     },
     {
       "q": "Can the agent approve or publish on its own?",
