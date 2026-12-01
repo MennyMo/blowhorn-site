@@ -122,7 +122,28 @@ Studio opens, not shortened. `<` and `>` are refused in both.
 Once the file is attached, Studio has already saved the upload as
 private, including during a dry fire through Google Chrome or a walk
 that later stops. Delete that draft in YouTube Studio if you do not want
-it. A retry starts a new upload; it does not resume the leftover draft.
+it. Blowhorn records that leftover draft for the row on this computer.
+A later post of the same row (the same file, channel, title, description
+and visibility) is held, and the file is not attached again. The run
+summary for that hold says "held (Studio draft to resolve)". A hold for
+a daily cap still says "held (daily cap)". The report
+names the draft: its title, when it was attached, and the video id or
+Studio address when the walk read one. Delete or finish the draft in
+YouTube Studio, then clear Blowhorn's record:
+
+```bash
+blowhorn post --resolve-studio-draft --platform youtube --profile your-profile
+```
+
+That clears the record for each pending YouTube upload the same post
+would run. It does not open Chrome, attach a file, or mark the activity
+done. The next post of the row attaches again. A post that clicks
+Studio's final button clears the record too. The Data API path keeps
+its own resumable upload and leaves this record where it is. A preview
+that does not download the file (`blowhorn post --dry-run` without a
+dry fire) cannot see the record, because the record is keyed by the
+file. Changing the title, the file, the channel or the visibility is a
+different row.
 
 Through the Data API, which is experimental for uploads and has not
 been live-verified, the same row is sent as a resumable upload under

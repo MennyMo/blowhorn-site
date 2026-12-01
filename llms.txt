@@ -16,7 +16,21 @@
 
 
 - [blowhorn-axi](https://blowhorn.ai/ai/blowhorn-axi/index.md): blowhorn-axi lets AI agents use Blowhorn. Compact answers built for agents, rehearsal before every action and clear next steps when something goes wrong. Runs on your computer with Node 18 or later.
-- [Blowhorn MCP server](https://blowhorn.ai/ai/mcp/index.md): The Blowhorn MCP server lets your AI assistant draft and rehearse your marketing, then act only when you give the order. One tool per command, every write a dry run first, risky tools hidden until you opt in, all on your own computer.
+- [Blowhorn MCP server](https://blowhorn.ai/ai/mcp/index.md): The Blowhorn MCP server lets your AI assistant inspect your posts, schedule, queue, and connections over Streamable HTTP, and queue a draft for your approval. Nine tools, standard OAuth 2.1, zero setup on your computer.
+
+## The Field Manual
+- [The Field Manual](https://blowhorn.ai/field-manual/index.md): What LinkedIn, X, Reddit and other social feeds reward and penalize, in plain language, with a source for every claim. Hard-won lessons from Major Blowhorn so you can claim victory.
+
+
+- [Platform action matrix](https://blowhorn.ai/field-manual/action-matrix/index.md): Every action Blowhorn takes on each platform, and whether that platform's own rules make it safe, a matter of care, or risky.
+- [LinkedIn](https://blowhorn.ai/field-manual/linkedin/index.md): What LinkedIn's feed rewards (time spent reading, real conversation, relevance to your field) and what it cuts (pods, automated comments, bait, recycled posts), from LinkedIn's own engineering and policy pages.
+- [X](https://blowhorn.ai/field-manual/x/index.md): What X's For You feed rewards (replies, conversations, time spent, shares) and what sinks a post (mutes, blocks, reports, duplicates, coordinated accounts), straight from the ranking code X published.
+- [Reddit](https://blowhorn.ai/field-manual/reddit/index.md): What Reddit rewards (being a real member of a community, early votes, fresh posts) and what gets you removed or banned (spam, self-promotion overload, repeated comments, vote manipulation), from Reddit's own rules and code.
+- [Hacker News](https://blowhorn.ai/field-manual/hacker-news/index.md): What Hacker News asks of posters (curiosity first, your own words, no solicited votes) and why it's the least forgiving front, from its own guidelines.
+- [Bluesky](https://blowhorn.ai/field-manual/bluesky/index.md): How Bluesky's feeds work (your Following feed, Discover, and custom feeds anyone can build) and the one rule that matters most, no manipulated signals.
+- [YouTube](https://blowhorn.ai/field-manual/youtube/index.md): What YouTube's recommendations reward (satisfaction, not just watch time) and what it prohibits (fake engagement, repetitive comments, automated access), in YouTube's own words.
+- [Other feeds](https://blowhorn.ai/field-manual/other-feeds/index.md): What the other big feeds say they reward and reduce, in their own words. General education only. Blowhorn doesn't post to these platforms.
+- [Tune the CLI and blowhorn-axi for the feeds](https://blowhorn.ai/field-manual/tuning/index.md): Prescriptive settings for the Blowhorn CLI and blowhorn-axi that map each platform rule in this manual to a flag or default. For operators and the agents they run.
 
 ## Support
 - [Support](https://blowhorn.ai/support/index.md): Contact the Blowhorn team, or start with the docs, the troubleshooting guides, the error message reference and the videos.
@@ -65,20 +79,6 @@
 - [Blowhorn vs native scheduling](https://blowhorn.ai/compare/native-scheduling/index.md): LinkedIn and X let you schedule posts for free, one platform and one profile at a time. Blowhorn puts every platform and every profile you run in one queue, and lets your profiles amplify each post.
 - [Blowhorn vs Sendible](https://blowhorn.ai/compare/sendible/index.md): Sendible is a polished cloud scheduler for agencies and marketing teams, with unlimited users, white-label client dashboards and reporting. Blowhorn is for real-person amplification on the platforms where developers talk.
 
-## The Field Manual
-- [The Field Manual](https://blowhorn.ai/field-manual/index.md): What LinkedIn, X, Reddit and other social feeds reward and penalize, in plain language, with a source for every claim. Hard-won lessons from Major Blowhorn so you can claim victory.
-
-
-- [Platform action matrix](https://blowhorn.ai/field-manual/action-matrix/index.md): Every action Blowhorn takes on each platform, and whether that platform's own rules make it safe, a matter of care, or risky.
-- [LinkedIn](https://blowhorn.ai/field-manual/linkedin/index.md): What LinkedIn's feed rewards (time spent reading, real conversation, relevance to your field) and what it cuts (pods, automated comments, bait, recycled posts), from LinkedIn's own engineering and policy pages.
-- [X](https://blowhorn.ai/field-manual/x/index.md): What X's For You feed rewards (replies, conversations, time spent, shares) and what sinks a post (mutes, blocks, reports, duplicates, coordinated accounts), straight from the ranking code X published.
-- [Reddit](https://blowhorn.ai/field-manual/reddit/index.md): What Reddit rewards (being a real member of a community, early votes, fresh posts) and what gets you removed or banned (spam, self-promotion overload, repeated comments, vote manipulation), from Reddit's own rules and code.
-- [Hacker News](https://blowhorn.ai/field-manual/hacker-news/index.md): What Hacker News asks of posters (curiosity first, your own words, no solicited votes) and why it's the least forgiving front, from its own guidelines.
-- [Bluesky](https://blowhorn.ai/field-manual/bluesky/index.md): How Bluesky's feeds work (your Following feed, Discover, and custom feeds anyone can build) and the one rule that matters most, no manipulated signals.
-- [YouTube](https://blowhorn.ai/field-manual/youtube/index.md): What YouTube's recommendations reward (satisfaction, not just watch time) and what it prohibits (fake engagement, repetitive comments, automated access), in YouTube's own words.
-- [Other feeds](https://blowhorn.ai/field-manual/other-feeds/index.md): What the other big feeds say they reward and reduce, in their own words. General education only. Blowhorn doesn't post to these platforms.
-- [Tune the CLI and blowhorn-axi for the feeds](https://blowhorn.ai/field-manual/tuning/index.md): Prescriptive settings for the Blowhorn CLI and blowhorn-axi that map each platform rule in this manual to a flag or default. For operators and the agents they run.
-
 ## Trust Center
 - [Trust Center](https://blowhorn.ai/legal/index.md): How Blowhorn handles your data, sessions and accounts, in plain language, and every policy that covers the Blowhorn website, the Blowhorn app for macOS and the Blowhorn Chrome extension.
 
@@ -101,7 +101,7 @@
 - [Blowhorn for Pi](https://blowhorn.ai/agents/pi/index.md): Use the Pi coding agent with Blowhorn: a minimal agent, a bash tool and an AGENTS.md block that turn it into your marketing operator.
 - [Blowhorn for Codex](https://blowhorn.ai/agents/codex/index.md): Use Codex with Blowhorn: AGENTS.md rules, codex exec for unattended checks, and approval settings that keep publishing in your hands.
 - [Blowhorn for Grok](https://blowhorn.ai/agents/grok/index.md): Use Grok as your marketing agent with Blowhorn: plain-language prompts turned into blowhorn commands for scheduling, queueing and team amplification.
-- [Ask Grok Bot about your Blowhorn schedule.](https://blowhorn.ai/agents/grok-bot/index.md): Connect Grok Bot to Blowhorn to ask about your connections, events, content and schedules. Read-only, and posting stays on your computer.
+- [Ask Grok Bot about your Blowhorn schedule.](https://blowhorn.ai/agents/grok-bot/index.md): Connect Grok Bot to Blowhorn to ask about your connections, events, content and schedules, and to queue a draft for your approval. Publishing stays on your computer.
 - [Blowhorn for DeepSeek](https://blowhorn.ai/agents/deepseek/index.md): Run Blowhorn from a DeepSeek-powered agent harness: the same CLI, the same JSON, whichever terminal agent you point at DeepSeek.
 - [The Blowhorn CLI](https://blowhorn.ai/agents/cli/index.md): The Blowhorn CLI does everything the desktop app does: schedule, queue, post, amplify and pause, with JSON output any script or agent can drive.
 
@@ -134,23 +134,26 @@
 - [Choose your rules of engagement](https://blowhorn.ai/docs/how-to/settings/choose-your-rules-of-engagement/index.md): Your pace. Your risk. Your call. What Safety on, Weapons tight and Weapons free change in your day, and which one to pick.
 - [Connect an assistant and read your queue](https://blowhorn.ai/docs/tutorials/first-mcp-connection/index.md): Add Blowhorn's hosted MCP server to Claude Desktop and ask it to read your content items.
 - [Install the app](https://blowhorn.ai/docs/how-to/set-up/install-the-app/index.md): Download the signed Mac app from blowhorn.ai and verify it.
+- [Install the Windows preview](https://blowhorn.ai/docs/how-to/set-up/install-on-windows-preview/index.md): Install, update and remove the early Blowhorn build for Windows, and what it does and does not do yet.
 - [Set up Blowhorn at first muster](https://blowhorn.ai/docs/how-to/set-up/first-muster-setup/index.md): What each step of the desktop app's first-muster setup does, and what it never does.
 - [Create a Blowhorn account](https://blowhorn.ai/docs/how-to/set-up/create-an-account/index.md): Create your Blowhorn account, or sign in, from the desktop app's setup.
 - [Finish setup on this computer](https://blowhorn.ai/docs/how-to/set-up/finish-setup/index.md): Run blowhorn setup to check this computer, write the Chrome native host, and see what is left.
 - [Check that onboarding still finishes](https://blowhorn.ai/docs/how-to/set-up/check-onboarding/index.md): Run the onboarding happy path against the built app before a release.
+- [Create an account as an agent](https://blowhorn.ai/docs/how-to/set-up/create-an-account-as-an-agent/index.md): Create a Blowhorn account from the command line, with no browser, then verify the emailed code on the same computer.
 - [Install the Chrome extension](https://blowhorn.ai/docs/how-to/set-up/install-the-chrome-extension/index.md): Add the Blowhorn extension in the Blowhorn app or from the Chrome Web Store, or load it unpacked in one profile.
 - [Map Blowhorn profiles to Chrome profiles](https://blowhorn.ai/docs/how-to/set-up/map-chrome-profiles/index.md): Say which real Chrome profile each Blowhorn profile belongs to on this computer.
 - [Sign a profile in to each platform](https://blowhorn.ai/docs/how-to/set-up/platform-accounts/index.md): Browser sign-ins, tokens, and app passwords each profile needs before it can post.
-- [Connect an AI assistant over MCP](https://blowhorn.ai/docs/how-to/set-up/connect-mcp-client/index.md): Point Claude, ChatGPT, Codex, Cursor, VS Code, Windsurf, Gemini CLI, Zed, Cline, Goose, Muse, Grok, Grok Bot, or Arcade at https://mcp.blowhorn.ai/mcp.
+- [Connect Google Drive](https://blowhorn.ai/docs/how-to/set-up/connect-google-drive/index.md): Connect a Google Drive account to your Blowhorn account, from the app or the command line, and rename or disconnect it.
+- [Connect an AI assistant over MCP](https://blowhorn.ai/docs/how-to/set-up/connect-mcp-client/index.md): Point Claude, ChatGPT, Codex, Cursor, VS Code, GitHub Copilot CLI, Windsurf, Gemini CLI, Zed, Cline, Goose, Muse, Grok, Grok Bot, or Arcade at https://mcp.blowhorn.ai.
 - [Post content](https://blowhorn.ai/docs/how-to/publish/post-content/index.md): Preview and publish queued posts across profiles and platforms.
 - [Manage the content queue](https://blowhorn.ai/docs/how-to/publish/manage-the-content-worksheet/index.md): Add, edit, and track queued posts under Activity › Upcoming and from the command line.
 - [Amplify an existing post](https://blowhorn.ai/docs/how-to/publish/amplify-a-post/index.md): Repost, retweet, quote, upvote, or react to a post from every profile.
-- [blowhorn-axi](https://blowhorn.ai/docs/reference/cli/blowhorn-axi/index.md): Reply in Slack as Blowhorn profiles, session only. Slack reads stay on the Cursor Slack connection; every write needs `--confirm`.
+- [blowhorn-axi](https://blowhorn.ai/docs/reference/cli/blowhorn-axi/index.md): Reply in Slack as Blowhorn profiles, session only, or create a Blowhorn account. Manage the content queue, the schedule and analytics. List Slack credentials, show platform capabilities, manage Google Drive storage, pack local diagnostics, and drive Chrome on this machine. Post, comment, follow, accept invitations, and the other social actions. Slack reads stay on the Cursor Slack connection; every Slack write needs `--confirm`. Chrome reads change nothing; every Chrome write or window needs `--confirm`. Social writes need `--confirm`; withdraw and github squatters apply only with `--confirm`. Install, start, stop or update the background service and the desktop app; set up, upgrade or uninstall this computer; or stop work on this machine (or every machine sharing the store). Service and desktop reads change nothing; every service, desktop, setup, upgrade, uninstall or stop write needs `--confirm`. service run is not on this surface.
 - [blowhorn shared flags](https://blowhorn.ai/docs/reference/cli/shared-flags/index.md): The flags most blowhorn commands take, and its exit codes.
 - [blowhorn accept](https://blowhorn.ai/docs/reference/cli/accept/index.md): Accept pending LinkedIn connection invitations other people have sent you, one at a time with a randomized pause between each.
 - [Amplify an issue or pull request on GitHub](https://blowhorn.ai/docs/how-to/publish/amplify-on-github/index.md): React to GitHub issues and pull requests from every profile.
 - [blowhorn analytics](https://blowhorn.ai/docs/reference/cli/analytics/index.md): blowhorn analytics: activities, activity, history, import-exports, operations, pages.
-- [blowhorn auth](https://blowhorn.ai/docs/reference/cli/auth/index.md): blowhorn auth: anonymous-usage-stats, login, logout, share-activity-publicly, status, switch-organization.
+- [blowhorn auth](https://blowhorn.ai/docs/reference/cli/auth/index.md): blowhorn auth: anonymous-usage-stats, login, logout, share-activity-publicly, sign-up, status, switch-organization.
 - [blowhorn chrome](https://blowhorn.ai/docs/reference/cli/chrome/index.md): blowhorn chrome: active-tab, attach-chrome, confirm, create-profile, discover, extension-enable, extension-install, extension-mode, extension-status, map, open, open-profile, profiles, remember, spaces-setup, status, suggest, unmap.
 - [blowhorn classify-url](https://blowhorn.ai/docs/reference/cli/classify-url/index.md): Say what a link is, by the platform rules the engine keeps.
 - [blowhorn comment](https://blowhorn.ai/docs/reference/cli/comment/index.md): Post LinkedIn, Reddit, or Bluesky comments from scheduled activities or ad-hoc target/message flags.
@@ -170,7 +173,7 @@
 - [Reply to a post](https://blowhorn.ai/docs/how-to/publish/reply-to-a-post/index.md): Comment on LinkedIn, Reddit, and Bluesky activities, and reply on X.
 - [blowhorn profile](https://blowhorn.ai/docs/reference/cli/profile/index.md): blowhorn profile: accounts, auth, create, current, delete, get, list, set, status, switch, update, verify.
 - [Send a Slack message](https://blowhorn.ai/docs/how-to/publish/send-a-slack-message/index.md): Queue Slack activities or send one message typed on the command line.
-- [blowhorn report](https://blowhorn.ai/docs/reference/cli/report/index.md): Generate a consolidated report summary from the exports already sitting in the repository-root data/analytics/ directory.
+- [blowhorn report](https://blowhorn.ai/docs/reference/cli/report/index.md): Write data/analytics/analytics_report.html.
 - [blowhorn risk](https://blowhorn.ai/docs/reference/cli/risk/index.md): blowhorn risk: grid, set, show.
 - [blowhorn schedule](https://blowhorn.ai/docs/reference/cli/schedule/index.md): blowhorn schedule: bootstrap, delete, destinations, fleet, get, list, pause, resume, status, tick, trigger-now, upsert, validate, why.
 - [Follow accounts](https://blowhorn.ai/docs/how-to/grow/follow-on-github/index.md): Follow accounts on X, Bluesky, and GitHub, and unfollow on Bluesky.
@@ -183,12 +186,13 @@
 - [Find conversations on Bluesky](https://blowhorn.ai/docs/how-to/grow/find-on-bluesky/index.md): Search Bluesky posts by query, date, author, and other filters.
 - [blowhorn stop](https://blowhorn.ai/docs/reference/cli/stop/index.md): Stop everything, right now: on this machine, or on every machine sharing the store with `--all`.
 - [Build a GitHub audience](https://blowhorn.ai/docs/how-to/grow/build-a-github-audience/index.md): List a repository's stargazers, contributors, or watchers into your account.
-- [blowhorn store](https://blowhorn.ai/docs/reference/cli/store/index.md): Report whether this computer can use Blowhorn, and say why not when it cannot: signed in, a client the server still accepts, and a member of the organization.
+- [blowhorn storage](https://blowhorn.ai/docs/reference/cli/storage/index.md): blowhorn storage: connect, disconnect, list, rename.
 - [Find issues and pull requests on GitHub](https://blowhorn.ai/docs/how-to/grow/find-on-github/index.md): Search GitHub issues and pull requests by query, repository, type, and state.
+- [blowhorn store](https://blowhorn.ai/docs/reference/cli/store/index.md): Report whether this computer can use Blowhorn, and say why not when it cannot: signed in, a client the server still accepts, and a member of the organization.
 - [blowhorn unfollow](https://blowhorn.ai/docs/reference/cli/unfollow/index.md): Unfollow one Bluesky account (`--platform` bluesky `--target` &lt;handle&gt;) through the Bluesky API.
 - [blowhorn uninstall](https://blowhorn.ai/docs/reference/cli/uninstall/index.md): Remove Blowhorn from this machine.
-- [blowhorn upgrade](https://blowhorn.ai/docs/reference/cli/upgrade/index.md): Carry this Mac's local data from an earlier home into this one.
 - [Accept incoming invitations](https://blowhorn.ai/docs/how-to/grow/accept-invitations/index.md): Answer received LinkedIn invitations; flagged ones are skipped.
+- [blowhorn upgrade](https://blowhorn.ai/docs/reference/cli/upgrade/index.md): Carry this Mac's local data from an earlier home into this one.
 - [blowhorn withdraw](https://blowhorn.ai/docs/reference/cli/withdraw/index.md): Withdraw LinkedIn invitations that have been pending longer than `--older-than` days, freeing headroom under LinkedIn's cap on unaccepted invitations.
 - [Sweep stalled GitHub assignments](https://blowhorn.ai/docs/how-to/grow/squatter-sweep/index.md): Find assigned-but-stalled issues, nudge the assignee, warn them, and release the assignment on a fixed grace-period progression.
 - [Withdraw stale invitations](https://blowhorn.ai/docs/how-to/grow/withdraw-invitations/index.md): Preview and withdraw old sent invitations to reclaim headroom.
@@ -218,7 +222,7 @@
 - [The Blowhorn desktop app bounces in my dock and won't start. Why?](https://blowhorn.ai/docs/how-to/troubleshoot/bounces-in-dock/index.md): What a bouncing dock icon means, and how to get the app open again without a terminal.
 - [Fix "Blowhorn is damaged and can't be opened"](https://blowhorn.ai/docs/how-to/troubleshoot/damaged-cant-be-opened/index.md): What to do when macOS says Blowhorn is damaged after you download it from blowhorn.ai or GitHub.
 - [Run Blowhorn Tells](https://blowhorn.ai/docs/how-to/troubleshoot/run-tells/index.md): Check what sites can see about your browser, in Chrome or from a terminal.
-- [System requirements](https://blowhorn.ai/docs/reference/requirements/index.md): What your computer needs to run Blowhorn: macOS version, Google Chrome, and a Blowhorn account.
+- [System requirements](https://blowhorn.ai/docs/reference/requirements/index.md): What your computer needs to run Blowhorn: macOS, Google Chrome, the compatibility matrix, and a Blowhorn account.
 - [The Blowhorn app, screen by screen](https://blowhorn.ai/docs/reference/use-the-desktop-app/index.md): The menu-bar popover, the console screens, Setup, Settings, and what each one does.
 - [Content queue columns and activity states](https://blowhorn.ai/docs/reference/content-queue/index.md): Every content column, what each platform reads from an activity, and what each activity state means.
 - [Job options and schedules](https://blowhorn.ai/docs/reference/jobs/index.md): Schedule activities, recurrence words, driver mode, and the three pause scopes.

@@ -3,7 +3,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1"><script>
       (function () {
-        var allowed = ["signal","reveille"], param = "theme", q = null, i;
+        var allowed = ["signal","reveille","refresh"], param = "theme", q = null, i;
         try { q = new URLSearchParams(window.location.search).get(param); } catch (e) {}
         if (!q) return;
         for (i = 0; i < allowed.length; i++) {
@@ -23,7 +23,7 @@
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/assets/brand/logo/blowhorn-favicon-32.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/assets/brand/logo/blowhorn-apple-touch-icon-180.png">
-<link rel="stylesheet" href="/css/site.min.654c287476b6fc6826d41405468d3e38d1c30bee950af7aa22102c55bf87d2b5.css">
+<link rel="stylesheet" href="/css/site.min.b9e06bfdc032dc8dbfcf0808eef772437189687ca774a53cc6b7cb96117795a8.css">
 
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -37,7 +37,7 @@
       gtag('js', new Date());
       gtag('config', 'G-2ZLYGVE3HN');
     </script>
-    <script src="/js/consent.min.87a540c5c86603eab7872bd71d23e8f0460cec66cc2ab450f6ab59bd6a2839fe.js" data-ga-id="G-2ZLYGVE3HN" defer></script>
+    <script src="/js/consent.min.e2ae980727ca3977abf105688dcf1cd127e7548fc4dd7690cf3ca25c3ffc6513.js" data-ga-id="G-2ZLYGVE3HN" defer></script>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Blowhorn">
     <meta property="og:title" content="The Field Manual: Blowhorn">
@@ -249,6 +249,10 @@
 <h2 id="what-blowhorn-does-about-it">What Blowhorn does about it</h2><p>Blowhorn was built around these lessons. It types at human speed with random pauses, clicks a public action once and never retries it on a guess, hands every CAPTCHA and two-factor prompt to you, and skips LinkedIn invitations that LinkedIn flags as risky (<a href="/docs/explanation/reliability-and-anti-bot-design/">How Blowhorn paces itself</a>, <a href="/docs/explanation/invitation-safety/">Why flagged invitations are skipped</a>).</p>
 <p>None of that makes a behavior allowed. The rules govern what an account does, not which software clicks. Running in your own browser keeps your passwords on your computer; it doesn't make a pod a good idea. The <a href="/field-manual/action-matrix/">action matrix</a> shows which Blowhorn actions are safe, which need care and which are risky on each platform.</p>
 <p>Curious what sites can see about your browser? Run the free check at <a href="https://tells.blowhorn.ai/">Blowhorn Tells</a>. It shows what a page can read, not what a platform will decide.</p>
+<h3 id="why-there-is-no-overlay-on-the-page">Why there is no overlay on the page</h3><p>Some tools draw on the platform's page while they work. Muse puts a dark overlay over the page with a &quot;Click to take control&quot; prompt. Claude in Chrome draws a glowing border, a &quot;Claude is working here&quot; pill with a Stop button, and a fake cursor.</p>
+<p>Blowhorn does not. Anything injected into a platform's page is detectable, and that makes it a tell. A <code>MutationObserver</code> can see the DOM change. <code>elementFromPoint</code> can hit the overlay instead of the real element. A <code>chrome-extension://</code> URL can show up in the page. LinkedIn actively probes for extensions. <a href="https://tells.blowhorn.ai/">Blowhorn Tells</a> documents these tells. That is why Blowhorn never puts status, Stop, take-control, or a keep-or-stop prompt in the page DOM.</p>
+<p>Those controls live in Blowhorn's side panel instead. The side panel opens only while you are looking at it, because a docked panel narrows the page's <code>innerWidth</code>, which Tells counts as a partial tell. You can also take over by dragging a tab out of Blowhorn's tab group. The tab group itself is not a tell.</p>
+<p>Chrome's debugger is attached just before the first click or keystroke and released right after the last one, once per run, with no attach and detach cycles in between. The debugger bar shrinks the page's <code>innerHeight</code>, and flickering it on and off is worse. Blowhorn never uses the <code>--silent-debugger-extension-api</code> flag to hide that bar.</p>
 <p>Blowhorn posts to LinkedIn, X, Reddit, Hacker News, Bluesky, Slack, GitHub, YouTube and more, on your computer (<a href="/docs/reference/platforms/">Platforms</a>, <a href="/docs/reference/requirements/">System requirements</a>). The page on Facebook, Instagram, TikTok, Threads and Mastodon is general education only: Blowhorn doesn't post to them.</p>
 
         </div>

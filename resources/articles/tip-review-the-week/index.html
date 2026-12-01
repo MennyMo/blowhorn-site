@@ -3,7 +3,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1"><script>
       (function () {
-        var allowed = ["signal","reveille"], param = "theme", q = null, i;
+        var allowed = ["signal","reveille","refresh"], param = "theme", q = null, i;
         try { q = new URLSearchParams(window.location.search).get(param); } catch (e) {}
         if (!q) return;
         for (i = 0; i < allowed.length; i++) {
@@ -22,7 +22,7 @@
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/assets/brand/logo/blowhorn-favicon-32.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/assets/brand/logo/blowhorn-apple-touch-icon-180.png">
-<link rel="stylesheet" href="/css/site.min.654c287476b6fc6826d41405468d3e38d1c30bee950af7aa22102c55bf87d2b5.css">
+<link rel="stylesheet" href="/css/site.min.b9e06bfdc032dc8dbfcf0808eef772437189687ca774a53cc6b7cb96117795a8.css">
 
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -36,7 +36,7 @@
       gtag('js', new Date());
       gtag('config', 'G-2ZLYGVE3HN');
     </script>
-    <script src="/js/consent.min.87a540c5c86603eab7872bd71d23e8f0460cec66cc2ab450f6ab59bd6a2839fe.js" data-ga-id="G-2ZLYGVE3HN" defer></script>
+    <script src="/js/consent.min.e2ae980727ca3977abf105688dcf1cd127e7548fc4dd7690cf3ca25c3ffc6513.js" data-ga-id="G-2ZLYGVE3HN" defer></script>
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="Blowhorn">
     <meta property="og:title" content="Review the week, not the post: Blowhorn">
@@ -226,7 +226,7 @@
       </video>
     </div>
     <div class="tag-chips-row" role="group" aria-label="Tags">
-      <ul class="tag-chips"><li><a class="tag-chip" href="/tags/tips/">Tips</a></li><li><a class="tag-chip" href="/tags/reading-results/">Reading-Results</a></li></ul>
+      <ul class="tag-chips"><li><a class="tag-chip" href="/tags/tips/">Tips</a></li><li><a class="tag-chip" href="/tags/reading-results/">Reading results</a></li></ul>
     </div>
     <div class="article-body">
       <p>Judging a schedule by one post is like judging a diet by one meal. Set a five-minute weekly review instead: scan the week's activities and ask three questions. Did posts land when they were scheduled? What failed, and do the reasons share a cause? Which post earned a response, and what was different about it?</p>
@@ -236,54 +236,78 @@
     <section class="video-related" aria-labelledby="article-related-title">
       <h2 id="article-related-title">Keep reading</h2>
       <div class="articles-list">
-<article class="article-card card-field" data-card data-tags="tips desktop-app column:boot-camp" data-column="boot-camp" data-search="start a post from the page you are reading drag blowhorn: capture to your bookmarks bar once. then select a line on any page and click it. blowhorn opens a new post with your text, the link and the page title already filled in. tips desktop-app from boot camp">
-  <p class="article-card-kicker">
-    Tip
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-11-26">Nov 26, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From Boot Camp</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/tip-capture-from-any-page/">Start a post from the page you are reading</a></h3>
-  <p class="article-card-summary">Drag Blowhorn: capture to your bookmarks bar once. Then select a line on any page and click it. Blowhorn opens a new post with your text, the link and the page title already filled in.</p><p class="article-card-video">Video · 0:28</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/tips/">Tips</a></li><li><a class="tag-chip" href="/tags/desktop-app/">Desktop-App</a></li>
-    </ul>
+<article class="article-card card-field has-poster" data-card data-tags="tips desktop-app column:boot-camp" data-column="boot-camp" data-search="start a post from the page you are reading drag blowhorn: capture to your bookmarks bar once. then select a line on any page and click it. blowhorn opens a new post with your text, the link and the page title already filled in. tips desktop-app from boot camp">
+  <a class="article-card-poster" href="/resources/articles/tip-capture-from-any-page/" tabindex="-1" aria-hidden="true">
+    <img src="/assets/video/tips/tip-capture-from-any-page-poster.webp" alt="" width="1280" height="720" loading="lazy"><span class="article-card-duration"><span class="article-card-play">&#9654;</span> 0:28</span>
+  </a>
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Tip
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From Boot Camp</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/tip-capture-from-any-page/">Start a post from the page you are reading</a></h3>
+    <p class="article-card-summary">Drag Blowhorn: capture to your bookmarks bar once. Then select a line on any page and click it. Blowhorn opens a new post with your text, the link and the page title already filled in.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-11-26">Nov 26, 2026</time>
+      <span aria-hidden="true">·</span>
+      0:28 video
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/tips/">Tips</a></li><li><a class="tag-chip" href="/tags/desktop-app/">Desktop app</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 
-<article class="article-card card-plain" data-card data-tags="tips platform-rules column:from-the-field" data-column="from-the-field" data-search="a platform limit is information, not an error when a platform slows or refuses your posts, it is telling you the current price of attention. the right response is a smaller, slower run - never a faster retry. tips platform-rules from the field">
-  <p class="article-card-kicker">
-    Tip
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-10-28">Oct 28, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From the Field</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/tip-a-limit-is-information/">A platform limit is information, not an error</a></h3>
-  <p class="article-card-summary">When a platform slows or refuses your posts, it is telling you the current price of attention. The right response is a smaller, slower run - never a faster retry.</p><p class="article-card-video">Video · 0:20</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/tips/">Tips</a></li><li><a class="tag-chip" href="/tags/platform-rules/">Platform-Rules</a></li>
-    </ul>
+<article class="article-card card-plain has-poster" data-card data-tags="tips platform-rules column:from-the-field" data-column="from-the-field" data-search="a platform limit is information, not an error when a platform slows or refuses your posts, it is telling you the current price of attention. the right response is a smaller, slower run - never a faster retry. tips platform-rules from the field">
+  <a class="article-card-poster" href="/resources/articles/tip-a-limit-is-information/" tabindex="-1" aria-hidden="true">
+    <img src="/assets/video/tips/tip-a-limit-is-information-poster.webp" alt="" width="1280" height="720" loading="lazy"><span class="article-card-duration"><span class="article-card-play">&#9654;</span> 0:20</span>
+  </a>
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Tip
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From the Field</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/tip-a-limit-is-information/">A platform limit is information, not an error</a></h3>
+    <p class="article-card-summary">When a platform slows or refuses your posts, it is telling you the current price of attention. The right response is a smaller, slower run - never a faster retry.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-10-28">Oct 28, 2026</time>
+      <span aria-hidden="true">·</span>
+      0:20 video
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/tips/">Tips</a></li><li><a class="tag-chip" href="/tags/platform-rules/">Platform rules</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 
-<article class="article-card card-field" data-card data-tags="tips reading-results column:boot-camp" data-column="boot-camp" data-search="read the failure before you retry every failed post carries its reason, and the reason names the fix. retrying without reading it repeats the same failure at the same target, and teaches the platform you are not paying attention. tips reading-results from boot camp">
-  <p class="article-card-kicker">
-    Tip
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-10-27">Oct 27, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From Boot Camp</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/tip-read-the-failure/">Read the failure before you retry</a></h3>
-  <p class="article-card-summary">Every failed post carries its reason, and the reason names the fix. Retrying without reading it repeats the same failure at the same target, and teaches the platform you are not paying attention.</p><p class="article-card-video">Video · 0:20</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/tips/">Tips</a></li><li><a class="tag-chip" href="/tags/reading-results/">Reading-Results</a></li>
-    </ul>
+<article class="article-card card-field has-poster" data-card data-tags="tips reading-results column:boot-camp" data-column="boot-camp" data-search="read the failure before you retry every failed post carries its reason, and the reason names the fix. retrying without reading it repeats the same failure at the same target, and teaches the platform you are not paying attention. tips reading-results from boot camp">
+  <a class="article-card-poster" href="/resources/articles/tip-read-the-failure/" tabindex="-1" aria-hidden="true">
+    <img src="/assets/video/tips/tip-read-the-failure-poster.webp" alt="" width="1280" height="720" loading="lazy"><span class="article-card-duration"><span class="article-card-play">&#9654;</span> 0:20</span>
+  </a>
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Tip
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From Boot Camp</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/tip-read-the-failure/">Read the failure before you retry</a></h3>
+    <p class="article-card-summary">Every failed post carries its reason, and the reason names the fix. Retrying without reading it repeats the same failure at the same target, and teaches the platform you are not paying attention.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-10-27">Oct 27, 2026</time>
+      <span aria-hidden="true">·</span>
+      0:20 video
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/tips/">Tips</a></li><li><a class="tag-chip" href="/tags/reading-results/">Reading results</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 

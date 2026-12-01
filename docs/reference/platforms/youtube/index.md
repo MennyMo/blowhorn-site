@@ -345,7 +345,22 @@ after that, or the walk stops on Checks or a channel mismatch, the row
 fails and the report tells you the draft is still in YouTube Studio.
 If attaching the file itself fails after the browser may have sent it,
 the report says Studio may have saved a draft; check YouTube Studio.
-A retry starts a new upload; it does not resume the leftover draft.
+When the attach itself succeeded, Blowhorn also records the leftover
+draft for that row on this computer (owner-only, next to the Data API
+upload sessions, and not in your Blowhorn account). A later Studio post
+of the same row is held and the file is not attached again. The run
+summary for that hold says "held (Studio draft to resolve)". A hold for
+a daily cap still says "held (daily cap)". The one
+sentence names the draft's title, when it was attached, and the video
+id or Studio address when the walk read one, and it tells you to delete
+or finish the draft in YouTube Studio, then run `blowhorn post
+--resolve-studio-draft` for the row. That command clears the record for
+the pending YouTube uploads the post would run. It does not open
+Chrome, attach a file, or mark the activity done. The next post
+attaches again. A Studio post that clicks the final button clears the
+record too. A Data API upload of the row leaves the record where it is
+and still resumes its own session. A plan-only `--dry-run` does not
+download the file, so it cannot see the record.
 
 ## Per-profile daily ceilings
 
@@ -395,7 +410,7 @@ no integer
 read 2026-11-24). Blowhorn does not upload custom thumbnails or live
 streams as these activities.
 
-<!-- BEGIN generated limits: release/scripts/capabilities_docs/build.py; do not edit -->
+<!-- BEGIN generated limits: cargo xtask capabilities-docs; do not edit -->
 
 ## Limits
 

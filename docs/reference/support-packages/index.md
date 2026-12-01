@@ -14,6 +14,11 @@ app](/docs/reference/use-the-desktop-app/#debug-area-and-support).
 Choose the single scoped log directory for the account or computer involved. Do not use another
 person's account directory. The output directory must not exist.
 
+`--log-dir` takes the log root (the folder the desktop passes) or one scoped folder. The bundle reads
+`launchd.stdout.log`, `launchd.stderr.log` and `service/state.json` in the folder you name, and the
+error log and the day's stdout and stderr copies in the account's folder (or `machine/` when nobody is
+signed in) that the log layout resolves for it; a path already inside a scoped folder is that folder.
+
 ```sh
 blowhorn diagnostics bundle --log-dir ./data/logs/machine --output ./support-review --json
 blowhorn diagnostics bundle-preview --file ./support-review/support.tgz --json

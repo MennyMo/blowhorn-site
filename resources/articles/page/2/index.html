@@ -3,7 +3,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1"><script>
       (function () {
-        var allowed = ["signal","reveille"], param = "theme", q = null, i;
+        var allowed = ["signal","reveille","refresh"], param = "theme", q = null, i;
         try { q = new URLSearchParams(window.location.search).get(param); } catch (e) {}
         if (!q) return;
         for (i = 0; i < allowed.length; i++) {
@@ -23,7 +23,7 @@
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/assets/brand/logo/blowhorn-favicon-32.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/assets/brand/logo/blowhorn-apple-touch-icon-180.png">
-<link rel="stylesheet" href="/css/site.min.654c287476b6fc6826d41405468d3e38d1c30bee950af7aa22102c55bf87d2b5.css">
+<link rel="stylesheet" href="/css/site.min.b9e06bfdc032dc8dbfcf0808eef772437189687ca774a53cc6b7cb96117795a8.css">
 
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -37,7 +37,7 @@
       gtag('js', new Date());
       gtag('config', 'G-2ZLYGVE3HN');
     </script>
-    <script src="/js/consent.min.87a540c5c86603eab7872bd71d23e8f0460cec66cc2ab450f6ab59bd6a2839fe.js" data-ga-id="G-2ZLYGVE3HN" defer></script>
+    <script src="/js/consent.min.e2ae980727ca3977abf105688dcf1cd127e7548fc4dd7690cf3ca25c3ffc6513.js" data-ga-id="G-2ZLYGVE3HN" defer></script>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Blowhorn">
     <meta property="og:title" content="Articles: Blowhorn">
@@ -222,7 +222,7 @@
         <input type="search" placeholder="Search articles" data-collection-search>
       </label>
       <div class="tag-chips-row" role="group" aria-label="Filter by tag">
-        <ul class="tag-chips"><li><button type="button" class="tag-chip" data-tag-chip="agents" aria-pressed="false">Agents</button></li><li><button type="button" class="tag-chip" data-tag-chip="desktop-app" aria-pressed="false">Desktop-App</button></li><li><button type="button" class="tag-chip" data-tag-chip="in-product-intelligence" aria-pressed="false">In-Product-Intelligence</button></li><li><button type="button" class="tag-chip" data-tag-chip="platform-rules" aria-pressed="false">Platform-Rules</button></li><li><button type="button" class="tag-chip" data-tag-chip="reading-results" aria-pressed="false">Reading-Results</button></li><li><button type="button" class="tag-chip" data-tag-chip="scheduling" aria-pressed="false">Scheduling</button></li><li><button type="button" class="tag-chip" data-tag-chip="tips" aria-pressed="false">Tips</button></li>
+        <ul class="tag-chips"><li><button type="button" class="tag-chip" data-tag-chip="agents" aria-pressed="false">Agents</button></li><li><button type="button" class="tag-chip" data-tag-chip="desktop-app" aria-pressed="false">Desktop app</button></li><li><button type="button" class="tag-chip" data-tag-chip="in-product-intelligence" aria-pressed="false">Product intelligence</button></li><li><button type="button" class="tag-chip" data-tag-chip="platform-rules" aria-pressed="false">Platform rules</button></li><li><button type="button" class="tag-chip" data-tag-chip="reading-results" aria-pressed="false">Reading results</button></li><li><button type="button" class="tag-chip" data-tag-chip="scheduling" aria-pressed="false">Scheduling</button></li><li><button type="button" class="tag-chip" data-tag-chip="tips" aria-pressed="false">Tips</button></li>
         </ul>
       </div>
       <div class="tag-chips-row" role="group" aria-label="Filter by column">
@@ -234,157 +234,211 @@
       </div>
       <p class="collection-status" data-collection-status role="status"></p>
     </div>
-    <div class="articles-list" data-collection-grid data-collection-noun="articles" data-card-deal="card-field card-plain card-field card-plain card-field card-plain card-field card-plain card-field">
-<article class="article-card card-field" data-card data-tags="in-product-intelligence agents column:from-the-field" data-column="from-the-field" data-search="ship release notes everywhere your contributors read a tagged release deserves notes written for each place your contributors read: hacker news, github, reddit, slack and bluesky. why channel-native wording beats pasting one post everywhere, and how to preview each before it goes out. in-product-intelligence agents from the field">
-  <p class="article-card-kicker">
-    Article
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-10-30">Oct 30, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From the Field</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/ship-release-notes-where-contributors-read/">Ship release notes everywhere your contributors read</a></h3>
-  <p class="article-card-summary">A tagged release deserves notes written for each place your contributors read: Hacker News, GitHub, Reddit, Slack and Bluesky. Why channel-native wording beats pasting one post everywhere, and how to preview each before it goes out.</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/in-product-intelligence/">In-Product-Intelligence</a></li><li><a class="tag-chip" href="/tags/agents/">Agents</a></li>
-    </ul>
+    <div class="articles-list" data-collection-grid data-collection-noun="articles" data-card-deal="card-stamp card-plain card-dispatch card-plain card-stamp card-plain card-field card-stamp card-field">
+<article class="article-card card-stamp" data-card data-tags="in-product-intelligence agents column:from-the-field" data-column="from-the-field" data-search="ship release notes everywhere your contributors read a tagged release deserves notes written for each place your contributors read: hacker news, github, reddit, slack and bluesky. why channel-native wording beats pasting one post everywhere, and how to preview each before it goes out. in-product-intelligence agents from the field">
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Article
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From the Field</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/ship-release-notes-where-contributors-read/">Ship release notes everywhere your contributors read</a></h3>
+    <p class="article-card-summary">A tagged release deserves notes written for each place your contributors read: Hacker News, GitHub, Reddit, Slack and Bluesky. Why channel-native wording beats pasting one post everywhere, and how to preview each before it goes out.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-10-30">Oct 30, 2026</time>
+      <span aria-hidden="true">·</span>
+      4 min read
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/in-product-intelligence/">Product intelligence</a></li><li><a class="tag-chip" href="/tags/agents/">Agents</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 
 <article class="article-card card-plain" data-card data-tags="in-product-intelligence agents column:from-the-field" data-column="from-the-field" data-search="let an agent rally the first hour without approving itself plan the first hour of a company post with your teammates&#39; contributed profiles, let an agent queue the work, and keep a person in charge of approval. why an agent can never approve its own content, and why that is the point. in-product-intelligence agents from the field">
-  <p class="article-card-kicker">
-    Article
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-10-30">Oct 30, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From the Field</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/rally-the-first-hour-without-approving-itself/">Let an agent rally the first hour without approving itself</a></h3>
-  <p class="article-card-summary">Plan the first hour of a company post with your teammates&#39; contributed profiles, let an agent queue the work, and keep a person in charge of approval. Why an agent can never approve its own content, and why that is the point.</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/in-product-intelligence/">In-Product-Intelligence</a></li><li><a class="tag-chip" href="/tags/agents/">Agents</a></li>
-    </ul>
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Article
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From the Field</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/rally-the-first-hour-without-approving-itself/">Let an agent rally the first hour without approving itself</a></h3>
+    <p class="article-card-summary">Plan the first hour of a company post with your teammates&#39; contributed profiles, let an agent queue the work, and keep a person in charge of approval. Why an agent can never approve its own content, and why that is the point.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-10-30">Oct 30, 2026</time>
+      <span aria-hidden="true">·</span>
+      3 min read
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/in-product-intelligence/">Product intelligence</a></li><li><a class="tag-chip" href="/tags/agents/">Agents</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 
-<article class="article-card card-field" data-card data-tags="in-product-intelligence agents column:boot-camp" data-column="boot-camp" data-search="five minutes from ~/.local/bin/blowhorn-mcp to your first dry run open blowhorn once, add one command to your assistant, check it connected, read something, then rehearse your first write as a dry run and confirm it. short, exact steps for claude code, cursor, vs code or claude desktop. in-product-intelligence agents from boot camp">
-  <p class="article-card-kicker">
-    Article
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-10-30">Oct 30, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From Boot Camp</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/five-minutes-to-your-first-dry-run/">Five minutes from ~/.local/bin/blowhorn-mcp to your first dry run</a></h3>
-  <p class="article-card-summary">Open Blowhorn once, add one command to your assistant, check it connected, read something, then rehearse your first write as a dry run and confirm it. Short, exact steps for Claude Code, Cursor, VS Code or Claude Desktop.</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/in-product-intelligence/">In-Product-Intelligence</a></li><li><a class="tag-chip" href="/tags/agents/">Agents</a></li>
-    </ul>
+<article class="article-card card-dispatch" data-card data-tags="in-product-intelligence agents column:boot-camp" data-column="boot-camp" data-search="five minutes from ~/.local/bin/blowhorn-mcp to your first dry run open blowhorn once, add one command to your assistant, check it connected, read something, then rehearse your first write as a dry run and confirm it. short, exact steps for claude code, cursor, vs code or claude desktop. in-product-intelligence agents from boot camp">
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Article
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From Boot Camp</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/five-minutes-to-your-first-dry-run/">Five minutes from ~/.local/bin/blowhorn-mcp to your first dry run</a></h3>
+    <p class="article-card-summary">Open Blowhorn once, add one command to your assistant, check it connected, read something, then rehearse your first write as a dry run and confirm it. Short, exact steps for Claude Code, Cursor, VS Code or Claude Desktop.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-10-30">Oct 30, 2026</time>
+      <span aria-hidden="true">·</span>
+      3 min read
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/in-product-intelligence/">Product intelligence</a></li><li><a class="tag-chip" href="/tags/agents/">Agents</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 
 <article class="article-card card-plain" data-card data-tags="in-product-intelligence agents column:desk-of-the-general" data-column="desk-of-the-general" data-search="agents across client brands, with a kill switch in your hand if you run several brands, an assistant can save hours, and a mistake lands on someone else&#39;s name. one profile per client brand, risk limits per profile, a dry run per brand, and a way to pause everything with a reason. in-product-intelligence agents from the desk of the general">
-  <p class="article-card-kicker">
-    Article
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-10-30">Oct 30, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From the Desk of the General</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/agents-across-client-brands-kill-switch/">Agents across client brands, with a kill switch in your hand</a></h3>
-  <p class="article-card-summary">If you run several brands, an assistant can save hours, and a mistake lands on someone else&#39;s name. One profile per client brand, risk limits per profile, a dry run per brand, and a way to pause everything with a reason.</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/in-product-intelligence/">In-Product-Intelligence</a></li><li><a class="tag-chip" href="/tags/agents/">Agents</a></li>
-    </ul>
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Article
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From the Desk of the General</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/agents-across-client-brands-kill-switch/">Agents across client brands, with a kill switch in your hand</a></h3>
+    <p class="article-card-summary">If you run several brands, an assistant can save hours, and a mistake lands on someone else&#39;s name. One profile per client brand, risk limits per profile, a dry run per brand, and a way to pause everything with a reason.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-10-30">Oct 30, 2026</time>
+      <span aria-hidden="true">·</span>
+      4 min read
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/in-product-intelligence/">Product intelligence</a></li><li><a class="tag-chip" href="/tags/agents/">Agents</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 
-<article class="article-card card-field" data-card data-tags="in-product-intelligence reading-results column:from-the-field" data-column="from-the-field" data-search="won or lost in the first hour feeds are widely believed to show a new post to a few people first and widen its reach only if they respond. here is what that early test looks like, what each platform has and hasn&#39;t said about it, and how to schedule so the first hour has readers in it. in-product-intelligence reading-results from the field">
-  <p class="article-card-kicker">
-    Article
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-10-28">Oct 28, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From the Field</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/won-or-lost-in-the-first-hour/">Won or lost in the first hour</a></h3>
-  <p class="article-card-summary">Feeds are widely believed to show a new post to a few people first and widen its reach only if they respond. Here is what that early test looks like, what each platform has and hasn&#39;t said about it, and how to schedule so the first hour has readers in it.</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/in-product-intelligence/">In-Product-Intelligence</a></li><li><a class="tag-chip" href="/tags/reading-results/">Reading-Results</a></li>
-    </ul>
+<article class="article-card card-stamp" data-card data-tags="in-product-intelligence reading-results column:from-the-field" data-column="from-the-field" data-search="won or lost in the first hour feeds are widely believed to show a new post to a few people first and widen its reach only if they respond. here is what that early test looks like, what each platform has and hasn&#39;t said about it, and how to schedule so the first hour has readers in it. in-product-intelligence reading-results from the field">
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Article
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From the Field</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/won-or-lost-in-the-first-hour/">Won or lost in the first hour</a></h3>
+    <p class="article-card-summary">Feeds are widely believed to show a new post to a few people first and widen its reach only if they respond. Here is what that early test looks like, what each platform has and hasn&#39;t said about it, and how to schedule so the first hour has readers in it.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-10-28">Oct 28, 2026</time>
+      <span aria-hidden="true">·</span>
+      4 min read
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/in-product-intelligence/">Product intelligence</a></li><li><a class="tag-chip" href="/tags/reading-results/">Reading results</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 
 <article class="article-card card-plain" data-card data-tags="in-product-intelligence platform-rules column:from-the-field" data-column="from-the-field" data-search="when a platform changes the rules posting limits shrink, formats change, and yesterday&#39;s healthy schedule starts failing. here is how rule changes show up in your activity, how blowhorn responds, and the three moves to make on your side. in-product-intelligence platform-rules from the field">
-  <p class="article-card-kicker">
-    Article
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-10-28">Oct 28, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From the Field</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/when-a-platform-changes-the-rules/">When a platform changes the rules</a></h3>
-  <p class="article-card-summary">Posting limits shrink, formats change, and yesterday&#39;s healthy schedule starts failing. Here is how rule changes show up in your activity, how Blowhorn responds, and the three moves to make on your side.</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/in-product-intelligence/">In-Product-Intelligence</a></li><li><a class="tag-chip" href="/tags/platform-rules/">Platform-Rules</a></li>
-    </ul>
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Article
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From the Field</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/when-a-platform-changes-the-rules/">When a platform changes the rules</a></h3>
+    <p class="article-card-summary">Posting limits shrink, formats change, and yesterday&#39;s healthy schedule starts failing. Here is how rule changes show up in your activity, how Blowhorn responds, and the three moves to make on your side.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-10-28">Oct 28, 2026</time>
+      <span aria-hidden="true">·</span>
+      3 min read
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/in-product-intelligence/">Product intelligence</a></li><li><a class="tag-chip" href="/tags/platform-rules/">Platform rules</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 
-<article class="article-card card-field" data-card data-tags="tips reading-results column:desk-of-the-general" data-column="desk-of-the-general" data-search="review the week, not the post single posts are noise. a five-minute weekly review of your activities - success rate, posting times, failure reasons - is where the signal lives, and it is the habit behind every account that keeps improving. tips reading-results from the desk of the general">
-  <p class="article-card-kicker">
-    Tip
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-10-28">Oct 28, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From the Desk of the General</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/tip-review-the-week/">Review the week, not the post</a></h3>
-  <p class="article-card-summary">Single posts are noise. A five-minute weekly review of your activities - success rate, posting times, failure reasons - is where the signal lives, and it is the habit behind every account that keeps improving.</p><p class="article-card-video">Video · 0:20</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/tips/">Tips</a></li><li><a class="tag-chip" href="/tags/reading-results/">Reading-Results</a></li>
-    </ul>
+<article class="article-card card-field has-poster" data-card data-tags="tips reading-results column:desk-of-the-general" data-column="desk-of-the-general" data-search="review the week, not the post single posts are noise. a five-minute weekly review of your activities - success rate, posting times, failure reasons - is where the signal lives, and it is the habit behind every account that keeps improving. tips reading-results from the desk of the general">
+  <a class="article-card-poster" href="/resources/articles/tip-review-the-week/" tabindex="-1" aria-hidden="true">
+    <img src="/assets/video/tips/tip-review-the-week-poster.webp" alt="" width="1280" height="720" loading="lazy"><span class="article-card-duration"><span class="article-card-play">&#9654;</span> 0:20</span>
+  </a>
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Tip
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From the Desk of the General</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/tip-review-the-week/">Review the week, not the post</a></h3>
+    <p class="article-card-summary">Single posts are noise. A five-minute weekly review of your activities - success rate, posting times, failure reasons - is where the signal lives, and it is the habit behind every account that keeps improving.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-10-28">Oct 28, 2026</time>
+      <span aria-hidden="true">·</span>
+      0:20 video
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/tips/">Tips</a></li><li><a class="tag-chip" href="/tags/reading-results/">Reading results</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 
-<article class="article-card card-plain" data-card data-tags="tips platform-rules column:from-the-field" data-column="from-the-field" data-search="a platform limit is information, not an error when a platform slows or refuses your posts, it is telling you the current price of attention. the right response is a smaller, slower run - never a faster retry. tips platform-rules from the field">
-  <p class="article-card-kicker">
-    Tip
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-10-28">Oct 28, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From the Field</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/tip-a-limit-is-information/">A platform limit is information, not an error</a></h3>
-  <p class="article-card-summary">When a platform slows or refuses your posts, it is telling you the current price of attention. The right response is a smaller, slower run - never a faster retry.</p><p class="article-card-video">Video · 0:20</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/tips/">Tips</a></li><li><a class="tag-chip" href="/tags/platform-rules/">Platform-Rules</a></li>
-    </ul>
+<article class="article-card card-stamp has-poster" data-card data-tags="tips platform-rules column:from-the-field" data-column="from-the-field" data-search="a platform limit is information, not an error when a platform slows or refuses your posts, it is telling you the current price of attention. the right response is a smaller, slower run - never a faster retry. tips platform-rules from the field">
+  <a class="article-card-poster" href="/resources/articles/tip-a-limit-is-information/" tabindex="-1" aria-hidden="true">
+    <img src="/assets/video/tips/tip-a-limit-is-information-poster.webp" alt="" width="1280" height="720" loading="lazy"><span class="article-card-duration"><span class="article-card-play">&#9654;</span> 0:20</span>
+  </a>
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Tip
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From the Field</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/tip-a-limit-is-information/">A platform limit is information, not an error</a></h3>
+    <p class="article-card-summary">When a platform slows or refuses your posts, it is telling you the current price of attention. The right response is a smaller, slower run - never a faster retry.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-10-28">Oct 28, 2026</time>
+      <span aria-hidden="true">·</span>
+      0:20 video
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/tips/">Tips</a></li><li><a class="tag-chip" href="/tags/platform-rules/">Platform rules</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 
-<article class="article-card card-field" data-card data-tags="tips reading-results column:boot-camp" data-column="boot-camp" data-search="read the failure before you retry every failed post carries its reason, and the reason names the fix. retrying without reading it repeats the same failure at the same target, and teaches the platform you are not paying attention. tips reading-results from boot camp">
-  <p class="article-card-kicker">
-    Tip
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-10-27">Oct 27, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From Boot Camp</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/tip-read-the-failure/">Read the failure before you retry</a></h3>
-  <p class="article-card-summary">Every failed post carries its reason, and the reason names the fix. Retrying without reading it repeats the same failure at the same target, and teaches the platform you are not paying attention.</p><p class="article-card-video">Video · 0:20</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/tips/">Tips</a></li><li><a class="tag-chip" href="/tags/reading-results/">Reading-Results</a></li>
-    </ul>
+<article class="article-card card-field has-poster" data-card data-tags="tips reading-results column:boot-camp" data-column="boot-camp" data-search="read the failure before you retry every failed post carries its reason, and the reason names the fix. retrying without reading it repeats the same failure at the same target, and teaches the platform you are not paying attention. tips reading-results from boot camp">
+  <a class="article-card-poster" href="/resources/articles/tip-read-the-failure/" tabindex="-1" aria-hidden="true">
+    <img src="/assets/video/tips/tip-read-the-failure-poster.webp" alt="" width="1280" height="720" loading="lazy"><span class="article-card-duration"><span class="article-card-play">&#9654;</span> 0:20</span>
+  </a>
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Tip
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From Boot Camp</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/tip-read-the-failure/">Read the failure before you retry</a></h3>
+    <p class="article-card-summary">Every failed post carries its reason, and the reason names the fix. Retrying without reading it repeats the same failure at the same target, and teaches the platform you are not paying attention.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-10-27">Oct 27, 2026</time>
+      <span aria-hidden="true">·</span>
+      0:20 video
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/tips/">Tips</a></li><li><a class="tag-chip" href="/tags/reading-results/">Reading results</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 

@@ -3,7 +3,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1"><script>
       (function () {
-        var allowed = ["signal","reveille"], param = "theme", q = null, i;
+        var allowed = ["signal","reveille","refresh"], param = "theme", q = null, i;
         try { q = new URLSearchParams(window.location.search).get(param); } catch (e) {}
         if (!q) return;
         for (i = 0; i < allowed.length; i++) {
@@ -23,7 +23,7 @@
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/assets/brand/logo/blowhorn-favicon-32.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/assets/brand/logo/blowhorn-apple-touch-icon-180.png">
-<link rel="stylesheet" href="/css/site.min.654c287476b6fc6826d41405468d3e38d1c30bee950af7aa22102c55bf87d2b5.css">
+<link rel="stylesheet" href="/css/site.min.b9e06bfdc032dc8dbfcf0808eef772437189687ca774a53cc6b7cb96117795a8.css">
 
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -37,7 +37,7 @@
       gtag('js', new Date());
       gtag('config', 'G-2ZLYGVE3HN');
     </script>
-    <script src="/js/consent.min.87a540c5c86603eab7872bd71d23e8f0460cec66cc2ab450f6ab59bd6a2839fe.js" data-ga-id="G-2ZLYGVE3HN" defer></script>
+    <script src="/js/consent.min.e2ae980727ca3977abf105688dcf1cd127e7548fc4dd7690cf3ca25c3ffc6513.js" data-ga-id="G-2ZLYGVE3HN" defer></script>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Blowhorn">
     <meta property="og:title" content="Articles: Blowhorn">
@@ -222,7 +222,7 @@
         <input type="search" placeholder="Search articles" data-collection-search>
       </label>
       <div class="tag-chips-row" role="group" aria-label="Filter by tag">
-        <ul class="tag-chips"><li><button type="button" class="tag-chip" data-tag-chip="agents" aria-pressed="false">Agents</button></li><li><button type="button" class="tag-chip" data-tag-chip="desktop-app" aria-pressed="false">Desktop-App</button></li><li><button type="button" class="tag-chip" data-tag-chip="in-product-intelligence" aria-pressed="false">In-Product-Intelligence</button></li><li><button type="button" class="tag-chip" data-tag-chip="platform-rules" aria-pressed="false">Platform-Rules</button></li><li><button type="button" class="tag-chip" data-tag-chip="reading-results" aria-pressed="false">Reading-Results</button></li><li><button type="button" class="tag-chip" data-tag-chip="scheduling" aria-pressed="false">Scheduling</button></li><li><button type="button" class="tag-chip" data-tag-chip="tips" aria-pressed="false">Tips</button></li>
+        <ul class="tag-chips"><li><button type="button" class="tag-chip" data-tag-chip="agents" aria-pressed="false">Agents</button></li><li><button type="button" class="tag-chip" data-tag-chip="desktop-app" aria-pressed="false">Desktop app</button></li><li><button type="button" class="tag-chip" data-tag-chip="in-product-intelligence" aria-pressed="false">Product intelligence</button></li><li><button type="button" class="tag-chip" data-tag-chip="platform-rules" aria-pressed="false">Platform rules</button></li><li><button type="button" class="tag-chip" data-tag-chip="reading-results" aria-pressed="false">Reading results</button></li><li><button type="button" class="tag-chip" data-tag-chip="scheduling" aria-pressed="false">Scheduling</button></li><li><button type="button" class="tag-chip" data-tag-chip="tips" aria-pressed="false">Tips</button></li>
         </ul>
       </div>
       <div class="tag-chips-row" role="group" aria-label="Filter by column">
@@ -234,89 +234,123 @@
       </div>
       <p class="collection-status" data-collection-status role="status"></p>
     </div>
-    <div class="articles-list" data-collection-grid data-collection-noun="articles" data-card-deal="card-field card-plain card-field card-plain card-field">
-<article class="article-card card-field" data-card data-tags="tips scheduling column:boot-camp" data-column="boot-camp" data-search="post at your audience&#39;s hour, not yours write whenever you think clearly; post when your readers are actually scrolling. scheduling exists to separate those two moments, and a one-hour shift in posting time is the cheapest experiment in this whole series. tips scheduling from boot camp">
-  <p class="article-card-kicker">
-    Tip
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-10-27">Oct 27, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From Boot Camp</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/tip-post-at-their-hour/">Post at your audience&#39;s hour, not yours</a></h3>
-  <p class="article-card-summary">Write whenever you think clearly; post when your readers are actually scrolling. Scheduling exists to separate those two moments, and a one-hour shift in posting time is the cheapest experiment in this whole series.</p><p class="article-card-video">Video · 0:20</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/tips/">Tips</a></li><li><a class="tag-chip" href="/tags/scheduling/">Scheduling</a></li>
-    </ul>
+    <div class="articles-list" data-collection-grid data-collection-noun="articles" data-card-deal="card-field card-plain card-field card-plain card-stamp">
+<article class="article-card card-field has-poster" data-card data-tags="tips scheduling column:boot-camp" data-column="boot-camp" data-search="post at your audience&#39;s hour, not yours write whenever you think clearly; post when your readers are actually scrolling. scheduling exists to separate those two moments, and a one-hour shift in posting time is the cheapest experiment in this whole series. tips scheduling from boot camp">
+  <a class="article-card-poster" href="/resources/articles/tip-post-at-their-hour/" tabindex="-1" aria-hidden="true">
+    <img src="/assets/video/tips/tip-post-at-their-hour-poster.webp" alt="" width="1280" height="720" loading="lazy"><span class="article-card-duration"><span class="article-card-play">&#9654;</span> 0:20</span>
+  </a>
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Tip
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From Boot Camp</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/tip-post-at-their-hour/">Post at your audience&#39;s hour, not yours</a></h3>
+    <p class="article-card-summary">Write whenever you think clearly; post when your readers are actually scrolling. Scheduling exists to separate those two moments, and a one-hour shift in posting time is the cheapest experiment in this whole series.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-10-27">Oct 27, 2026</time>
+      <span aria-hidden="true">·</span>
+      0:20 video
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/tips/">Tips</a></li><li><a class="tag-chip" href="/tags/scheduling/">Scheduling</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 
-<article class="article-card card-plain" data-card data-tags="tips column:boot-camp" data-column="boot-camp" data-search="start every new troop on approval turn on approval for a new troop&#39;s first runs. you see each post before it goes out, catch the targeting and wording mistakes while they are still free, then let it run on its own. tips from boot camp">
-  <p class="article-card-kicker">
-    Tip
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-10-26">Oct 26, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From Boot Camp</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/tip-approve-first-run/">Start every new troop on approval</a></h3>
-  <p class="article-card-summary">Turn on approval for a new troop&#39;s first runs. You see each post before it goes out, catch the targeting and wording mistakes while they are still free, then let it run on its own.</p><p class="article-card-video">Video · 0:20</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/tips/">Tips</a></li>
-    </ul>
+<article class="article-card card-plain has-poster" data-card data-tags="tips column:boot-camp" data-column="boot-camp" data-search="start every new troop on approval turn on approval for a new troop&#39;s first runs. you see each post before it goes out, catch the targeting and wording mistakes while they are still free, then let it run on its own. tips from boot camp">
+  <a class="article-card-poster" href="/resources/articles/tip-approve-first-run/" tabindex="-1" aria-hidden="true">
+    <img src="/assets/video/tips/tip-approve-first-run-poster.webp" alt="" width="1280" height="720" loading="lazy"><span class="article-card-duration"><span class="article-card-play">&#9654;</span> 0:20</span>
+  </a>
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Tip
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From Boot Camp</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/tip-approve-first-run/">Start every new troop on approval</a></h3>
+    <p class="article-card-summary">Turn on approval for a new troop&#39;s first runs. You see each post before it goes out, catch the targeting and wording mistakes while they are still free, then let it run on its own.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-10-26">Oct 26, 2026</time>
+      <span aria-hidden="true">·</span>
+      0:20 video
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/tips/">Tips</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 
-<article class="article-card card-field" data-card data-tags="tips scheduling column:boot-camp" data-column="boot-camp" data-search="space the queue, not the burst if a troop&#39;s posts all land inside a few minutes, widen the spacing before you touch anything else. bursts are the pattern platforms notice, and spacing is the one setting that fixes the shape of a whole run. tips scheduling from boot camp">
-  <p class="article-card-kicker">
-    Tip
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-10-26">Oct 26, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From Boot Camp</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/tip-space-the-queue/">Space the queue, not the burst</a></h3>
-  <p class="article-card-summary">If a troop&#39;s posts all land inside a few minutes, widen the spacing before you touch anything else. Bursts are the pattern platforms notice, and spacing is the one setting that fixes the shape of a whole run.</p><p class="article-card-video">Video · 0:20</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/tips/">Tips</a></li><li><a class="tag-chip" href="/tags/scheduling/">Scheduling</a></li>
-    </ul>
+<article class="article-card card-field has-poster" data-card data-tags="tips scheduling column:boot-camp" data-column="boot-camp" data-search="space the queue, not the burst if a troop&#39;s posts all land inside a few minutes, widen the spacing before you touch anything else. bursts are the pattern platforms notice, and spacing is the one setting that fixes the shape of a whole run. tips scheduling from boot camp">
+  <a class="article-card-poster" href="/resources/articles/tip-space-the-queue/" tabindex="-1" aria-hidden="true">
+    <img src="/assets/video/tips/tip-space-the-queue-poster.webp" alt="" width="1280" height="720" loading="lazy"><span class="article-card-duration"><span class="article-card-play">&#9654;</span> 0:20</span>
+  </a>
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Tip
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From Boot Camp</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/tip-space-the-queue/">Space the queue, not the burst</a></h3>
+    <p class="article-card-summary">If a troop&#39;s posts all land inside a few minutes, widen the spacing before you touch anything else. Bursts are the pattern platforms notice, and spacing is the one setting that fixes the shape of a whole run.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-10-26">Oct 26, 2026</time>
+      <span aria-hidden="true">·</span>
+      0:20 video
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/tips/">Tips</a></li><li><a class="tag-chip" href="/tags/scheduling/">Scheduling</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 
 <article class="article-card card-plain" data-card data-tags="in-product-intelligence scheduling column:boot-camp" data-column="boot-camp" data-search="the scheduling craft: spacing, timing and queues platforms do not judge your posts one at a time; they judge the shape of your activity. spacing, timing and queue discipline are how a busy schedule still reads as one person posting at a human pace. in-product-intelligence scheduling from boot camp">
-  <p class="article-card-kicker">
-    Article
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-10-21">Oct 21, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From Boot Camp</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/the-scheduling-craft/">The scheduling craft: spacing, timing and queues</a></h3>
-  <p class="article-card-summary">Platforms do not judge your posts one at a time; they judge the shape of your activity. Spacing, timing and queue discipline are how a busy schedule still reads as one person posting at a human pace.</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/in-product-intelligence/">In-Product-Intelligence</a></li><li><a class="tag-chip" href="/tags/scheduling/">Scheduling</a></li>
-    </ul>
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Article
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From Boot Camp</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/the-scheduling-craft/">The scheduling craft: spacing, timing and queues</a></h3>
+    <p class="article-card-summary">Platforms do not judge your posts one at a time; they judge the shape of your activity. Spacing, timing and queue discipline are how a busy schedule still reads as one person posting at a human pace.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-10-21">Oct 21, 2026</time>
+      <span aria-hidden="true">·</span>
+      3 min read
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/in-product-intelligence/">Product intelligence</a></li><li><a class="tag-chip" href="/tags/scheduling/">Scheduling</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 
-<article class="article-card card-field" data-card data-tags="in-product-intelligence reading-results column:from-the-field" data-column="from-the-field" data-search="reading your results: what a post&#39;s numbers tell you a posted checkmark is the start of the information, not the end. here is how to read the numbers on a finished activity, spot the three patterns that matter, and change one thing at a time. in-product-intelligence reading-results from the field">
-  <p class="article-card-kicker">
-    Article
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-10-14">Oct 14, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From the Field</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/reading-your-results/">Reading your results: what a post&#39;s numbers tell you</a></h3>
-  <p class="article-card-summary">A posted checkmark is the start of the information, not the end. Here is how to read the numbers on a finished activity, spot the three patterns that matter, and change one thing at a time.</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/in-product-intelligence/">In-Product-Intelligence</a></li><li><a class="tag-chip" href="/tags/reading-results/">Reading-Results</a></li>
-    </ul>
+<article class="article-card card-stamp" data-card data-tags="in-product-intelligence reading-results column:from-the-field" data-column="from-the-field" data-search="reading your results: what a post&#39;s numbers tell you a posted checkmark is the start of the information, not the end. here is how to read the numbers on a finished activity, spot the three patterns that matter, and change one thing at a time. in-product-intelligence reading-results from the field">
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Article
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From the Field</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/reading-your-results/">Reading your results: what a post&#39;s numbers tell you</a></h3>
+    <p class="article-card-summary">A posted checkmark is the start of the information, not the end. Here is how to read the numbers on a finished activity, spot the three patterns that matter, and change one thing at a time.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-10-14">Oct 14, 2026</time>
+      <span aria-hidden="true">·</span>
+      3 min read
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/in-product-intelligence/">Product intelligence</a></li><li><a class="tag-chip" href="/tags/reading-results/">Reading results</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 

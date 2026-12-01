@@ -3,7 +3,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1"><script>
       (function () {
-        var allowed = ["signal","reveille"], param = "theme", q = null, i;
+        var allowed = ["signal","reveille","refresh"], param = "theme", q = null, i;
         try { q = new URLSearchParams(window.location.search).get(param); } catch (e) {}
         if (!q) return;
         for (i = 0; i < allowed.length; i++) {
@@ -23,7 +23,7 @@
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/assets/brand/logo/blowhorn-favicon-32.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/assets/brand/logo/blowhorn-apple-touch-icon-180.png">
-<link rel="stylesheet" href="/css/site.min.654c287476b6fc6826d41405468d3e38d1c30bee950af7aa22102c55bf87d2b5.css">
+<link rel="stylesheet" href="/css/site.min.b9e06bfdc032dc8dbfcf0808eef772437189687ca774a53cc6b7cb96117795a8.css">
 
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -37,7 +37,7 @@
       gtag('js', new Date());
       gtag('config', 'G-2ZLYGVE3HN');
     </script>
-    <script src="/js/consent.min.87a540c5c86603eab7872bd71d23e8f0460cec66cc2ab450f6ab59bd6a2839fe.js" data-ga-id="G-2ZLYGVE3HN" defer></script>
+    <script src="/js/consent.min.e2ae980727ca3977abf105688dcf1cd127e7548fc4dd7690cf3ca25c3ffc6513.js" data-ga-id="G-2ZLYGVE3HN" defer></script>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Blowhorn">
     <meta property="og:title" content="Articles: Blowhorn">
@@ -222,7 +222,7 @@
         <input type="search" placeholder="Search articles" data-collection-search>
       </label>
       <div class="tag-chips-row" role="group" aria-label="Filter by tag">
-        <ul class="tag-chips"><li><button type="button" class="tag-chip" data-tag-chip="agents" aria-pressed="false">Agents</button></li><li><button type="button" class="tag-chip" data-tag-chip="desktop-app" aria-pressed="false">Desktop-App</button></li><li><button type="button" class="tag-chip" data-tag-chip="in-product-intelligence" aria-pressed="false">In-Product-Intelligence</button></li><li><button type="button" class="tag-chip" data-tag-chip="platform-rules" aria-pressed="false">Platform-Rules</button></li><li><button type="button" class="tag-chip" data-tag-chip="reading-results" aria-pressed="false">Reading-Results</button></li><li><button type="button" class="tag-chip" data-tag-chip="scheduling" aria-pressed="false">Scheduling</button></li><li><button type="button" class="tag-chip" data-tag-chip="tips" aria-pressed="false">Tips</button></li>
+        <ul class="tag-chips"><li><button type="button" class="tag-chip" data-tag-chip="agents" aria-pressed="false">Agents</button></li><li><button type="button" class="tag-chip" data-tag-chip="desktop-app" aria-pressed="false">Desktop app</button></li><li><button type="button" class="tag-chip" data-tag-chip="in-product-intelligence" aria-pressed="false">Product intelligence</button></li><li><button type="button" class="tag-chip" data-tag-chip="platform-rules" aria-pressed="false">Platform rules</button></li><li><button type="button" class="tag-chip" data-tag-chip="reading-results" aria-pressed="false">Reading results</button></li><li><button type="button" class="tag-chip" data-tag-chip="scheduling" aria-pressed="false">Scheduling</button></li><li><button type="button" class="tag-chip" data-tag-chip="tips" aria-pressed="false">Tips</button></li>
         </ul>
       </div>
       <div class="tag-chips-row" role="group" aria-label="Filter by column">
@@ -234,157 +234,207 @@
       </div>
       <p class="collection-status" data-collection-status role="status"></p>
     </div>
-    <div class="articles-list" data-collection-grid data-collection-noun="articles" data-card-deal="card-field card-plain card-field card-plain card-field card-plain card-field card-plain card-field">
-<article class="article-card card-field" data-card data-tags="tips desktop-app column:boot-camp" data-column="boot-camp" data-search="start a post from the page you are reading drag blowhorn: capture to your bookmarks bar once. then select a line on any page and click it. blowhorn opens a new post with your text, the link and the page title already filled in. tips desktop-app from boot camp">
-  <p class="article-card-kicker">
-    Tip
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-11-26">Nov 26, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From Boot Camp</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/tip-capture-from-any-page/">Start a post from the page you are reading</a></h3>
-  <p class="article-card-summary">Drag Blowhorn: capture to your bookmarks bar once. Then select a line on any page and click it. Blowhorn opens a new post with your text, the link and the page title already filled in.</p><p class="article-card-video">Video · 0:28</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/tips/">Tips</a></li><li><a class="tag-chip" href="/tags/desktop-app/">Desktop-App</a></li>
-    </ul>
+    <div class="articles-list" data-collection-grid data-collection-noun="articles" data-card-deal="card-plain card-field card-plain card-stamp card-plain card-field card-dispatch card-plain">
+<article class="article-card card-paper is-featured has-poster" data-card data-tags="tips desktop-app column:boot-camp" data-column="boot-camp" data-search="start a post from the page you are reading drag blowhorn: capture to your bookmarks bar once. then select a line on any page and click it. blowhorn opens a new post with your text, the link and the page title already filled in. tips desktop-app from boot camp">
+  <a class="article-card-poster" href="/resources/articles/tip-capture-from-any-page/" tabindex="-1" aria-hidden="true">
+    <img src="/assets/video/tips/tip-capture-from-any-page-poster.webp" alt="" width="1280" height="720"><span class="article-card-duration"><span class="article-card-play">&#9654;</span> 0:28</span>
+  </a>
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      <span class="article-card-latest">Latest</span>
+      <span aria-hidden="true">·</span>
+      Tip
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From Boot Camp</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/tip-capture-from-any-page/">Start a post from the page you are reading</a></h3>
+    <p class="article-card-summary">Drag Blowhorn: capture to your bookmarks bar once. Then select a line on any page and click it. Blowhorn opens a new post with your text, the link and the page title already filled in.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-11-26">Nov 26, 2026</time>
+      <span aria-hidden="true">·</span>
+      0:28 video
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/tips/">Tips</a></li><li><a class="tag-chip" href="/tags/desktop-app/">Desktop app</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 
 <article class="article-card card-plain" data-card data-tags="platform-rules column:desk-of-the-general" data-column="desk-of-the-general" data-search="what fingerprint and bot-detection checkers measure free fingerprint pages and commercial bot detectors publish different signals, and their popularity counts do not share one measure. this article lists the signal groups, two dated rankings, a coverage matrix that includes blowhorn tells, and the tells gaps on the public backlog. platform-rules from the desk of the general">
-  <p class="article-card-kicker">
-    Article
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-11-24">Nov 24, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From the Desk of the General</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/bot-detection-checkers-compared/">What fingerprint and bot-detection checkers measure</a></h3>
-  <p class="article-card-summary">Free fingerprint pages and commercial bot detectors publish different signals, and their popularity counts do not share one measure. This article lists the signal groups, two dated rankings, a coverage matrix that includes Blowhorn Tells, and the Tells gaps on the public backlog.</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/platform-rules/">Platform-Rules</a></li>
-    </ul>
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Article
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From the Desk of the General</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/bot-detection-checkers-compared/">What fingerprint and bot-detection checkers measure</a></h3>
+    <p class="article-card-summary">Free fingerprint pages and commercial bot detectors publish different signals, and their popularity counts do not share one measure. This article lists the signal groups, two dated rankings, a coverage matrix that includes Blowhorn Tells, and the Tells gaps on the public backlog.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-11-24">Nov 24, 2026</time>
+      <span aria-hidden="true">·</span>
+      19 min read
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/platform-rules/">Platform rules</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 
 <article class="article-card card-field" data-card data-tags="in-product-intelligence column:desk-of-the-general" data-column="desk-of-the-general" data-search="getting the most from your blowhorn subscription one thing is metered: voices. everything else is not. nineteen ways to lean on that shape, from the general and the rest of the cast. in-product-intelligence from the desk of the general">
-  <p class="article-card-kicker">
-    Article
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-11-18">Nov 18, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From the Desk of the General</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/getting-the-most-from-your-subscription/">Getting the most from your Blowhorn subscription</a></h3>
-  <p class="article-card-summary">One thing is metered: voices. Everything else is not. Nineteen ways to lean on that shape, from the General and the rest of the cast.</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/in-product-intelligence/">In-Product-Intelligence</a></li>
-    </ul>
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Article
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From the Desk of the General</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/getting-the-most-from-your-subscription/">Getting the most from your Blowhorn subscription</a></h3>
+    <p class="article-card-summary">One thing is metered: voices. Everything else is not. Nineteen ways to lean on that shape, from the General and the rest of the cast.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-11-18">Nov 18, 2026</time>
+      <span aria-hidden="true">·</span>
+      5 min read
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/in-product-intelligence/">Product intelligence</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 
 <article class="article-card card-plain" data-card data-tags="in-product-intelligence platform-rules column:desk-of-the-general" data-column="desk-of-the-general" data-search="amazon blocked meta&#39;s muse. here is how it knew. twelve days after meta launched muse, amazon cut it off. amazon never said how it spots the agent, but the evidence points to datacenter traffic, identical browser fingerprints, and behavior, and the chrome extension changes which signals are left. in-product-intelligence platform-rules from the desk of the general">
-  <p class="article-card-kicker">
-    Article
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-11-18">Nov 18, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From the Desk of the General</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/how-amazon-detects-muse/">Amazon blocked Meta&#39;s Muse. Here is how it knew.</a></h3>
-  <p class="article-card-summary">Twelve days after Meta launched Muse, Amazon cut it off. Amazon never said how it spots the agent, but the evidence points to datacenter traffic, identical browser fingerprints, and behavior, and the Chrome extension changes which signals are left.</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/in-product-intelligence/">In-Product-Intelligence</a></li><li><a class="tag-chip" href="/tags/platform-rules/">Platform-Rules</a></li>
-    </ul>
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Article
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From the Desk of the General</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/how-amazon-detects-muse/">Amazon blocked Meta&#39;s Muse. Here is how it knew.</a></h3>
+    <p class="article-card-summary">Twelve days after Meta launched Muse, Amazon cut it off. Amazon never said how it spots the agent, but the evidence points to datacenter traffic, identical browser fingerprints, and behavior, and the Chrome extension changes which signals are left.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-11-18">Nov 18, 2026</time>
+      <span aria-hidden="true">·</span>
+      7 min read
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/in-product-intelligence/">Product intelligence</a></li><li><a class="tag-chip" href="/tags/platform-rules/">Platform rules</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 
-<article class="article-card card-field" data-card data-tags="in-product-intelligence reading-results column:from-the-field" data-column="from-the-field" data-search="failed posts are data: reading failure reasons and fixing the cause a failed post is a report, not just a red mark. the reason on the activity names the cause, and the fix follows from the reason: re-sign in, shrink the run, fix the content, or wait out the platform. retry only after a fix, never in a loop. in-product-intelligence reading-results from the field">
-  <p class="article-card-kicker">
-    Article
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-11-11">Nov 11, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From the Field</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/failed-posts-are-data/">Failed posts are data: reading failure reasons and fixing the cause</a></h3>
-  <p class="article-card-summary">A failed post is a report, not just a red mark. The reason on the activity names the cause, and the fix follows from the reason: re-sign in, shrink the run, fix the content, or wait out the platform. Retry only after a fix, never in a loop.</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/in-product-intelligence/">In-Product-Intelligence</a></li><li><a class="tag-chip" href="/tags/reading-results/">Reading-Results</a></li>
-    </ul>
+<article class="article-card card-stamp" data-card data-tags="in-product-intelligence reading-results column:from-the-field" data-column="from-the-field" data-search="failed posts are data: reading failure reasons and fixing the cause a failed post is a report, not just a red mark. the reason on the activity names the cause, and the fix follows from the reason: re-sign in, shrink the run, fix the content, or wait out the platform. retry only after a fix, never in a loop. in-product-intelligence reading-results from the field">
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Article
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From the Field</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/failed-posts-are-data/">Failed posts are data: reading failure reasons and fixing the cause</a></h3>
+    <p class="article-card-summary">A failed post is a report, not just a red mark. The reason on the activity names the cause, and the fix follows from the reason: re-sign in, shrink the run, fix the content, or wait out the platform. Retry only after a fix, never in a loop.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-11-11">Nov 11, 2026</time>
+      <span aria-hidden="true">·</span>
+      4 min read
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/in-product-intelligence/">Product intelligence</a></li><li><a class="tag-chip" href="/tags/reading-results/">Reading results</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 
 <article class="article-card card-plain" data-card data-tags="in-product-intelligence scheduling column:boot-camp" data-column="boot-camp" data-search="pace is a feature: typing delay, concurrency and approval gates speed feels like efficiency until a platform reads it as automation. typing delay, concurrency and approval gates are the three dials that keep a fast schedule looking human, and each one trades a little time for a lot of safety. in-product-intelligence scheduling from boot camp">
-  <p class="article-card-kicker">
-    Article
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-11-04">Nov 4, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From Boot Camp</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/pace-is-a-feature/">Pace is a feature: typing delay, concurrency and approval gates</a></h3>
-  <p class="article-card-summary">Speed feels like efficiency until a platform reads it as automation. Typing delay, concurrency and approval gates are the three dials that keep a fast schedule looking human, and each one trades a little time for a lot of safety.</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/in-product-intelligence/">In-Product-Intelligence</a></li><li><a class="tag-chip" href="/tags/scheduling/">Scheduling</a></li>
-    </ul>
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Article
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From Boot Camp</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/pace-is-a-feature/">Pace is a feature: typing delay, concurrency and approval gates</a></h3>
+    <p class="article-card-summary">Speed feels like efficiency until a platform reads it as automation. Typing delay, concurrency and approval gates are the three dials that keep a fast schedule looking human, and each one trades a little time for a lot of safety.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-11-04">Nov 4, 2026</time>
+      <span aria-hidden="true">·</span>
+      3 min read
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/in-product-intelligence/">Product intelligence</a></li><li><a class="tag-chip" href="/tags/scheduling/">Scheduling</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 
 <article class="article-card card-field" data-card data-tags="in-product-intelligence platform-rules column:desk-of-the-general" data-column="desk-of-the-general" data-search="the open web is closing. show up where your audience is. ai answers now reuse reddit&#39;s posts without sending the click, and reddit is answering with logins and its app. here is what that shift means for anyone who builds an audience in public, and how to keep showing up in your own voice. in-product-intelligence platform-rules from the desk of the general">
-  <p class="article-card-kicker">
-    Article
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-10-31">Oct 31, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From the Desk of the General</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/the-open-web-is-closing/">The open web is closing. Show up where your audience is.</a></h3>
-  <p class="article-card-summary">AI answers now reuse Reddit&#39;s posts without sending the click, and Reddit is answering with logins and its app. Here is what that shift means for anyone who builds an audience in public, and how to keep showing up in your own voice.</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/in-product-intelligence/">In-Product-Intelligence</a></li><li><a class="tag-chip" href="/tags/platform-rules/">Platform-Rules</a></li>
-    </ul>
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Article
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From the Desk of the General</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/the-open-web-is-closing/">The open web is closing. Show up where your audience is.</a></h3>
+    <p class="article-card-summary">AI answers now reuse Reddit&#39;s posts without sending the click, and Reddit is answering with logins and its app. Here is what that shift means for anyone who builds an audience in public, and how to keep showing up in your own voice.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-10-31">Oct 31, 2026</time>
+      <span aria-hidden="true">·</span>
+      3 min read
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/in-product-intelligence/">Product intelligence</a></li><li><a class="tag-chip" href="/tags/platform-rules/">Platform rules</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 
-<article class="article-card card-plain" data-card data-tags="in-product-intelligence agents column:boot-camp" data-column="boot-camp" data-search="your release, drafted by your assistant, fired by you your changelog already says what shipped. here is how to have an assistant turn it into release posts for the platforms your buyers read, queue them for a good hour, and still keep the decision to send in your own hands. in-product-intelligence agents from boot camp">
-  <p class="article-card-kicker">
-    Article
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-10-30">Oct 30, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From Boot Camp</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/your-release-drafted-by-your-assistant/">Your release, drafted by your assistant, fired by you</a></h3>
-  <p class="article-card-summary">Your changelog already says what shipped. Here is how to have an assistant turn it into release posts for the platforms your buyers read, queue them for a good hour, and still keep the decision to send in your own hands.</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/in-product-intelligence/">In-Product-Intelligence</a></li><li><a class="tag-chip" href="/tags/agents/">Agents</a></li>
-    </ul>
+<article class="article-card card-dispatch" data-card data-tags="in-product-intelligence agents column:boot-camp" data-column="boot-camp" data-search="your release, drafted by your assistant, fired by you your changelog already says what shipped. here is how to have an assistant turn it into release posts for the platforms your buyers read, queue them for a good hour, and still keep the decision to send in your own hands. in-product-intelligence agents from boot camp">
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Article
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From Boot Camp</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/your-release-drafted-by-your-assistant/">Your release, drafted by your assistant, fired by you</a></h3>
+    <p class="article-card-summary">Your changelog already says what shipped. Here is how to have an assistant turn it into release posts for the platforms your buyers read, queue them for a good hour, and still keep the decision to send in your own hands.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-10-30">Oct 30, 2026</time>
+      <span aria-hidden="true">·</span>
+      4 min read
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/in-product-intelligence/">Product intelligence</a></li><li><a class="tag-chip" href="/tags/agents/">Agents</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 
-<article class="article-card card-field" data-card data-tags="in-product-intelligence agents column:desk-of-the-general" data-column="desk-of-the-general" data-search="why your assistant rehearses first every write through the blowhorn mcp server is a dry run until you confirm. what a rehearsal shows, what to check before you say go, why an agent can never approve its own content, and what approval mode and secrets handling add. in-product-intelligence agents from the desk of the general">
-  <p class="article-card-kicker">
-    Article
-    <span aria-hidden="true">·</span>
-    <time datetime="2026-10-30">Oct 30, 2026</time>
-    <span aria-hidden="true">·</span>
-    <span class="article-card-column">From the Desk of the General</span>
-  </p>
-  <h3 class="article-card-title"><a href="/resources/articles/why-your-assistant-rehearses-first/">Why your assistant rehearses first</a></h3>
-  <p class="article-card-summary">Every write through the Blowhorn MCP server is a dry run until you confirm. What a rehearsal shows, what to check before you say go, why an agent can never approve its own content, and what approval mode and secrets handling add.</p>
-  <div class="tag-chips-row" role="group" aria-label="Tags">
-    <ul class="tag-chips">
-      <li><a class="tag-chip" href="/tags/in-product-intelligence/">In-Product-Intelligence</a></li><li><a class="tag-chip" href="/tags/agents/">Agents</a></li>
-    </ul>
+<article class="article-card card-plain" data-card data-tags="in-product-intelligence agents column:desk-of-the-general" data-column="desk-of-the-general" data-search="why your assistant rehearses first every write through the blowhorn mcp server is a dry run until you confirm. what a rehearsal shows, what to check before you say go, why an agent can never approve its own content, and what approval mode and secrets handling add. in-product-intelligence agents from the desk of the general">
+  <div class="article-card-body">
+    <p class="article-card-kicker">
+      Article
+      <span aria-hidden="true">·</span>
+      <span class="article-card-column">From the Desk of the General</span>
+    </p>
+    <h3 class="article-card-title"><a href="/resources/articles/why-your-assistant-rehearses-first/">Why your assistant rehearses first</a></h3>
+    <p class="article-card-summary">Every write through the Blowhorn MCP server is a dry run until you confirm. What a rehearsal shows, what to check before you say go, why an agent can never approve its own content, and what approval mode and secrets handling add.</p>
+    <p class="article-card-meta">
+      <time datetime="2026-10-30">Oct 30, 2026</time>
+      <span aria-hidden="true">·</span>
+      4 min read
+    </p>
+    <div class="tag-chips-row" role="group" aria-label="Tags">
+      <ul class="tag-chips">
+        <li><a class="tag-chip" href="/tags/in-product-intelligence/">Product intelligence</a></li><li><a class="tag-chip" href="/tags/agents/">Agents</a></li>
+      </ul>
+    </div>
   </div>
 </article>
 

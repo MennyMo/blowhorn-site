@@ -6,13 +6,15 @@
 
 In this tutorial you connect Claude Desktop to Blowhorn's hosted MCP
 server. You ask it which tools it has, then you ask it to read your
-content items. Nothing is posted or changed. It takes a few minutes.
+content items. The read steps below do not post or change anything. It
+takes a few minutes.
 
 ## Before you start
 
 You need:
 
-- A Blowhorn account.
+- A Blowhorn account. To create one from the command line, see
+  [Create an account as an agent](/docs/how-to/set-up/create-an-account-as-an-agent/).
 - Claude Desktop, installed and signed in.
 - A Blowhorn API token, if Claude Desktop does not finish the OAuth
   sign-in. The steps are in [Get a Blowhorn API
@@ -31,7 +33,7 @@ You need:
      "mcpServers": {
        "blowhorn": {
          "type": "http",
-         "url": "https://mcp.blowhorn.ai/mcp",
+         "url": "https://mcp.blowhorn.ai",
          "headers": {
            "Authorization": "Bearer <token>"
          }
@@ -52,9 +54,10 @@ In a new chat, ask:
 
 > Which Blowhorn tools do you have?
 
-You should see six: `listContentItems`, `getContentItem`,
+You should see nine: seven reads, `listContentItems`, `getContentItem`,
 `getEvents`, `getConnections`, `listSchedules`, `getScheduleById` and
-`getPlatformSessions`.
+`getPlatformSessions`, and two writes, `insertContentItem` and
+`updateContentItem`.
 If the list is empty, or the client says it cannot connect, check the
 URL and the token, then restart Claude Desktop. A `401` means the
 header is missing, the token is no longer valid, or you need to sign
@@ -67,8 +70,13 @@ Ask:
 > List my content items and tell me the status of each one you can see.
 
 The assistant calls `listContentItems` and answers from that result.
-It cannot post, schedule, or edit. If you ask it to publish something,
-it should tell you this server has no write tool.
+The two write tools can queue a draft for your approval; they need the
+`content:write` scope and do not approve or publish. An insert lands
+`approved=false` with a pending approval request. Send an
+`Idempotency-Key` on insert, and `expectedFingerprint` from the latest
+read on update. A token without `content:write` is refused with
+`403 insufficient_scope`. If you ask it to publish something, it
+should tell you that only a person can approve and publish in the app.
 
 ## Related
 

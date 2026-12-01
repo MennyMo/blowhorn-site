@@ -17,14 +17,15 @@ LinkedIn. X and Bluesky append one follower and following trend activity
 each per run instead of tiles: two counts and a timestamp, growing the
 CSV history the report reads.
 
-`blowhorn analytics` collects into the repository-root `data/analytics/`
-directory and records the readings beside the exports, so a later
+`blowhorn analytics` collects into `data/analytics/` in the engine's folder
+(`~/Library/Application Support/Blowhorn/home` for the app, or a contributor's
+checkout) and records the readings beside the exports, so a later
 collection reads as change, not as a fresh claim. The exports also land
 in the store on import - the daily series as well as the summary
 readings - and `blowhorn report` builds `analytics_report.html` from
-those stored rows, falling back to the exports on disk when the store
-cannot answer; either way stale figures give a stale report and it says
-which exports its figures came from. The analytics
+those stored rows. When the store has no LinkedIn page metrics, the report
+says so and still writes the rest. Stale figures give a stale report, and
+it says which exports its figures came from. The analytics
 screen states each number's freshness in its header for the same
 reason: a count without a date is decoration.
 

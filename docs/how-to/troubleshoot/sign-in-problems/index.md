@@ -17,6 +17,10 @@ the step. Sign in again in the mapped Chrome profile's window, complete any
 challenge LinkedIn shows, then run again. If the challenge keeps returning,
 pause the schedule until it clears so no pass spends itself against it.
 
+If a sign-in does not take, a command that works on LinkedIn stops there:
+nothing is read or clicked, the run says it could not confirm a LinkedIn
+session, and it exits non-zero. `analytics` reads no page and records nothing.
+
 ## X
 
 Check the session first without posting anything:
@@ -42,7 +46,8 @@ again.
 
 When Reddit reports the session expired, sign in again in the mapped Chrome
 profile and run again. A failed step leaves a screenshot and a scrubbed copy
-of the page under the checkout's `data/cache/diagnostics/<profile>/` directory, and
+of the page under `data/cache/diagnostics/<profile>/` in the engine's folder
+(`~/Library/Application Support/Blowhorn/home` for the app, or your checkout), and
 names the step and the reason. Field values are never in that copy.
 
 ## CAPTCHA and second factors

@@ -140,9 +140,11 @@ it prints search results and changes nothing.
 every profile except the excluded ones; name a profile in the activity to include an
 excluded one for that job only.
 
-Each pass writes a per-job log under `<log-dir>/scheduler/`, records its
-heartbeat so `blowhorn schedule status` can report it, and appends one line per
-pass to the run ledger. When the pass cannot reach your account it claims nothing,
+Each job runs the same command you would type for that activity (`blowhorn report
+--profile all --platform all ...`), and its log, under `<log-dir>/scheduler/` as
+`schedule-activity<N>-<date>-<time>.log`, reads like that command's own output.
+Each pass also records its heartbeat so `blowhorn schedule status` can report
+it, and appends one line per pass to the run ledger. When the pass cannot reach your account it claims nothing,
 exits 3, and says so in one line.
 
 One activity can run under its own rules of engagement while the rest run under the

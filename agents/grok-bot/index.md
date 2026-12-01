@@ -1,10 +1,10 @@
 # Ask Grok Bot about your Blowhorn schedule.
 
-> Connect Grok Bot to Blowhorn and ask in plain words what's going out, what already went out, and what's waiting. Grok Bot reads your Blowhorn account. Posting still happens in the Blowhorn desktop app or CLI on your computer, so every post is still yours.
+> Connect Grok Bot to Blowhorn and ask in plain words what's going out, what already went out, and what's waiting. Grok Bot can also queue a draft for your approval. It cannot approve, post or publish on its own. Publishing still happens in the Blowhorn desktop app or CLI on your computer, so every post is still yours.
 
 ## How it works
 
-1. Add a custom connector: In Grok Bot, add a custom connector with the URL https://mcp.blowhorn.ai/mcp
+1. Add a custom connector: In Grok Bot, add a custom connector with the URL https://mcp.blowhorn.ai
 2. Sign in: Sign in with your Blowhorn account when prompted.
 3. Ask Grok Bot: Ask Grok Bot something like "What's scheduled for this week?"
 
@@ -26,6 +26,7 @@
 - **Review events**: What posted, when, and what needs a look.
 - **Browse content items**: Find drafts and past posts without opening the app.
 - **Check schedules**: Ask what's going out this week and when.
+- **Queue a draft**: Ask it to draft a post. It lands unapproved until you approve it in the app.
 
 ## What Grok Bot can do on each platform
 

@@ -34,3 +34,13 @@ step has ticked off. The app never sees your password.
 
 From the command line, `blowhorn auth login --sign-up` does the same thing.
 
+
+## Create an account from the command line
+
+Agents, and anyone creating an account with no browser, use
+`blowhorn auth sign-up` or `blowhorn-axi auth sign-up`. The MCP tool
+`auth_sign_up` is not exposed, because account creation is
+consequential. The steps are in
+[Create an account as an agent](/docs/how-to/set-up/create-an-account-as-an-agent/).
+The browser path remains `blowhorn auth login --sign-up`.
+

@@ -3,7 +3,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1"><script>
       (function () {
-        var allowed = ["signal","reveille"], param = "theme", q = null, i;
+        var allowed = ["signal","reveille","refresh"], param = "theme", q = null, i;
         try { q = new URLSearchParams(window.location.search).get(param); } catch (e) {}
         if (!q) return;
         for (i = 0; i < allowed.length; i++) {
@@ -16,14 +16,14 @@
     </script>
 
     <title>Ask Grok Bot about your Blowhorn schedule.: Blowhorn</title>
-    <meta name="description" content="Connect Grok Bot to Blowhorn to ask about your connections, events, content and schedules. Read-only, and posting stays on your computer.">
+    <meta name="description" content="Connect Grok Bot to Blowhorn to ask about your connections, events, content and schedules, and to queue a draft for your approval. Publishing stays on your computer.">
     <link rel="canonical" href="https://blowhorn.ai/agents/grok-bot/">
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF">
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1E2117">
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/assets/brand/logo/blowhorn-favicon-32.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/assets/brand/logo/blowhorn-apple-touch-icon-180.png">
-<link rel="stylesheet" href="/css/site.min.654c287476b6fc6826d41405468d3e38d1c30bee950af7aa22102c55bf87d2b5.css">
+<link rel="stylesheet" href="/css/site.min.b9e06bfdc032dc8dbfcf0808eef772437189687ca774a53cc6b7cb96117795a8.css">
 
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -37,11 +37,11 @@
       gtag('js', new Date());
       gtag('config', 'G-2ZLYGVE3HN');
     </script>
-    <script src="/js/consent.min.87a540c5c86603eab7872bd71d23e8f0460cec66cc2ab450f6ab59bd6a2839fe.js" data-ga-id="G-2ZLYGVE3HN" defer></script>
+    <script src="/js/consent.min.e2ae980727ca3977abf105688dcf1cd127e7548fc4dd7690cf3ca25c3ffc6513.js" data-ga-id="G-2ZLYGVE3HN" defer></script>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Blowhorn">
     <meta property="og:title" content="Ask Grok Bot about your Blowhorn schedule.: Blowhorn">
-    <meta property="og:description" content="Connect Grok Bot to Blowhorn to ask about your connections, events, content and schedules. Read-only, and posting stays on your computer.">
+    <meta property="og:description" content="Connect Grok Bot to Blowhorn to ask about your connections, events, content and schedules, and to queue a draft for your approval. Publishing stays on your computer.">
     <meta property="og:url" content="https://blowhorn.ai/agents/grok-bot/">
     <meta property="og:image" content="https://blowhorn.ai/assets/brand/marketing/blowhorn-og-1200x630.png">
     <meta property="og:image:type" content="image/png">
@@ -51,7 +51,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@blowhorn_ai">
     <meta name="twitter:title" content="Ask Grok Bot about your Blowhorn schedule.: Blowhorn">
-    <meta name="twitter:description" content="Connect Grok Bot to Blowhorn to ask about your connections, events, content and schedules. Read-only, and posting stays on your computer.">
+    <meta name="twitter:description" content="Connect Grok Bot to Blowhorn to ask about your connections, events, content and schedules, and to queue a draft for your approval. Publishing stays on your computer.">
     <meta name="twitter:image" content="https://blowhorn.ai/assets/brand/marketing/blowhorn-og-1200x630.png">
     <meta name="twitter:image:alt" content="The Blowhorn logo: the Crowhorn icon beside the Blowhorn wordmark">
 
@@ -215,7 +215,7 @@
           <div class="agent-hero-copy">
             <p class="label"><a href="/agents/">Agentic AI Marketing</a></p>
             <h1 id="agent-title" class="display">Ask Grok Bot about your Blowhorn schedule.</h1>
-            <p class="body-lg muted">Connect Grok Bot to Blowhorn and ask in plain words what&#39;s going out, what already went out, and what&#39;s waiting. Grok Bot reads your Blowhorn account. Posting still happens in the Blowhorn desktop app or CLI on your computer, so every post is still yours.</p>
+            <p class="body-lg muted">Connect Grok Bot to Blowhorn and ask in plain words what&#39;s going out, what already went out, and what&#39;s waiting. Grok Bot can also queue a draft for your approval. It cannot approve, post or publish on its own. Publishing still happens in the Blowhorn desktop app or CLI on your computer, so every post is still yours.</p>
           </div>
           <div class="agent-hero-art" aria-hidden="true">
             <span class="agent-mark agent-mark-xl agent-mark-logo agent-mark-grok" aria-hidden="true"><svg fill="currentColor" fill-rule="evenodd" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"></path></svg>
@@ -234,12 +234,13 @@
             <div class="card card-plain"><h3 class="h3">Review events</h3><p>What posted, when, and what needs a look.</p></div>
             <div class="card card-stamp"><h3 class="h3">Browse content items</h3><p>Find drafts and past posts without opening the app.</p></div>
             <div class="card card-dispatch"><h3 class="h3">Check schedules</h3><p>Ask what&#39;s going out this week and when.</p></div>
+            <div class="card card-field"><h3 class="h3">Queue a draft</h3><p>Ask it to draft a post. It lands unapproved until you approve it in the app.</p></div>
           </div>
         </section>
         <section class="agent-section" aria-labelledby="note-title">
           <div class="section-head">
-            <h2 id="note-title" class="h2">Read-only by design</h2>
-            <p class="muted">Grok Bot can look but can't post, edit or delete. You stay in control of what goes out.</p>
+            <h2 id="note-title" class="h2">You approve what goes out</h2>
+            <p class="muted">Grok Bot can queue a draft for your approval. It cannot approve, post or publish on its own. You stay in control of what goes out.</p>
           </div>
         </section>
         <section class="agent-section" aria-labelledby="how-title">
@@ -247,7 +248,7 @@
             <h2 id="how-title" class="h2">Setup</h2>
           </div>
           <ol class="agent-steps grid grid-3">
-            <li class="card card-field"><span class="agent-step-n">1</span><h3 class="h3">Add a custom connector</h3><p>In Grok Bot, add a custom connector with the URL https://mcp.blowhorn.ai/mcp</p></li>
+            <li class="card card-field"><span class="agent-step-n">1</span><h3 class="h3">Add a custom connector</h3><p>In Grok Bot, add a custom connector with the URL https://mcp.blowhorn.ai</p></li>
             <li class="card card-plain"><span class="agent-step-n">2</span><h3 class="h3">Sign in</h3><p>Sign in with your Blowhorn account when prompted.</p></li>
             <li class="card card-stamp"><span class="agent-step-n">3</span><h3 class="h3">Ask Grok Bot</h3><p>Ask Grok Bot something like &#34;What&#39;s scheduled for this week?&#34;</p></li>
           </ol>
@@ -411,6 +412,8 @@
       </button>
     </section>
 
+
+  <script src="/js/tabs.min.37259a977667e53c21ef087afbbd4bbcf376f6e6479fe5f1c28879006fd6e85c.js" defer></script>
 
     <script src="/js/code-card.min.681cde1d563b320da97fa3f2c094be9469b193e726a2734eb3eb264d3a5e33e4.js" defer></script>
     <script type="application/json" id="docs-events">{"$schema":"../schemas/docs_events.schema.json","attribution_params":["first_source","first_medium","first_campaign","first_content","first_term","first_referrer_host","landing_guide","landing_page"],"clients":{"chatgpt":"ChatGPT","claude-code":"Claude Code","claude-desktop":"Claude Desktop","cline":"Cline","cursor":"Cursor","gemini-cli":"Gemini CLI","goose":"Goose","openai-codex-cli":"OpenAI Codex CLI","vs-code":"VS Code with GitHub Copilot","vs-code-with-github-copilot":"VS Code with GitHub Copilot","windsurf-devin-desktop":"Windsurf (Devin Desktop)","zed":"Zed"},"consent_event":"blowhorn:consent","consent_key":"blowhorn-consent","default_client":"general","events":{"docs_guide_view":{"description":"A tracked guide was viewed after consent: once per page load.","params":["page_path","guide","client"]},"docs_outbound_click":{"description":"A link to npm, an MCP registry or a Blowhorn download was followed.","params":["page_path","client","link_kind","link_url"]},"docs_snippet_copy":{"description":"The copy button on a code card was pressed. Never carries the copied text.","params":["page_path","client","snippet_kind","snippet_title"]}},"internal_hosts":["blowhorn.ai","www.blowhorn.ai"],"outbound":[{"hosts":["npmjs.com","www.npmjs.com","registry.npmjs.org"],"kind":"npm"},{"hosts":["registry.modelcontextprotocol.io"],"kind":"registry"},{"hosts":["github.com"],"kind":"registry","paths":["^/mcp(/|$)"]},{"hosts":["github.com"],"kind":"download","paths":["^/blowhorn-ai/[^/]+/releases(/|$)"]},{"hosts":["blowhorn.ai","www.blowhorn.ai"],"kind":"download","paths":["^/download/"]}],"pages":["/docs/how-to/set-up/connect-mcp-client/","/docs/reference/mcp-server/","/docs/reference/python-client/","/docs/tutorials/first-mcp-connection/","/docs/explanation/mcp-and-safety/","/ai/mcp/"],"snippet_kinds":{"bash":"shell","console":"shell","json":"json","sh":"shell","shell":"shell","text":"text","toml":"toml","yaml":"yaml","yml":"yaml","zsh":"shell"},"storage_key":"blowhorn-docs-attribution","utm_params":["utm_source","utm_medium","utm_campaign","utm_content","utm_term"]}</script>

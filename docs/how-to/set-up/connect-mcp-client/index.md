@@ -1,21 +1,33 @@
 # Connect an AI assistant over MCP
 
 
-> Point Claude, ChatGPT, Codex, Cursor, VS Code, Windsurf, Gemini CLI, Zed, Cline, Goose, Muse, Grok, Grok Bot, or Arcade at https://mcp.blowhorn.ai/mcp.
+> Point Claude, ChatGPT, Codex, Cursor, VS Code, GitHub Copilot CLI, Windsurf, Gemini CLI, Zed, Cline, Goose, Muse, Grok, Grok Bot, or Arcade at https://mcp.blowhorn.ai.
 
 
 Connect an MCP client to Blowhorn's hosted MCP server at
-`https://mcp.blowhorn.ai/mcp`. The server is Streamable HTTP. It serves
-seven read-only tools: `listContentItems`, `getContentItem`, `getEvents`,
-`getConnections`, `listSchedules`, `getScheduleById` and
-`getPlatformSessions`. It does not
-post, schedule, or change anything, and it serves tools only: no
-prompts, resources, or sampling. Where a tool needs an organization,
-pass it as the `organizationId` argument.
+`https://mcp.blowhorn.ai`. `https://mcp.blowhorn.ai/mcp` still works for
+setups saved before December 2026, with its own metadata at
+`https://mcp.blowhorn.ai/.well-known/oauth-protected-resource/mcp`. The
+server is Streamable HTTP. At Cloud
+1.0.405 and later it serves 14 tools. Ten reads: `listContentItems`,
+`getContentItem`, `getEvents`, `getConnections`, `listSchedules`,
+`getScheduleById`, `getPlatformSessions`, `getMediaAssetQuota`,
+`listMediaAssets` and `getMediaAsset`. Four writes: `insertContentItem`,
+`updateContentItem`, `createMediaAsset` and `completeMediaAsset`. The
+writes need the `content:write` scope. `insertContentItem` and
+`updateContentItem` queue content for human approval and do not approve
+or publish: an insert lands `approved=false` with a pending approval
+request. Send an `Idempotency-Key` on insert, and
+`expectedFingerprint` from the latest read on update. A token without
+`content:write` is refused with `403 insufficient_scope`. The media
+writes upload an image or video through your Google Drive, as in
+[Upload images and video](#upload-images-and-video). The server serves
+tools only: no prompts, resources, or sampling. Where a tool needs an
+organization, pass it as the `organizationId` argument.
 
 Sign in with OAuth when the client can. A client that supports MCP
 OAuth 2.1 needs only the URL. Dynamic client registration and PKCE are
-on. The resource is `https://mcp.blowhorn.ai/mcp`. The authorization
+on. The resource is `https://mcp.blowhorn.ai`. The authorization
 server is the one advertised in
 `https://mcp.blowhorn.ai/.well-known/oauth-protected-resource`. A
 client that cannot finish that sign-in sends a Blowhorn API token as
@@ -37,7 +49,7 @@ Every client uses the same URL.
   "mcpServers": {
     "blowhorn": {
       "type": "http",
-      "url": "https://mcp.blowhorn.ai/mcp"
+      "url": "https://mcp.blowhorn.ai"
     }
   }
 }
@@ -50,7 +62,7 @@ When the client cannot finish OAuth, add the token header:
   "mcpServers": {
     "blowhorn": {
       "type": "http",
-      "url": "https://mcp.blowhorn.ai/mcp",
+      "url": "https://mcp.blowhorn.ai",
       "headers": {
         "Authorization": "Bearer <token>"
       }
@@ -76,13 +88,13 @@ the header.
 ### Claude Code
 
 ```bash
-claude mcp add --transport http blowhorn https://mcp.blowhorn.ai/mcp
+claude mcp add --transport http blowhorn https://mcp.blowhorn.ai
 ```
 
 If sign-in does not complete, add the header:
 
 ```bash
-claude mcp add --transport http blowhorn https://mcp.blowhorn.ai/mcp \
+claude mcp add --transport http blowhorn https://mcp.blowhorn.ai \
   --header "Authorization: Bearer <token>"
 ```
 
@@ -91,14 +103,14 @@ Check it with `claude mcp list`.
 ### ChatGPT
 
 ChatGPT on the web connects only to remote servers. Add a custom
-connector with the URL `https://mcp.blowhorn.ai/mcp`. Sign in with
+connector with the URL `https://mcp.blowhorn.ai`. Sign in with
 OAuth if ChatGPT offers it. Otherwise send the Bearer token where it
 asks for an authorization header.
 
 ### OpenAI Codex CLI
 
 ```bash
-codex mcp add blowhorn --url https://mcp.blowhorn.ai/mcp
+codex mcp add blowhorn --url https://mcp.blowhorn.ai
 ```
 
 If the CLI asks for a bearer token, give it the Blowhorn API token.
@@ -106,13 +118,13 @@ If the CLI asks for a bearer token, give it the Blowhorn API token.
 ### Cursor
 
 In **Settings**, then **MCP**, add a server with the URL
-`https://mcp.blowhorn.ai/mcp`. Or write `.cursor/mcp.json`:
+`https://mcp.blowhorn.ai`. Or write `.cursor/mcp.json`:
 
 ```json
 {
   "mcpServers": {
     "blowhorn": {
-      "url": "https://mcp.blowhorn.ai/mcp"
+      "url": "https://mcp.blowhorn.ai"
     }
   }
 }
@@ -130,25 +142,57 @@ In `.vscode/mcp.json`:
   "servers": {
     "blowhorn": {
       "type": "http",
-      "url": "https://mcp.blowhorn.ai/mcp"
+      "url": "https://mcp.blowhorn.ai"
     }
   }
 }
 ```
 
 Add `"headers": { "Authorization": "Bearer <token>" }` when sign-in
-does not complete.
+does not complete. For GitHub Copilot in the terminal, see
+[GitHub Copilot CLI](#github-copilot-cli).
+
+### GitHub Copilot CLI
+
+```bash
+copilot mcp add --transport http blowhorn https://mcp.blowhorn.ai
+```
+
+Check it with `copilot mcp list`, and see its details with
+`copilot mcp get blowhorn --json`. Remove it with
+`copilot mcp remove blowhorn`.
+
+If sign-in does not complete, add the header:
+
+```bash
+copilot mcp add --transport http --header "Authorization: Bearer <token>" blowhorn https://mcp.blowhorn.ai
+```
+
+The add command writes the user config at `~/.copilot/mcp-config.json`.
+For one workspace instead, write `.mcp.json` or `.github/mcp.json` in
+the workspace:
+
+```json
+{
+  "mcpServers": {
+    "blowhorn": {
+      "type": "http",
+      "url": "https://mcp.blowhorn.ai"
+    }
+  }
+}
+```
 
 ### Windsurf (Devin Desktop)
 
-Add an MCP server with the URL `https://mcp.blowhorn.ai/mcp`. Use the
+Add an MCP server with the URL `https://mcp.blowhorn.ai`. Use the
 same JSON entry as [The server URL](#the-server-url), including the
 Bearer header when Windsurf does not finish OAuth.
 
 ### Gemini CLI
 
 ```bash
-gemini mcp add --transport http blowhorn https://mcp.blowhorn.ai/mcp
+gemini mcp add --transport http blowhorn https://mcp.blowhorn.ai
 ```
 
 If it cannot finish OAuth, pass the Bearer header the same way Claude
@@ -157,25 +201,25 @@ Code does.
 ### Zed
 
 In Zed's settings, add an MCP server whose URL is
-`https://mcp.blowhorn.ai/mcp`. Add the Bearer header when Zed does not
+`https://mcp.blowhorn.ai`. Add the Bearer header when Zed does not
 finish OAuth.
 
 ### Cline
 
 In Cline's MCP settings, set the server URL to
-`https://mcp.blowhorn.ai/mcp`. Add the Bearer header when Cline does
+`https://mcp.blowhorn.ai`. Add the Bearer header when Cline does
 not finish OAuth.
 
 ### Goose
 
 Add an extension of type **streamable HTTP** with the URI
-`https://mcp.blowhorn.ai/mcp`. Add the Bearer header when Goose does
+`https://mcp.blowhorn.ai`. Add the Bearer header when Goose does
 not finish OAuth.
 
 ### Muse
 
 A Muse bot connects as a custom MCP connector. Set the server URL to
-`https://mcp.blowhorn.ai/mcp` and send the Blowhorn API token as a
+`https://mcp.blowhorn.ai` and send the Blowhorn API token as a
 Bearer token.
 
 ### Grok
@@ -184,13 +228,13 @@ Grok Build connects over HTTP. If it completes the OAuth sign-in from
 the URL alone, add the server with no header:
 
 ```bash
-grok mcp add --transport http blowhorn https://mcp.blowhorn.ai/mcp
+grok mcp add --transport http blowhorn https://mcp.blowhorn.ai
 ```
 
 If it cannot finish OAuth, pass a Blowhorn API token instead:
 
 ```bash
-grok mcp add --transport http blowhorn https://mcp.blowhorn.ai/mcp \
+grok mcp add --transport http blowhorn https://mcp.blowhorn.ai \
   --header "Authorization: Bearer <token>"
 ```
 
@@ -207,14 +251,16 @@ Blowhorn API token as a Bearer token instead.
 Blowhorn is not in Grok Bot's connector catalog yet. Add it as a
 custom MCP server. Grok Bot runs in the cloud, so it cannot start
 Blowhorn's local server on your Mac. It connects to the hosted server
-at `https://mcp.blowhorn.ai/mcp`. No token or header is needed for the
+at `https://mcp.blowhorn.ai`. No token or header is needed for the
 add step: you sign in with OAuth.
 
-The hosted server is read-only. It has the seven tools named at the top
-of this page, so your bot can read your queue, a post, your activity,
-your connections, where your social accounts are signed in and your
-schedules. It cannot post, schedule or
-change anything. To post, use the [CLI](/docs/how-to/publish/post-content/) or
+The hosted server has the 14 tools named at the top of this page, so
+your bot can read your queue, a post, your activity, your connections,
+where your social accounts are signed in and your schedules, can
+queue a draft for your approval, and can upload an image or video
+through your Google Drive. The writes need `content:write`. They
+do not approve or publish. To publish after you approve, use the
+[CLI](/docs/how-to/publish/post-content/) or
 [blowhorn-axi](/docs/reference/cli/blowhorn-axi/) on the Mac where
 Blowhorn runs, or the desktop app's own process described in the
 [MCP server reference](/docs/reference/mcp-server/).
@@ -223,10 +269,10 @@ Blowhorn runs, or the desktop app's own process described in the
    "custom" so the bot does not look in the catalog:
 
    > Add a custom MCP server named blowhorn at
-   > https://mcp.blowhorn.ai/mcp.
+   > https://mcp.blowhorn.ai.
 
 2. The bot shows the name and the URL and asks you to confirm. Check
-   that the URL is exactly `https://mcp.blowhorn.ai/mcp`, then confirm.
+   that the URL is exactly `https://mcp.blowhorn.ai`, then confirm.
 3. The bot shows a connect card. Open it. You land on the Blowhorn
    sign-in page at [cloud.blowhorn.ai](https://cloud.blowhorn.ai). Sign
    in, or create a new Blowhorn account there. Approve access.
@@ -235,7 +281,7 @@ Blowhorn runs, or the desktop app's own process described in the
    > Which Blowhorn tools do you have? Then list my Blowhorn
    > connections.
 
-   The bot should list the seven read-only tools above and answer from
+   The bot should list the 14 tools above and answer from
    `getConnections`. Where a tool needs an organization, it is passed
    as the `organizationId` argument.
 
@@ -262,7 +308,7 @@ MCP.
 
 1. Open the [Arcade servers dashboard](https://app.arcade.dev/servers).
 2. Choose **Add Server**, then **Remote MCP**.
-3. Set the ID to `blowhorn` and the URI to `https://mcp.blowhorn.ai/mcp`.
+3. Set the ID to `blowhorn` and the URI to `https://mcp.blowhorn.ai`.
 4. Under **Advanced settings**, choose **OAuth2 authorization**. Leave
    Client ID, Client Secret, Authorization URL, and Token URL empty so
    Arcade can use dynamic client registration. That is the same pattern
@@ -270,13 +316,52 @@ MCP.
 5. Save, then complete the Blowhorn OAuth sign-in.
 6. Pick the tools in an MCP Gateway.
 
-The tools are the seven read-only tools named at the top of this page.
+The tools are the 14 tools named at the top of this page.
 This is a connection in your Arcade account. Blowhorn is not listed in
 Arcade's public catalog.
 
 [Arcade Remote MCP docs](https://docs.arcade.dev/en/operate/governance/remote-mcp-servers).
 
+
+## Upload images and video
+
+Before the first upload, connect Google Drive once, in a browser,
+through `GET /api/integrations/gdrive/authorize` on the same Cloud host
+you are signed in on. The agent cannot do this step and never signs in
+to Google. Only the `gdrive` backend is served.
+
+1. `getMediaAssetQuota` lists the limits and your live
+   `driveConnections` (an empty array, never null, when there is none).
+2. `createMediaAsset` with `contentType`, `bytes`, `sha256`,
+   `locationStripped` and `backend` `gdrive`. It answers a `pending`
+   asset and a Google resumable session URL.
+3. `PUT` the bytes to that session URL with the `Content-Type` and no
+   `Authorization` header. Cloud is not in this path. Never store or
+   log the session URL.
+4. `completeMediaAsset` makes the asset `ready`. Completing a `ready`
+   asset again is `200`. If the file is not in Drive yet, you get `409`
+   `meshery_cloud-3881`; retry after the upload finishes.
+5. `insertContentItem` or `updateContentItem` with `mediaAssetIds` (at
+   most 20 distinct ready assets).
+6. A human approves in the app. There is no hosted approve or post
+   tool.
+
+Limits, error codes (`meshery_cloud-3870` to `meshery_cloud-3882`) and
+the optional `connectionId` rules are in the
+[MCP server reference](/docs/reference/mcp-server/#upload-images-and-video).
+A token without `content:write` is refused with `403 insufficient_scope`.
+
+
 ## Authentication
+
+### Create an account as an agent
+
+If you do not have a Blowhorn account yet, do not look for an MCP tool
+that creates one. The `auth_sign_up` tool is intentionally not
+exposed, because account creation is consequential. Create the
+account with `blowhorn auth sign-up` or `blowhorn-axi auth sign-up`,
+then come back here for a token. The steps are in
+[Create an account as an agent](/docs/how-to/set-up/create-an-account-as-an-agent/).
 
 ### Get a Blowhorn API token
 
@@ -305,7 +390,7 @@ client. To stop using a token, delete it from the same page with the
 
 ### Opening the gateway URL in a browser
 
-`https://mcp.blowhorn.ai/mcp` is an endpoint for MCP clients, not a web
+`https://mcp.blowhorn.ai` is an endpoint for MCP clients, not a web
 page. A client sends each request as a JSON-RPC `POST`. A browser
 sends a plain `GET` without a token, so it gets a short JSON error
 instead of a page, such as:
@@ -365,7 +450,7 @@ server. The assistant should say so.
 ## Troubleshooting
 
 - **The client shows no Blowhorn server.** The URL must be exactly
-  `https://mcp.blowhorn.ai/mcp`. Restart the client after saving the
+  `https://mcp.blowhorn.ai`. Restart the client after saving the
   config. Claude Desktop only reads its config at startup.
 - **The client reports 401.** The OAuth sign-in did not finish, or the
   Bearer header is missing or malformed. Use the header
@@ -376,14 +461,16 @@ server. The assistant should say so.
 - **A tool call returns 401 after the client connected.** The sign-in
   expired, or the token was revoked. Sign in again, or create a new
   token and update the header.
-- **The tool list is not the seven read tools.** The client is pointed
-  at a different server. Set the URL to `https://mcp.blowhorn.ai/mcp`
+- **The tool list is not the 14 tools.** The client is pointed
+  at a different server. Set the URL to `https://mcp.blowhorn.ai`
   and remove any command that starts a local process.
 - **A browser shows a JSON error at `/mcp`.** That is expected. See
   [Opening the gateway URL in a browser](#opening-the-gateway-url-in-a-browser).
 
 ## Related
 
+- [Create an account as an agent](/docs/how-to/set-up/create-an-account-as-an-agent/) -
+  create a Blowhorn account from the command line
 - [MCP server reference](/docs/reference/mcp-server/) - the hosted
   server and the desktop app's own process
 - [How the MCP server keeps you in control](/docs/explanation/mcp-and-safety/) -

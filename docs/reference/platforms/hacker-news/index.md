@@ -13,7 +13,7 @@ submissions per profile per UTC day count; only link submissions are
 recorded, so only they count toward the cap. Blowhorn never votes:
 there is nothing to configure and no way to turn it on.
 
-<!-- BEGIN generated limits: release/scripts/capabilities_docs/build.py; do not edit -->
+<!-- BEGIN generated limits: cargo xtask capabilities-docs; do not edit -->
 
 ## Limits
 
