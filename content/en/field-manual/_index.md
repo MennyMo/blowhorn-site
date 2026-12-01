@@ -6,7 +6,7 @@ description: What LinkedIn, X, Reddit and other social feeds reward and penalize
 lead: "We've lost more profiles so you don't have to. Here is what every feed told us, in its own words, and what we learned the hard way."
 layout: field-manual
 checked: 28 October 2026
-lastmod: 2026-11-20
+lastmod: 2026-11-30
 sitemap:
   changefreq: monthly
   priority: 0.5
@@ -52,5 +52,15 @@ Blowhorn was built around these lessons. It types at human speed with random pau
 None of that makes a behavior allowed. The rules govern what an account does, not which software clicks. Running in your own browser keeps your passwords on your computer; it doesn't make a pod a good idea. The [action matrix](/field-manual/action-matrix/) shows which Blowhorn actions are safe, which need care and which are risky on each platform.
 
 Curious what sites can see about your browser? Run the free check at [Blowhorn Tells](https://tells.blowhorn.ai/). It shows what a page can read, not what a platform will decide.
+
+### Why there is no overlay on the page
+
+Some tools draw on the platform's page while they work. Muse puts a dark overlay over the page with a "Click to take control" prompt. Claude in Chrome draws a glowing border, a "Claude is working here" pill with a Stop button, and a fake cursor.
+
+Blowhorn does not. Anything injected into a platform's page is detectable, and that makes it a tell. A `MutationObserver` can see the DOM change. `elementFromPoint` can hit the overlay instead of the real element. A `chrome-extension://` URL can show up in the page. LinkedIn actively probes for extensions. [Blowhorn Tells](https://tells.blowhorn.ai/) documents these tells. That is why Blowhorn never puts status, Stop, take-control, or a keep-or-stop prompt in the page DOM.
+
+Those controls live in Blowhorn's side panel instead. The side panel opens only while you are looking at it, because a docked panel narrows the page's `innerWidth`, which Tells counts as a partial tell. You can also take over by dragging a tab out of Blowhorn's tab group. The tab group itself is not a tell.
+
+Chrome's debugger is attached just before the first click or keystroke and released right after the last one, once per run, with no attach and detach cycles in between. The debugger bar shrinks the page's `innerHeight`, and flickering it on and off is worse. Blowhorn never uses the `--silent-debugger-extension-api` flag to hide that bar.
 
 Blowhorn posts to LinkedIn, X, Reddit, Hacker News, Bluesky, Slack, GitHub, YouTube and more, on your computer ([Platforms](/docs/reference/platforms/), [System requirements](/docs/reference/requirements/)). The page on Facebook, Instagram, TikTok, Threads and Mastodon is general education only: Blowhorn doesn't post to them.
