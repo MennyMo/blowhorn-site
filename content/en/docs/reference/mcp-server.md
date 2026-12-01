@@ -4,7 +4,10 @@ description: "The hosted MCP server clients connect to, and the desktop app's ow
 weight: 225
 ---
 
-Clients connect to the hosted server at `https://mcp.blowhorn.ai/mcp`.
+Clients connect to the hosted server at `https://mcp.blowhorn.ai`.
+`https://mcp.blowhorn.ai/mcp` still works for setups saved before
+December 2026, with its own metadata at
+`https://mcp.blowhorn.ai/.well-known/oauth-protected-resource/mcp`.
 The steps are in [Connect an AI assistant over
 MCP](/docs/how-to/set-up/connect-mcp-client/). That server is read-only
 today. The rest of this page describes the process the desktop app
@@ -584,10 +587,12 @@ refuses at startup:
 ~/.local/bin/blowhorn-mcp --transport http
 ```
 
-### The interim hosted gateway
+### The hosted gateway
 
-Until Cloud answers on `mcp.blowhorn.ai` itself, an interim transport proxy
-runs at `https://mcp.blowhorn.ai/mcp` (`hosted/` in blowhorn-ai/blowhorn-mcp).
+A permanent transport proxy runs at `https://mcp.blowhorn.ai`
+(`hosted/` in blowhorn-ai/blowhorn-mcp). It is the public edge of the
+hosted server. `https://mcp.blowhorn.ai/mcp` still works for setups saved
+before December 2026.
 It forwards each MCP request to Cloud's `/mcp` and Cloud's answer
 back. Cloud owns the tools, token checks and activity events. The Worker
 serves RFC 9728 protected-resource metadata locally (both
@@ -600,7 +605,7 @@ Connect with OAuth 2.1 (dynamic client registration and PKCE), or with
 a Blowhorn API token as `Authorization: Bearer <token>`. The
 authorization server is the one advertised in
 `https://mcp.blowhorn.ai/.well-known/oauth-protected-resource`. The
-resource is `https://mcp.blowhorn.ai/mcp`. Create a token on the Tokens
+resource is `https://mcp.blowhorn.ai`. Create a token on the Tokens
 page of your Blowhorn account; the steps are in
 [Get a Blowhorn API token](/docs/how-to/set-up/connect-mcp-client/#get-a-blowhorn-api-token). The
 Blowhorn desktop app has no screen for creating one.

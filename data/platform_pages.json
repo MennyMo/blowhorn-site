@@ -275,7 +275,7 @@
             "title": "Connect an assistant",
             "file": "MCP entry",
             "lang": "json",
-            "code": "{\n  \"mcpServers\": {\n    \"blowhorn\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.blowhorn.ai/mcp\"\n    }\n  }\n}",
+            "code": "{\n  \"mcpServers\": {\n    \"blowhorn\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.blowhorn.ai\"\n    }\n  }\n}",
             "source": "/docs/how-to/set-up/connect-mcp-client/#the-server-url",
             "sourceLabel": "Connect an AI assistant over MCP"
           },

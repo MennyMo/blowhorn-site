@@ -5,7 +5,7 @@ weight: 292
 ---
 
 An AI assistant that connects to Blowhorn over MCP gets no powers of
-its own. The hosted server at `https://mcp.blowhorn.ai/mcp` serves
+its own. The hosted server at `https://mcp.blowhorn.ai` serves
 seven read tools and two write tools that queue content for your
 approval. They do not approve or publish. Writes you make in the app,
 or through the CLI, keep the rules below. This page explains how those
@@ -117,7 +117,7 @@ an argument can itself be a secret.
 
 ## The hosted server
 
-Clients connect to the hosted server at `https://mcp.blowhorn.ai/mcp`
+Clients connect to the hosted server at `https://mcp.blowhorn.ai`
 (Streamable HTTP). The steps are in [Connect an AI assistant over
 MCP](/docs/how-to/set-up/connect-mcp-client/). Sign-in is OAuth 2.1 with
 dynamic client registration and PKCE, or a Bearer Cloud API token.

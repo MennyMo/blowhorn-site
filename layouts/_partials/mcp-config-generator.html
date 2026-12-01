@@ -1,6 +1,6 @@
 {{- /* Interactive MCP Client Configuration Generator
   Reuses the existing tabs component (layouts/_partials/tabs.html) to render
-  standard configurations for the hosted Blowhorn MCP server (https://mcp.blowhorn.ai/mcp).
+  standard configurations for the hosted Blowhorn MCP server (https://mcp.blowhorn.ai). https://mcp.blowhorn.ai/mcp still works for setups saved before December 2026.
   Supports Cursor, Claude Code, VS Code, Claude Desktop, Windsurf, Zed, and Gemini CLI.
   Progressive enhancement: works without JavaScript via stacked panels, and with
   JavaScript via tabs.js keyboard navigation and localStorage persistence.
@@ -8,42 +8,42 @@
 {{- $panes := slice -}}
 
 {{- /* 1. Claude Code */ -}}
-{{- $claudeCodeCard := partial "code-card.html" (dict "code" "claude mcp add --transport http blowhorn https://mcp.blowhorn.ai/mcp" "title" "terminal" "lang" "bash" "prompt" true) -}}
-{{- $claudeCodeInner := printf `%s<p class="caption muted">Run in your terminal. If sign-in does not complete, pass the Bearer token header: <code>claude mcp add --transport http blowhorn https://mcp.blowhorn.ai/mcp --header "Authorization: Bearer &lt;token&gt;"</code>. Check connection with <code>claude mcp list</code>.</p>` $claudeCodeCard -}}
+{{- $claudeCodeCard := partial "code-card.html" (dict "code" "claude mcp add --transport http blowhorn https://mcp.blowhorn.ai" "title" "terminal" "lang" "bash" "prompt" true) -}}
+{{- $claudeCodeInner := printf `%s<p class="caption muted">Run in your terminal. If sign-in does not complete, pass the Bearer token header: <code>claude mcp add --transport http blowhorn https://mcp.blowhorn.ai --header "Authorization: Bearer &lt;token&gt;"</code>. Check connection with <code>claude mcp list</code>.</p>` $claudeCodeCard -}}
 {{- $panes = $panes | append (dict "id" "claude-code" "name" "Claude Code" "inner" $claudeCodeInner) -}}
 
 {{- /* 2. Cursor */ -}}
-{{- $cursorCode := "{\n  \"mcpServers\": {\n    \"blowhorn\": {\n      \"url\": \"https://mcp.blowhorn.ai/mcp\"\n    }\n  }\n}" -}}
+{{- $cursorCode := "{\n  \"mcpServers\": {\n    \"blowhorn\": {\n      \"url\": \"https://mcp.blowhorn.ai\"\n    }\n  }\n}" -}}
 {{- $cursorCard := partial "code-card.html" (dict "code" $cursorCode "title" ".cursor/mcp.json" "lang" "json" "prompt" false) -}}
-{{- $cursorInner := printf `%s<p class="caption muted">In Cursor, open <b>Settings &gt; MCP</b> and add the server with URL <code>https://mcp.blowhorn.ai/mcp</code>, or write to <code>.cursor/mcp.json</code>. If sign-in does not complete, add <code>"headers": { "Authorization": "Bearer &lt;token&gt;" }</code> under <code>blowhorn</code>.</p>` $cursorCard -}}
+{{- $cursorInner := printf `%s<p class="caption muted">In Cursor, open <b>Settings &gt; MCP</b> and add the server with URL <code>https://mcp.blowhorn.ai</code>, or write to <code>.cursor/mcp.json</code>. If sign-in does not complete, add <code>"headers": { "Authorization": "Bearer &lt;token&gt;" }</code> under <code>blowhorn</code>.</p>` $cursorCard -}}
 {{- $panes = $panes | append (dict "id" "cursor" "name" "Cursor" "inner" $cursorInner) -}}
 
 {{- /* 3. VS Code with GitHub Copilot */ -}}
-{{- $vscodeCode := "{\n  \"servers\": {\n    \"blowhorn\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.blowhorn.ai/mcp\"\n    }\n  }\n}" -}}
+{{- $vscodeCode := "{\n  \"servers\": {\n    \"blowhorn\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.blowhorn.ai\"\n    }\n  }\n}" -}}
 {{- $vscodeCard := partial "code-card.html" (dict "code" $vscodeCode "title" ".vscode/mcp.json" "lang" "json" "prompt" false) -}}
 {{- $vscodeInner := printf `%s<p class="caption muted">In your project, add to <code>.vscode/mcp.json</code>. If sign-in does not complete, add <code>"headers": { "Authorization": "Bearer &lt;token&gt;" }</code>.</p>` $vscodeCard -}}
 {{- $panes = $panes | append (dict "id" "vscode" "name" "VS Code" "inner" $vscodeInner) -}}
 
 {{- /* 4. Claude Desktop */ -}}
-{{- $claudeDeskCode := "{\n  \"mcpServers\": {\n    \"blowhorn\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.blowhorn.ai/mcp\"\n    }\n  }\n}" -}}
+{{- $claudeDeskCode := "{\n  \"mcpServers\": {\n    \"blowhorn\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.blowhorn.ai\"\n    }\n  }\n}" -}}
 {{- $claudeDeskCard := partial "code-card.html" (dict "code" $claudeDeskCode "title" "claude_desktop_config.json" "lang" "json" "prompt" false) -}}
 {{- $claudeDeskInner := printf `%s<p class="caption muted">Open <b>Settings &gt; Developer &gt; Edit Config</b> in Claude Desktop, add to <code>claude_desktop_config.json</code>, save and restart.</p>` $claudeDeskCard -}}
 {{- $panes = $panes | append (dict "id" "claude-desktop" "name" "Claude Desktop" "inner" $claudeDeskInner) -}}
 
 {{- /* 5. Windsurf */ -}}
-{{- $windsurfCode := "{\n  \"mcpServers\": {\n    \"blowhorn\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.blowhorn.ai/mcp\"\n    }\n  }\n}" -}}
+{{- $windsurfCode := "{\n  \"mcpServers\": {\n    \"blowhorn\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.blowhorn.ai\"\n    }\n  }\n}" -}}
 {{- $windsurfCard := partial "code-card.html" (dict "code" $windsurfCode "title" "mcp_config.json" "lang" "json" "prompt" false) -}}
 {{- $windsurfInner := printf `%s<p class="caption muted">In Windsurf, open <b>Settings &gt; MCP</b> to add the server URL, or write to <code>~/.codeium/windsurf/mcp_config.json</code>.</p>` $windsurfCard -}}
 {{- $panes = $panes | append (dict "id" "windsurf" "name" "Windsurf" "inner" $windsurfInner) -}}
 
 {{- /* 6. Zed */ -}}
-{{- $zedCode := "{\n  \"context_servers\": {\n    \"blowhorn\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.blowhorn.ai/mcp\"\n    }\n  }\n}" -}}
+{{- $zedCode := "{\n  \"context_servers\": {\n    \"blowhorn\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.blowhorn.ai\"\n    }\n  }\n}" -}}
 {{- $zedCard := partial "code-card.html" (dict "code" $zedCode "title" "settings.json" "lang" "json" "prompt" false) -}}
 {{- $zedInner := printf `%s<p class="caption muted">In Zed's settings, add under <code>context_servers</code> in <code>settings.json</code>. Add the Bearer header if sign-in does not complete.</p>` $zedCard -}}
 {{- $panes = $panes | append (dict "id" "zed" "name" "Zed" "inner" $zedInner) -}}
 
 {{- /* 7. Gemini CLI */ -}}
-{{- $geminiCard := partial "code-card.html" (dict "code" "gemini mcp add --transport http blowhorn https://mcp.blowhorn.ai/mcp" "title" "terminal" "lang" "bash" "prompt" true) -}}
+{{- $geminiCard := partial "code-card.html" (dict "code" "gemini mcp add --transport http blowhorn https://mcp.blowhorn.ai" "title" "terminal" "lang" "bash" "prompt" true) -}}
 {{- $geminiInner := printf `%s<p class="caption muted">Run in your terminal. If sign-in does not complete, pass the Bearer header: <code>--header "Authorization: Bearer &lt;token&gt;"</code>.</p>` $geminiCard -}}
 {{- $panes = $panes | append (dict "id" "gemini-cli" "name" "Gemini CLI" "inner" $geminiInner) -}}
 
