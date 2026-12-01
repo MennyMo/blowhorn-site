@@ -193,6 +193,7 @@ class WorkflowAuditTest(unittest.TestCase):
         # A hyphenated version is cut as a prerelease: prepare-release gets
         # --prerelease, and the CLI tarball is not passed to attach_dmg.
         self.assertIn("prepare_flags+=(--prerelease)", text)
+        self.assertIn("fetch-depth: 0", text)
         self.assertIn('if [[ "$VERSION" != *-* && -f "$tarball" && -f "${tarball}.sha256" ]]; then', text)
 
 
