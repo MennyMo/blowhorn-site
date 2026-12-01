@@ -87,31 +87,38 @@
         return;
       }
 
-      const results = idx
-        .query((q) => {
-          const tokens = lunr.tokenizer(searchQuery.toLowerCase());
-          tokens.forEach((token) => {
-            const queryString = token.toString();
-            q.term(queryString, {
-              boost: 100,
-            });
-            q.term(queryString, {
-              wildcard:
-                lunr.Query.wildcard.LEADING | lunr.Query.wildcard.TRAILING,
-              boost: 10,
-            });
-            q.term(queryString, {
-              editDistance: 2,
-            });
+      const allResults = idx.query((q) => {
+        const tokens = lunr.tokenizer(searchQuery.toLowerCase());
+        tokens.forEach((token) => {
+          const queryString = token.toString();
+          q.term(queryString, {
+            boost: 100,
           });
-        })
-        .slice(0, $targetSearchInput.data('offline-search-max-results'));
+          q.term(queryString, {
+            wildcard:
+              lunr.Query.wildcard.LEADING | lunr.Query.wildcard.TRAILING,
+            boost: 10,
+          });
+          q.term(queryString, {
+            editDistance: 2,
+          });
+        });
+      });
+      const results = allResults.slice(
+        0,
+        $targetSearchInput.data('offline-search-max-results')
+      );
 
       //
       // Make result html
       //
 
       const $box = $('<div>').addClass('td-offline-search-results');
+
+      const headerText =
+        allResults.length > results.length
+          ? `Search results (showing ${results.length} of ${allResults.length})`
+          : `Search results (${allResults.length})`;
 
       $box.append(
         $('<div>')
@@ -122,7 +129,7 @@
             marginBottom: '1em',
           })
           .append(
-            $('<span>').text('Search results').css({ fontWeight: 'bold' })
+            $('<span>').text(headerText).css({ fontWeight: 'bold' })
           )
           .append(
             $('<button>')
