@@ -156,6 +156,9 @@ function consent(s) {
   const listeners = {};
   const notice = {
     hidden: true,
+    // consent.js dismisses with the is-leaving class (assets/css/site.css,
+    // consent-out) and arms a scroll listener on window.
+    classList: { add() {}, remove() {} },
     addEventListener: (type, fn) => { (listeners[type] = listeners[type] || []).push(fn); },
     querySelector: () => ({ focus() {} }),
   };
@@ -177,9 +180,12 @@ function consent(s) {
     addEventListener() {},
     dispatchEvent: (ev) => { dispatched.push({ type: ev.type, detail: ev.detail }); },
   };
-  const window = { gtag: function () { gtagCalls.push(Array.from(arguments)); }, location: { reload() {} } };
+  const window = { gtag: function () { gtagCalls.push(Array.from(arguments)); }, location: { reload() {} },
+    addEventListener() {}, removeEventListener() {} };
   class CustomEvent { constructor(type, init) { this.type = type; this.detail = init && init.detail; } }
-  const ctx = vm.createContext({ window, document, localStorage: local, sessionStorage, CustomEvent });
+  // consent.js arms a six-second auto-dismiss timer, so the context needs
+  // the browser's timers too.
+  const ctx = vm.createContext({ window, document, localStorage: local, sessionStorage, CustomEvent, setTimeout, clearTimeout });
   vm.runInContext(fs.readFileSync(CONSENT, "utf8"), ctx);
   if (s.choose) {
     const button = { getAttribute: () => s.choose };
