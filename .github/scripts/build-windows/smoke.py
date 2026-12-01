@@ -300,6 +300,8 @@ def running_from(folder):
         )
     except (OSError, subprocess.TimeoutExpired) as error:
         return type(error).__name__
+    if done.returncode != 0:
+        return f"the query failed (exit {done.returncode & 0xFFFFFFFF:#x})"
     names = [line.strip() for line in done.stdout.splitlines() if re.fullmatch(r"[A-Za-z0-9._-]{1,60}x\d{1,3}", line.strip())]
     return ", ".join(names) or "none"
 
