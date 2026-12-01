@@ -253,6 +253,39 @@ def resident_service(engine, env, root):
     return ran and state
 
 
+def service_state(engine, env, cwd):
+    """The `state` of `service status --json` (a fixed word, or "running"), or "unreadable"; nothing else leaves here."""
+    try:
+        done = subprocess.run(
+            [str(engine), "service", "status", "--json"], env=env, cwd=cwd, capture_output=True, text=True, timeout=TIMEOUT, check=False, stdin=subprocess.DEVNULL
+        )
+        state = json.loads(done.stdout).get("state")
+    except (OSError, subprocess.TimeoutExpired, ValueError):
+        return "unreadable"
+    if isinstance(state, dict) and "running" in state:
+        return "running"
+    return state if state in ("absent", "registered", "stopped") else "unreadable"
+
+
+def service_stop_cycle(engine, env, root):
+    """The sign-in task through its life on the runner's Task Scheduler: install, stop (the task is disabled, so it
+    stays stopped), read as stopped, uninstall. The task starts the real service in the runner's own session, not in
+    the smoke's throwaway folders, so the drain may find nothing to talk to and the stop ends the instance instead;
+    what is proven is the disable, the end and the stopped state."""
+    work = root / "stop-work"
+    work.mkdir(exist_ok=True)
+    results = [run("service install (task registered)", [str(engine), "service", "install", "--json"], env, True, cwd=work)]
+    results.append(run("service stop", [str(engine), "service", "stop", "--json"], env, True, cwd=work))
+    state = service_state(engine, env, work)
+    print(f"smoke: service status says stopped: {'ok' if state == 'stopped' else 'failed (' + state + ')'}")
+    results.append(state == "stopped")
+    results.append(run("service uninstall", [str(engine), "service", "uninstall", "--json"], env, True, cwd=work))
+    gone = service_state(engine, env, work)
+    print(f"smoke: service status says not set up: {'ok' if gone == 'absent' else 'failed (' + gone + ')'}")
+    results.append(gone == "absent")
+    return all(results)
+
+
 def main(installer):
     root = Path(tempfile.mkdtemp(prefix="blowhorn-smoke-"))
     app = root / "app"
@@ -328,6 +361,7 @@ def main(installer):
         results.append(beat)
         results.append(claimed_report_tick(engine, env, root))
         results.append(resident_service(engine, env, root))
+        results.append(service_stop_cycle(engine, env, root))
         # `report`, the one command a Windows pass can run as a job: with no data it writes an empty dashboard into a
         # throwaway folder and opens nothing (--no-open), exiting 0 with a JSON document.
         report_env = dict(env, BLOWHORN_REPORT_ANALYTICS_DIR=str(root / "analytics"), BLOWHORN_REPORT_PROFILE_CACHE_DIR=str(root / "profiles"))
