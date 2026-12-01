@@ -33,7 +33,7 @@ You need:
      "mcpServers": {
        "blowhorn": {
          "type": "http",
-         "url": "https://mcp.blowhorn.ai/mcp",
+         "url": "https://mcp.blowhorn.ai",
          "headers": {
            "Authorization": "Bearer <token>"
          }
