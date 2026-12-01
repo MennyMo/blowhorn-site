@@ -171,9 +171,11 @@ def captured_text(path):
 
 
 def refusal_line(text):
-    """The last two lines of `text` that look like fixed sentences; nothing else of it leaves here."""
-    kept = [line.strip() for line in text.splitlines() if REFUSAL.match(line.strip())]
-    return " | ".join(kept[-2:]) or None
+    """The last three non-empty lines of `text`, every character outside a narrow alphabet shown as '?' and each line
+    cut short, so what leaves here is a sentence's words and nothing else (no quotes, braces or control characters)."""
+    keep = re.compile(r"[^A-Za-z0-9 .,:;()/\\=_-]")
+    lines = [keep.sub("?", line.strip())[:220] for line in text.splitlines() if line.strip()]
+    return " | ".join(lines[-3:]) or None
 
 
 def resident_service(engine, env, root):
