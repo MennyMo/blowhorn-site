@@ -11,7 +11,7 @@
 <ul class="internal-contents">
   {{- range . }}
   <li>
-    <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+    <a href="{{ .RelPermalink }}">{{ if .LinkTitle }}{{ .LinkTitle }}{{ else }}{{ with .File }}{{ .BaseFileName }}{{ end }}{{ end }}</a>
     {{- with .Description }}<span class="internal-contents-desc"> {{ . | markdownify | plainify | truncate 180 }}</span>{{ end }}
     {{- if .IsSection }}{{ partial "internal-contents-list.html" .Pages }}{{ end }}
   </li>
