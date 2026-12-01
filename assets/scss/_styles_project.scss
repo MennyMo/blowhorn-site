@@ -64,6 +64,24 @@
   margin-top: var(--space-4);
 }
 
+.docs-rail-cards-end {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-12);
+}
+
+.docs-rail-cards-end .docs-rail-card {
+  max-width: none;
+  margin-top: 0;
+}
+
+@media (min-width: 768px) {
+  .docs-rail-cards-end {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .docs-rail-card > * {
   margin: 0;
 }
