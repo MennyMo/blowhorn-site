@@ -125,7 +125,13 @@ jobs:
           fi
           set +x
           cd product/desktop
-          output="$(node scripts/release-mac.mjs --prepare-release --version "$VERSION" --yes --skip-checks)"
+          prepare_flags=(--prepare-release --version "$VERSION" --yes --skip-checks)
+          # A hyphenated semver is a prerelease: the updater skips it, and
+          # release-mac.mjs refuses the cut unless --prerelease is passed.
+          if [[ "$VERSION" == *-* ]]; then
+            prepare_flags+=(--prerelease)
+          fi
+          output="$(node scripts/release-mac.mjs "${prepare_flags[@]}")"
           printf '%s\n' "$output"
           ref="$(printf '%s\n' "$output" | awk '/^prepare-release: ok / { for (i = 1; i <= NF; i++) if ($i ~ /^ref=/) { sub(/^ref=/, "", $i); print $i } }')"
           [[ "$ref" =~ ^[0-9a-f]{40}$ ]] || { echo "prepare-release did not print a 40-character commit SHA"; exit 1; }
@@ -193,7 +199,8 @@ jobs:
           set -euo pipefail
           tarball="dist/blowhorn-cli-${VERSION}-macos-universal.tar.gz"
           cli_flags=()
-          if [[ -f "$tarball" && -f "${tarball}.sha256" ]]; then
+          # attach_dmg refuses a CLI tarball on a prerelease; skip the flags.
+          if [[ "$VERSION" != *-* && -f "$tarball" && -f "${tarball}.sha256" ]]; then
             cli_flags=(--cli-tarball "$tarball" --cli-sha256 "${tarball}.sha256")
           fi
           python3 .github/scripts/release-desktop/attach_dmg.py \

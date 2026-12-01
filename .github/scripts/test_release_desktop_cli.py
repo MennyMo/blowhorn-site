@@ -143,9 +143,10 @@ class AttachCliTarballTest(unittest.TestCase):
         )
         self.assertNotIn("cli_tarball", result)
         commands = [args for args, _ in self.uploads]
-        self.assertIn(("release", "edit", "v2.15.0-rc.1", "--repo", "blowhorn-ai/blowhorn-site", "--draft=false"), commands)
+        self.assertIn(("release", "edit", "v2.15.0-rc.1", "--repo", "blowhorn-ai/blowhorn-site", "--draft=false", "--prerelease"), commands)
         site_uploads = " ".join(" ".join(str(part) for part in args) for args, token in self.uploads if token == "site-token")
         self.assertNotIn("blowhorn-cli-", site_uploads)
+
 
 
 class StampCaskTest(unittest.TestCase):
