@@ -3855,6 +3855,13 @@ a.docs-card.platform-card[href$="/facebook/"]::before { background-image: url(".
     from { opacity: 0; transform: translateX(-50%) translateY(8px); }
     to { opacity: 1; transform: translateX(-50%); }
   }
+  /* Dismissal runs the entrance in reverse: the card sinks back down the
+     8px it rose and fades out. */
+  .consent.is-leaving:not([hidden]) { animation: consent-out 200ms ease-in; pointer-events: none; }
+  @keyframes consent-out {
+    from { opacity: 1; transform: translateX(-50%); }
+    to { opacity: 0; transform: translateX(-50%) translateY(8px); }
+  }
 }
 @media (min-width: 480px) {
   .consent { bottom: var(--space-6); width: min(450px, calc(100% - 2 * var(--space-6))); }
