@@ -171,8 +171,9 @@ def captured_text(path):
 
 
 def refusal_line(text):
-    """The first line of `text` that looks like one fixed refusal sentence; nothing else of it leaves here."""
-    return next((line.strip() for line in text.splitlines() if REFUSAL.match(line.strip())), None)
+    """The last two lines of `text` that look like fixed sentences; nothing else of it leaves here."""
+    kept = [line.strip() for line in text.splitlines() if REFUSAL.match(line.strip())]
+    return " | ".join(kept[-2:]) or None
 
 
 def resident_service(engine, env, root):
