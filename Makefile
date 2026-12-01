@@ -326,9 +326,9 @@ preview-internal: site-internal
 validate-html: site-build
 	npx --yes html-validate@$(HTML_VALIDATE_VERSION) "$(BUILD_DIR)/**/*.html"
 
-## Fail if a built page has two H1s, or a breadcrumb that repeats the H1. Run on an already-built directory (public/ after site-build, or public-internal/ after site-internal-build).
+## Fail if a built page has two H1s, or a breadcrumb that repeats the H1. Defaults to public/ (BUILD_DIR is override-locked). Pass HEADINGS_DIR=public-internal after site-internal-build.
 check-docs-headings:
-	python3 .github/scripts/check_docs_headings.py $(BUILD_DIR)
+	python3 .github/scripts/check_docs_headings.py $(or $(HEADINGS_DIR),$(BUILD_DIR))
 
 ## Build for production, then fail if a page, or a stylesheet or script it loads, requests another host.
 check-third-party: site-build
