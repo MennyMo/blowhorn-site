@@ -29,11 +29,9 @@
 {{- end }}
 {{ define "main" -}}
 <div class="page prose docs-page">
-  <h1 class="h1">{{ .Title }}</h1>
-  {{ with .Description -}}
-  <p class="body-lg docs-lead">{{ . | markdownify }}</p>
-  {{ end -}}
-  {{ partial "docs-content.html" . }}
+  {{ partial "docs-page-start.html" . }}
+  {{- $lead := partial "docs-leading-h1.html" . -}}
+  {{ partial "docs-content.html" (dict "page" . "content" $lead.body) }}
   {{- if .Params.contents }}{{ partial "internal-contents.html" . }}{{ end }}
   {{- $files := where .Resources "MediaType.SubType" "ne" "svg+xml" }}
   {{- with .Params.downloads }}{{ $files = $files | append (resources.Match .) }}{{ end }}

@@ -1,0 +1,24 @@
+{{- /* Docs breadcrumb: the ancestor trail only. The current page's title
+  sits in the H1 immediately below, so repeating it here stacked two titles
+  on every docs and internal page. If nothing is left (the section root),
+  the nav is omitted. Overrides Docsy's breadcrumb partial. */ -}}
+{{- $items := slice -}}
+{{- $p := .Parent -}}
+{{- range (seq 32) -}}
+  {{- if or (not $p) $p.IsHome -}}
+    {{- break -}}
+  {{- end -}}
+  {{- $items = $items | append $p -}}
+  {{- $p = $p.Parent -}}
+{{- end -}}
+{{- if $items -}}
+<nav aria-label="breadcrumb" class="td-breadcrumbs">
+  <ol class="breadcrumb">
+    {{- $n := len $items -}}
+    {{- range $i := (seq $n) }}
+    {{- $crumb := index $items (sub $n $i) -}}
+    <li class="breadcrumb-item"><a href="{{ $crumb.RelPermalink }}">{{ $crumb.LinkTitle }}</a></li>
+    {{- end }}
+  </ol>
+</nav>
+{{- end -}}

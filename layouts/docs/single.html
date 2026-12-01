@@ -2,11 +2,9 @@
   repository. Rendered with Blowhorn's shell, brand type, and prev/next. */ -}}
 {{ define "main" -}}
 <div class="prose docs-page">
-  <h1 class="h1">{{ .Title }}</h1>
-  {{ with .Description -}}
-  <p class="body-lg docs-lead">{{ . | markdownify }}</p>
-  {{ end -}}
-  {{ partial "docs-content.html" . }}
+  {{ partial "docs-page-start.html" . }}
+  {{- $lead := partial "docs-leading-h1.html" . -}}
+  {{ partial "docs-content.html" (dict "page" . "content" $lead.body) }}
   <footer class="docs-page-footer">
     <div class="docs-page-meta">
       {{ partial "page-meta-lastmod.html" . -}}

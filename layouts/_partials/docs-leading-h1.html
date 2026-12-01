@@ -1,0 +1,19 @@
+{{- /* The first page-title H1 in a page's rendered Markdown, if it has one,
+  and the body with that heading removed. Docs layouts print a single page
+  title; markdown that also starts with # Title (or puts that heading just
+  after a blockquote or comment, a common internal-docs banner) would
+  otherwise show two. Returns a dict: "text" is the heading's plain text
+  (empty when there is no such H1), "body" is the HTML to render after the
+  layout title, with any preamble (blockquote or comment) kept at the top.
+  Context: the page. */ -}}
+{{- $raw := replaceRE `(?s)^\s+` "" (string .Content) -}}
+{{- $text := "" -}}
+{{- $body := $raw -}}
+{{- $re := `(?s)^((?:<blockquote\b.*?</blockquote>\s*|<!--.*?-->\s*)*)<h1(?:>|\s[^>]*>)(.*?)</h1>\s*` -}}
+{{- $match := findRE $re $raw 1 -}}
+{{- if $match -}}
+  {{- $inner := replaceRE $re `$2` (index $match 0) -}}
+  {{- $text = $inner | plainify | htmlUnescape | strings.TrimSpace -}}
+  {{- $body = replaceRE $re `$1` $raw -}}
+{{- end -}}
+{{- return (dict "text" $text "body" $body) -}}

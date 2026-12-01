@@ -1,11 +1,9 @@
 {{- /* Documentation section pages. */ -}}
 {{ define "main" -}}
 <div class="prose docs-section">
-  <h1 class="h1">{{ .Title }}</h1>
-  {{ with .Description -}}
-  <p class="body-lg docs-lead">{{ . | markdownify }}</p>
-  {{ end -}}
-  {{ partial "docs-content.html" . -}}
+  {{ partial "docs-page-start.html" . }}
+  {{- $lead := partial "docs-leading-h1.html" . -}}
+  {{ partial "docs-content.html" (dict "page" . "content" $lead.body) -}}
   {{- partial "section-index.html" . -}}
 </div>
 

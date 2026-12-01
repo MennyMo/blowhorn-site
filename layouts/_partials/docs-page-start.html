@@ -1,0 +1,10 @@
+{{- /* The single page title and optional lead for a docs or internal page.
+  If the Markdown already starts with an H1, that heading's text is used
+  and docs-content.html is given the rest of the body, so the title is
+  never printed twice. Context: the page. */ -}}
+{{- $lead := partial "docs-leading-h1.html" . -}}
+{{- $title := $lead.text | default (partial "docs-page-title.html" .) -}}
+<h1 class="h1">{{ $title }}</h1>
+{{ with .Description -}}
+<p class="body-lg docs-lead">{{ . | markdownify }}</p>
+{{ end -}}

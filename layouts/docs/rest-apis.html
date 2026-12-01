@@ -12,11 +12,9 @@
 
 {{ define "main" -}}
 <div class="prose docs-page api-page">
-  <h1 class="h1">{{ .Title }}</h1>
-  {{ with .Description -}}
-  <p class="body-lg docs-lead">{{ . | markdownify }}</p>
-  {{ end -}}
-  {{ partial "docs-content.html" . }}
+  {{ partial "docs-page-start.html" . }}
+  {{- $lead := partial "docs-leading-h1.html" . -}}
+  {{ partial "docs-content.html" (dict "page" . "content" $lead.body) }}
   {{ partial "rest-apis/viewer.html" . }}
   <footer class="docs-page-footer">
     <div class="docs-page-meta">

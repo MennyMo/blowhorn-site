@@ -5,9 +5,17 @@
   its own deal from card-deal.html, for the columns its container class
   shows: the start list is a stack, the quadrants and the grid-2 platform
   cards go 1 and 2 across. An unknown container is dealt for 1, 2 and 3
-  across, which also holds at 1 or 2. Context: the page. See DESIGN.md, "Cards". */ -}}
+  across, which also holds at 1 or 2. Context: the page, or a dict with
+  "page" and optional "content" (the HTML to deal; used when the layout has
+  already taken a leading H1 for the page title). See DESIGN.md, "Cards". */ -}}
+{{- $content := "" -}}
+{{- if and (reflect.IsMap .) .page -}}
+  {{- $content = .content | default .page.Content -}}
+{{- else -}}
+  {{- $content = .Content -}}
+{{- end -}}
 {{- $marker := `class="card docs-card` -}}
-{{- $parts := split (string .Content) $marker -}}
+{{- $parts := split (string $content) $marker -}}
 {{- $grids := dict "docs-start-list" "stack" "docs-start" "stack" "docs-quadrants" "docs-quadrants" "platform-cards" "grid-2" -}}
 {{- /* Two grids are dealt by content, not by position: the start list leads
   with the featured Install card on paper and puts the technical platforms

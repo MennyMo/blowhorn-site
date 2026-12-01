@@ -158,6 +158,10 @@ jobs:
           pages="$(find public-internal -name '*.html' | wc -l | tr -d ' ')"
           echo "Built $pages HTML pages."
           make site-internal-catalog-check
+          if ! make check-docs-headings BUILD_DIR=public-internal >/dev/null 2>&1; then
+            echo "::error::The docs heading check failed. Its output is suppressed because this repository is public; reproduce it locally with make site-internal-build && make check-docs-headings BUILD_DIR=public-internal."
+            exit 1
+          fi
           rm -rf .internal-src
 
       - name: Point the internal worker at its D1 databases (signups, fleet stats)

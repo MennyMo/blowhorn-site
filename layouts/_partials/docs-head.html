@@ -6,9 +6,10 @@
 <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {{- partial "theme-head.html" . }}
-    {{- $docTitle := .Params.seo_title | default (printf "%s: %s" .Title site.Title) -}}
+    {{- $pageTitle := partial "docs-page-title.html" . -}}
+    {{- $docTitle := .Params.seo_title | default (printf "%s: %s" $pageTitle site.Title) -}}
     {{- $docDesc := .Description | default .Summary | default site.Params.description -}}
-    <title>{{ if .Params.seo_title }}{{ .Params.seo_title }}{{ else }}{{ .Title }}: {{ site.Title }}{{ end }}</title>
+    <title>{{ if .Params.seo_title }}{{ .Params.seo_title }}{{ else }}{{ $pageTitle }}: {{ site.Title }}{{ end }}</title>
     {{- if eq (getenv "HUGO_PREVIEW") "true" }}
     <meta name="robots" content="noindex, nofollow">
     {{- end }}

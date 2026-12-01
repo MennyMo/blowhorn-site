@@ -1,0 +1,21 @@
+{{- /* The title to show for a docs or internal page. Prefer the front
+  matter title when the page set one. Otherwise use a leading Markdown H1,
+  then the parent folder for README or index files (so the title is not
+  "Readme"), then Hugo's .Title. Context: the page. */ -}}
+{{- $title := .Title -}}
+{{- if not .Params.title -}}
+  {{- $lead := partial "docs-leading-h1.html" . -}}
+  {{- if $lead.text -}}
+    {{- $title = $lead.text -}}
+  {{- else -}}
+    {{- $base := "" -}}
+    {{- with .File }}{{ $base = lower .BaseFileName }}{{ end -}}
+    {{- if or (eq $base "readme") (eq $base "index") (eq $base "_index") -}}
+      {{- with .File -}}
+        {{- $folder := path.Base .Dir -}}
+        {{- if $folder }}{{ $title = $folder }}{{ end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $title -}}
