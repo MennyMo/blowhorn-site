@@ -289,13 +289,17 @@ def service_stop_cycle(engine, env, root):
 def running_from(folder):
     """The names (letters, digits, dots and dashes only) of the processes whose program sits under `folder`, with how
     many of each; what keeps an uninstaller from deleting its files. Nothing else about a process leaves here."""
+    quoted = str(folder).replace("'", "''")
     script = (
-        "Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith($args[0], 'OrdinalIgnoreCase') } "
-        "| ForEach-Object { $_.ProcessName } | Sort-Object | Group-Object | ForEach-Object { '{0}x{1}' -f $_.Name, $_.Count }"
+        "$ErrorActionPreference = 'SilentlyContinue'; "
+        f"$root = '{quoted}'; "
+        "Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith($root, 'OrdinalIgnoreCase') } "
+        "| ForEach-Object { $_.ProcessName } | Sort-Object | Group-Object | ForEach-Object { '{0}x{1}' -f $_.Name, $_.Count }; "
+        "exit 0"
     )
     try:
         done = subprocess.run(
-            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script, str(folder)],
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
             capture_output=True, text=True, timeout=60, check=False, stdin=subprocess.DEVNULL,
         )
     except (OSError, subprocess.TimeoutExpired) as error:
