@@ -55,7 +55,12 @@ class BuildWindowsWorkflowTest(unittest.TestCase):
         self.assertEqual(script.count("done.stderr"), script.count("handover_line(done.stderr)") + script.count("panic_lines(done.stderr)"))
         self.assertIn("PANIC_AT", script)
         self.assertIn("PANIC_WHY", script)
-        self.assertEqual(script.count("done.stdout"), script.count("handover_line(done.stdout)") + script.count("json.loads(done.stdout)"))
+        # The one other reader is `running_from`, which keeps only lines matching a strict process-name-and-count pattern.
+        self.assertEqual(
+            script.count("done.stdout"),
+            script.count("handover_line(done.stdout)") + script.count("json.loads(done.stdout)") + script.count("in done.stdout.splitlines() if re.fullmatch("),
+        )
+        self.assertIn('re.fullmatch(r"[A-Za-z0-9._-]{1,60}x\\d{1,3}"', script)
         self.assertNotIn("print(done", script)
 
     def test_build_output_goes_to_a_log_never_printed(self):

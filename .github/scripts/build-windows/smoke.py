@@ -286,6 +286,24 @@ def service_stop_cycle(engine, env, root):
     return all(results)
 
 
+def running_from(folder):
+    """The names (letters, digits, dots and dashes only) of the processes whose program sits under `folder`, with how
+    many of each; what keeps an uninstaller from deleting its files. Nothing else about a process leaves here."""
+    script = (
+        "Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith($args[0], 'OrdinalIgnoreCase') } "
+        "| ForEach-Object { $_.ProcessName } | Sort-Object | Group-Object | ForEach-Object { '{0}x{1}' -f $_.Name, $_.Count }"
+    )
+    try:
+        done = subprocess.run(
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script, str(folder)],
+            capture_output=True, text=True, timeout=60, check=False, stdin=subprocess.DEVNULL,
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return type(error).__name__
+    names = [line.strip() for line in done.stdout.splitlines() if re.fullmatch(r"[A-Za-z0-9._-]{1,60}x\d{1,3}", line.strip())]
+    return ", ".join(names) or "none"
+
+
 def main(installer):
     root = Path(tempfile.mkdtemp(prefix="blowhorn-smoke-"))
     app = root / "app"
@@ -380,6 +398,7 @@ def main(installer):
         print("smoke: uninstall: failed")
         results.append(False)
     else:
+        print(f"smoke: processes still running from the install folder: {running_from(app)}")
         results.append(run("uninstall", [str(uninstaller), "/S", f"_?={app}"], env))
     failed = results.count(False)
     print(f"smoke: {len(results) - failed} ok, {failed} failed")
