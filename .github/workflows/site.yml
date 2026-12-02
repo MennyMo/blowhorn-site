@@ -65,7 +65,7 @@ jobs:
         run: |
           if [ "$EVENT" != "pull_request" ]; then echo "build=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           files=$(git diff --name-only "$BASE...$HEAD")
-          if grep -Eq '^(content|assets|layouts|data|static|config|i18n|archetypes|themes|api|schemas)/|^(hugo\.|package|npm-shrinkwrap|\.npmrc|\.nvmrc|go\.|postcss\.config|Makefile)|^\.github/(build/|workflows/(site|build-site-preview|deploy-site-preview)\.yml)|^\.github/scripts/(check|test_check|check-)' <<<"$files"; then
+          if grep -Eq '^(content|assets|layouts|data|static|config|i18n|archetypes|themes|api|schemas)/|^(hugo\.|package|npm-shrinkwrap|\.htmlvalidate\.|\.npmrc|\.nvmrc|go\.|postcss\.config|Makefile)|^\.github/(build/|workflows/(site|build-site-preview|deploy-site-preview)\.yml)|^\.github/scripts/(check|test_check|check-)' <<<"$files"; then
             echo "build=true" >> "$GITHUB_OUTPUT"
           else
             echo "build=false" >> "$GITHUB_OUTPUT"
