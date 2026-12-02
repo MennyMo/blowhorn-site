@@ -244,9 +244,12 @@ jobs:
           python3 .github/scripts/build-windows/smoke.py "${installers[0]}"
 
       # Installed Google Chrome on a throwaway profile with the unpacked extension: the host registration
-      # by the app itself, the service task, the window, Chrome starting the host, and the uninstaller's
-      # cleanup. Fixed labels only, never a website or a sign-in.
+      # by the app itself, the service task, the window, Chrome starting the host, the engine's chrome
+      # commands, and the uninstaller's cleanup. Fixed labels only, never a website or a sign-in.
+      # Its own install in its own folder: it runs whatever the engine smoke above said, so a failure
+      # there never hides what Chrome shows (the job still fails for either).
       - name: Chrome, the app and the uninstaller
+        if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
           shopt -s nullglob

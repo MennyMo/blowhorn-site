@@ -46,6 +46,11 @@ class BuildWindowsWorkflowTest(unittest.TestCase):
         for forbidden in ("secrets.", "checkout-product", "DMG_SOURCE_TOKEN", "WINDOWS_PREVIEW"):
             self.assertNotIn(forbidden, text)
 
+    def test_the_chrome_lab_runs_whatever_the_engine_smoke_said(self):
+        steps = {step.get("name"): step for step in self.doc["jobs"]["smoke-windows"]["steps"]}
+        self.assertEqual(steps["Chrome, the app and the uninstaller"].get("if"), "${{ !cancelled() }}")
+        self.assertNotIn("if", steps["Install, run the engine, uninstall"])
+
     def test_the_smoke_script_prints_labels_never_program_output(self):
         script = (WORKFLOW.parents[1] / "scripts" / "build-windows" / "smoke.py").read_text()
         self.assertIn("capture_output=True", script)
