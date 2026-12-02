@@ -92,6 +92,11 @@ on:
         description: "adhoc or developer-id"
         required: true
         type: string
+      skip_all_checks:
+        description: "Skip the onboarding walk and packaged smoke (signing, notarization and the DMG integrity gates still run)"
+        required: false
+        type: boolean
+        default: false
     secrets:
       DMG_SOURCE_TOKEN:
         required: true
@@ -286,3 +291,4 @@ jobs:
           ref: ${{ needs.validate.outputs.ref }}
           version: ${{ needs.validate.outputs.version }}
           mode: developer-id
+          skip_all_checks: ${{ inputs.skip_all_checks }}

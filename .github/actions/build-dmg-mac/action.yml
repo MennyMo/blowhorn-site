@@ -7,6 +7,10 @@ inputs:
     required: true
   mode:
     required: true
+  skip_all_checks:
+    description: "true: release-mac.mjs --skip-all-checks (no onboarding walk or packaged smoke; signing, notarization and the DMG integrity gates still run)"
+    required: false
+    default: "false"
 runs:
   using: composite
   steps:
@@ -161,6 +165,7 @@ runs:
         BLOWHORN_BUILD_CLEANUP: "1"
         BUILD_VERSION: ${{ inputs.version }}
         BUILD_MODE: ${{ inputs.mode }}
+        SKIP_ALL_CHECKS: ${{ inputs.skip_all_checks }}
       run: |
         set +x
         set -euo pipefail
@@ -187,11 +192,14 @@ runs:
         # 100 minutes leaves the 120-minute job room for setup, staging and
         # keychain teardown, so a hung build reports its last phase instead of
         # being cut off by the job timeout.
+        extra_args=()
+        if [[ "$SKIP_ALL_CHECKS" == "true" ]]; then extra_args+=(--skip-all-checks); fi
         python3 .github/scripts/build-dmg/run_build.py \
           --product product \
           --log "$RUNNER_TEMP/build-dmg/build.log" \
           --version "$BUILD_VERSION" \
           --mode "$BUILD_MODE" \
+          ${extra_args[@]+"${extra_args[@]}"} \
           --timeout-minutes 100
 
     - name: Stage the DMG and the manifest

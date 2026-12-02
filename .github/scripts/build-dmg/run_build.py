@@ -50,6 +50,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--version", required=True)
     parser.add_argument("--mode", required=True, choices=("adhoc", "developer-id"))
     parser.add_argument("--timeout-minutes", type=float, default=100.0)
+    parser.add_argument(
+        "--skip-all-checks",
+        action="store_true",
+        help="pass --skip-all-checks to release-mac.mjs: no onboarding walk or packaged smoke; signing, notarization, stapling and the DMG integrity gates still run",
+    )
     args = parser.parse_args(argv)
 
     product = args.product.resolve()
@@ -67,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
         "--build-dmg-only",
         "--version",
         args.version,
-        "--skip-checks",
+        "--skip-all-checks" if args.skip_all_checks else "--skip-checks",
     ]
     print(f"build-dmg: starting ({args.mode})", flush=True)
     status, elapsed, timed_out = timed_run.run_logged(
