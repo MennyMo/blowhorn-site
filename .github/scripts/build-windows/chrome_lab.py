@@ -25,7 +25,6 @@ Usage: chrome_lab.py <installer.exe>
 """
 
 import json
-import msvcrt
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import os
@@ -85,6 +84,8 @@ class Pipe:
     def __init__(self, argv):
         to_chrome_r, self.to_chrome_w = os.pipe()
         self.from_chrome_r, from_chrome_w = os.pipe()
+        import msvcrt  # Windows only; imported here so the module's pure parts load anywhere for their tests
+
         theirs = [msvcrt.get_osfhandle(to_chrome_r), msvcrt.get_osfhandle(from_chrome_w)]
         for handle in theirs:
             os.set_handle_inheritable(handle, True)
