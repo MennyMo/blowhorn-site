@@ -1509,7 +1509,7 @@ html[data-hero-art="fan"] .platforms-fan { display: none; }
   padding-block: 0.2rem;
   font-size: 0.8rem;
   line-height: 1;
-  color: #CCCCCC;
+  color: #FFFFFF;
   text-decoration: none;
 }
 .status-link:hover { color: var(--teal-bright); text-decoration: none; }
