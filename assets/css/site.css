@@ -4169,3 +4169,76 @@ a.docs-card.platform-card[href$="/facebook/"]::before { background-image: url(".
   transform: translateY(-75%) rotate(45deg);
   pointer-events: none;
 }
+
+/* Pagefind Cmd/Ctrl+K search modal (#922) */
+.pagefind-modal[hidden] { display: none; }
+.pagefind-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 8vh 1rem 2rem;
+}
+.pagefind-modal__backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+}
+.pagefind-modal__dialog {
+  position: relative;
+  width: min(680px, 100%);
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg, #ffffff);
+  color: var(--ink, #111827);
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.14));
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+.pagefind-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border, rgba(15, 23, 42, 0.12));
+}
+.pagefind-modal__title {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.pagefind-modal__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.pagefind-modal__kbd {
+  font-size: 0.75rem;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.2));
+  opacity: 0.75;
+}
+.pagefind-modal__close {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+}
+.pagefind-modal__body {
+  padding: 1rem;
+  overflow-y: auto;
+}
+.pagefind-modal__error {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
