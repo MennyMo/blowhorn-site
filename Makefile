@@ -324,7 +324,7 @@ preview-internal: site-internal
 
 ## Build for production, then run html-validate on every page.
 validate-html: site-build
-	npx --yes html-validate@$(HTML_VALIDATE_VERSION) "$(BUILD_DIR)/**/*.html"
+	npx --no-install html-validate "$(BUILD_DIR)/**/*.html"
 
 ## Fail if a built page has two H1s, or a breadcrumb that repeats the H1. Defaults to public/ (BUILD_DIR is override-locked). Pass HEADINGS_DIR=public-internal after site-internal-build.
 check-docs-headings:
@@ -344,27 +344,27 @@ check-urls: site-build
 ## check_action_examples.py also requires every supported YAML action to have an example.
 ## check_action_matrix.py --source checks action groups, matrix exceptions and platform order.
 check-schemas:
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/hero.schema.json -d data/hero.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/machines.schema.json -d data/machines.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/home_ai.schema.json -d data/home_ai.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/posture.schema.json -d data/posture.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/roles.schema.json -r schemas/defs/cast-page.schema.json -d data/roles.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/use_cases.schema.json -r schemas/defs/cast-page.schema.json -d data/use_cases.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/solutions.schema.json -r schemas/defs/cast-page.schema.json -d data/solutions.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/themes.schema.json -d data/themes.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/integrations.schema.json -d data/integrations.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/hero_demo.schema.json -d data/hero_demo.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -r schemas/event_feed_page.schema.json -s schemas/activity_feed.examples.schema.json -d data/activity_feed.examples.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/actions.schema.json -d data/actions.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/action_examples.schema.json -d data/action_examples.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/tells.schema.json -d data/tells.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/support.schema.json -d data/support.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/social_links.schema.json -d data/social_links.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/docs_events.schema.json -r schemas/defs/docs-event.schema.json -d data/docs_events.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/internal_access.schema.json -d internal-worker/access.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/bookmarklet.schema.json -d data/bookmarklet.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/platform_page.schema.json -d data/platform_pages.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/download.schema.json -d data/download.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/hero.schema.json -d data/hero.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/machines.schema.json -d data/machines.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/home_ai.schema.json -d data/home_ai.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/posture.schema.json -d data/posture.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/roles.schema.json -r schemas/defs/cast-page.schema.json -d data/roles.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/use_cases.schema.json -r schemas/defs/cast-page.schema.json -d data/use_cases.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/solutions.schema.json -r schemas/defs/cast-page.schema.json -d data/solutions.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/themes.schema.json -d data/themes.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/integrations.schema.json -d data/integrations.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/hero_demo.schema.json -d data/hero_demo.json
+	npx --no-install ajv-cli validate --strict=false -r schemas/event_feed_page.schema.json -s schemas/activity_feed.examples.schema.json -d data/activity_feed.examples.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/actions.schema.json -d data/actions.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/action_examples.schema.json -d data/action_examples.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/tells.schema.json -d data/tells.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/support.schema.json -d data/support.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/social_links.schema.json -d data/social_links.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/docs_events.schema.json -r schemas/defs/docs-event.schema.json -d data/docs_events.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/internal_access.schema.json -d internal-worker/access.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/bookmarklet.schema.json -d data/bookmarklet.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/platform_page.schema.json -d data/platform_pages.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/download.schema.json -d data/download.json
 	python3 .github/scripts/check_action_examples.py
 	python3 .github/scripts/check_bookmarklet.py
 	python3 .github/scripts/check_action_matrix.py --source
@@ -496,9 +496,34 @@ pr-guards: pr-docs-sync pr-emdash
 ## Lint this repo's GitHub Actions workflows with actionlint.
 workflow-check:
 ifeq ($(ACTIONLINT),)
-	@test -x $(ACTIONLINT_DIR)/actionlint || (mkdir -p $(ACTIONLINT_DIR) && cd $(ACTIONLINT_DIR) && \
-		curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v$(ACTIONLINT_VERSION)/scripts/download-actionlint.bash | \
-		TAR_OPTIONS="--no-same-owner" bash -s -- $(ACTIONLINT_VERSION) .)
+	@if [ ! -x "$(ACTIONLINT_DIR)/actionlint" ]; then \
+		set -e; \
+		os=$$(uname -s | tr '[:upper:]' '[:lower:]'); \
+		arch=$$(uname -m); \
+		case "$$arch" in \
+			x86_64|amd64) arch=amd64 ;; \
+			arm64|aarch64) arch=arm64 ;; \
+			*) echo "Unsupported arch: $$arch" >&2; exit 1 ;; \
+		esac; \
+		case "$${os}_$${arch}" in \
+			linux_amd64) sha=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8 ;; \
+			linux_arm64) sha=325e971b6ba9bfa504672e29be93c24981eeb1c07576d730e9f7c8805afff0c6 ;; \
+			darwin_amd64) sha=5b44c3bc2255115c9b69e30efc0fecdf498fdb63c5d58e17084fd5f16324c644 ;; \
+			darwin_arm64) sha=aba9ced2dee8d27fecca3dc7feb1a7f9a52caefa1eb46f3271ea66b6e0e6953f ;; \
+			*) echo "Unsupported platform: $${os}_$${arch}" >&2; exit 1 ;; \
+		esac; \
+		tarball="actionlint_$(ACTIONLINT_VERSION)_$${os}_$${arch}.tar.gz"; \
+		url="https://github.com/rhysd/actionlint/releases/download/v$(ACTIONLINT_VERSION)/$$tarball"; \
+		mkdir -p "$(ACTIONLINT_DIR)"; \
+		curl -fsSL "$$url" -o "$(ACTIONLINT_DIR)/$$tarball"; \
+		if command -v sha256sum >/dev/null 2>&1; then \
+			echo "$$sha  $(ACTIONLINT_DIR)/$$tarball" | sha256sum -c -; \
+		else \
+			echo "$$sha  $(ACTIONLINT_DIR)/$$tarball" | shasum -a 256 -c -; \
+		fi; \
+		tar -xzf "$(ACTIONLINT_DIR)/$$tarball" --no-same-owner -C "$(ACTIONLINT_DIR)" actionlint; \
+		rm -f "$(ACTIONLINT_DIR)/$$tarball"; \
+	fi
 	$(ACTIONLINT_DIR)/actionlint -color $(WORKFLOWS)
 else
 	$(ACTIONLINT) -color $(WORKFLOWS)
