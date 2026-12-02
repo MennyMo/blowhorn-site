@@ -34,6 +34,11 @@ on:
         required: false
         type: string
         default: ""
+      product_ref:
+        description: "Product branch to cut from: master (default) or a maintenance line such as release/2.19.x"
+        required: false
+        type: string
+        default: "master"
 
 run-name: Cut desktop ${{ inputs.site_tag }}
 
@@ -76,17 +81,20 @@ jobs:
         env:
           IN_VERSION: ${{ inputs.version }}
           IN_SITE_TAG: ${{ inputs.site_tag }}
+          IN_PRODUCT_REF: ${{ inputs.product_ref }}
         run: |
           set -euo pipefail
+          # Only master or a maintenance line branch; never an arbitrary ref.
+          [[ "$IN_PRODUCT_REF" =~ ^(master|release/[0-9]+\.[0-9]+\.x)$ ]] || { echo "product_ref must be master or release/X.Y.x, got $IN_PRODUCT_REF"; exit 1; }
           python3 .github/scripts/release-desktop/parse_release.py --tag "$IN_SITE_TAG" --output "$GITHUB_OUTPUT"
           expected="${IN_SITE_TAG#v}"
           test "$IN_VERSION" = "$expected" || { echo "version $IN_VERSION does not match site tag $IN_SITE_TAG"; exit 1; }
 
-      - name: Check out the product on master (write token)
+      - name: Check out the product on the release branch (write token)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: blowhorn-ai/blowhorn
-          ref: master
+          ref: ${{ inputs.product_ref || 'master' }}
           token: ${{ secrets.BLOWHORN_RELEASE_TOKEN }}
           path: product
           persist-credentials: true
@@ -130,6 +138,8 @@ jobs:
           GH_PROMPT: "never"
           PUBLISHER: ${{ inputs.publisher }}
           VERSION: ${{ inputs.version }}
+          # release-mac.mjs fetches, compares and lands the bump on this branch.
+          BLOWHORN_RELEASE_BRANCH: ${{ inputs.product_ref || 'master' }}
         run: |
           set -euo pipefail
           if [[ -z "${GH_TOKEN:-}" ]]; then
