@@ -7,7 +7,9 @@ is a fixed made-up one. The product's own contract suite replays the same answer
 """
 
 import json
+import re
 import threading
+from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROUTES = json.loads(r'''
@@ -255,6 +257,24 @@ CONNECTION = {
     "organizationId": "11111111-1111-4111-8111-111111111111",
 }
 ORGANIZATION = "11111111-1111-4111-8111-111111111111"
+
+# The contract suite's `{now_minus_<n>d[_<h>h]}` placeholders, filled when an answer is sent as the suite fills them
+# (that instant, UTC, to the second). An unfilled one is not a timestamp: an engine that reads run events typed
+# refuses it, and the tick ends as if the store were down.
+NOW_MINUS = re.compile(r"\{now_minus_(\d+)d(?:_(\d+)h)?\}")
+
+
+def filled(text, now=None):
+    """`text` with every `{now_minus_...}` placeholder replaced by its instant before `now` (the current time)."""
+    now = now or datetime.now(timezone.utc)
+
+    def instant(match):
+        before = timedelta(days=int(match.group(1)), hours=int(match.group(2) or 0))
+        return (now - before).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    return NOW_MINUS.sub(instant, text)
+
+
 RELEASE = "/api/claims/c1a10000-0000-4000-8000-000000000004/release"
 
 
@@ -281,7 +301,7 @@ class Stand:
                     self.send_header("Content-Length", "0")
                     self.end_headers()
                     return
-                data = json.dumps(route["json"]).encode()
+                data = filled(json.dumps(route["json"])).encode()
                 self.send_response(route["status"])
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(data)))
