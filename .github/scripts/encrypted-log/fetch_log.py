@@ -15,7 +15,7 @@ reads it, through `age -d -i KEY`.
 
 Usage: fetch_log.py --kind product-ci|build-dmg --name NAME --run RUN_ID --key FILE
                     [--attempt N] [--repo OWNER/NAME]
-       (NAME is a suite, desktop|rust, or a Build DMG job, signed|adhoc)
+       (NAME is a suite, desktop|rust|windows, or a Build DMG job, signed|adhoc)
 Exit status: 0 with the decrypted file's path printed, 2 on a refused
 request (no key, bad run id or name, missing tool), 1 when a download or
 decryption fails.

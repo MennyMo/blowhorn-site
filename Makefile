@@ -110,7 +110,7 @@ include .github/build/Makefile.show-help.mk
 #                      The steps of publish-blowhorn-axi.yml (see docs/distribution.md).
 #   product-ci         Run one suite of the private product repo's CI, printing
 #                      only results and failing test ids:
-#                      make product-ci SUITE=desktop|rust.
+#                      make product-ci SUITE=desktop|rust|windows.
 #   product-ci-log     Download and decrypt a failed suite's encrypted log:
 #                      make product-ci-log RUN=<run id> SUITE=<suite>
 #                      (see docs/distribution.md).
@@ -570,21 +570,21 @@ cloud-auth-smoke:
 ## product-ci.yml runs this).
 ## A failed suite's log is also encrypted with age into PRODUCT_CI_ENCRYPTED_DIR, which the
 ## workflow uploads (the ciphertext only; read it with product-ci-log):
-## make product-ci SUITE=desktop|rust PRODUCT_DIR=<blowhorn checkout> [PRODUCT_CI_LOG=<file>]
+## make product-ci SUITE=desktop|rust|windows PRODUCT_DIR=<blowhorn checkout> [PRODUCT_CI_LOG=<file>]
 PRODUCT_DIR ?= product
 PRODUCT_CI_LOG ?= $(or $(RUNNER_TEMP),/tmp)/product-ci/$(SUITE).log
 PRODUCT_CI_ENCRYPTED_DIR ?= $(or $(RUNNER_TEMP),/tmp)/product-ci-encrypted
 product-ci:
-	@test -n "$(SUITE)" || (echo "usage: make product-ci SUITE=desktop|rust PRODUCT_DIR=<checkout>"; exit 1)
+	@test -n "$(SUITE)" || (echo "usage: make product-ci SUITE=desktop|rust|windows PRODUCT_DIR=<checkout>"; exit 1)
 	python3 .github/scripts/product-ci/run.py $(SUITE) --product "$(PRODUCT_DIR)" --log "$(PRODUCT_CI_LOG)" \
 		--encrypted-dir "$(PRODUCT_CI_ENCRYPTED_DIR)"
 
 ## Download a failed Product CI suite's encrypted log and decrypt it into a new temporary directory
 ## outside the repository; prints the file's path, never its contents. Needs gh, age and the private key:
-## make product-ci-log RUN=<run id> SUITE=desktop|rust [KEY=<age identity file>] [ATTEMPT=<n>]
+## make product-ci-log RUN=<run id> SUITE=desktop|rust|windows [KEY=<age identity file>] [ATTEMPT=<n>]
 CI_LOG_KEY ?= $(HOME)/.config/blowhorn/ci-log.agekey
 product-ci-log:
-	@test -n "$(RUN)" -a -n "$(SUITE)" || (echo "usage: make product-ci-log RUN=<run id> SUITE=desktop|rust [KEY=<age identity file>] [ATTEMPT=<n>]"; exit 1)
+	@test -n "$(RUN)" -a -n "$(SUITE)" || (echo "usage: make product-ci-log RUN=<run id> SUITE=desktop|rust|windows [KEY=<age identity file>] [ATTEMPT=<n>]"; exit 1)
 	@python3 .github/scripts/encrypted-log/fetch_log.py --kind product-ci --name "$(SUITE)" --run "$(RUN)" \
 		--key "$(or $(KEY),$(CI_LOG_KEY))" $(if $(ATTEMPT),--attempt "$(ATTEMPT)")
 
