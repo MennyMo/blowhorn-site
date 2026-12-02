@@ -53,6 +53,25 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
+      # A pull request that touches nothing the site build reads skips the Hugo build and
+      # its checks below; lint and the script tests still run. Push to master and manual runs
+      # always build. Keep the pattern in step with build-site-preview.yml's paths.
+      - name: Does this change affect the site build?
+        id: site
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then echo "build=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          files=$(git diff --name-only "$BASE...$HEAD")
+          if grep -Eq '^(content|assets|layouts|data|static|config|i18n|archetypes|themes|api|schemas)/|^(hugo\.|package|npm-shrinkwrap|\.npmrc|\.nvmrc|go\.|postcss\.config|Makefile)|^\.github/(build/|workflows/(site|build-site-preview|deploy-site-preview)\.yml)|^\.github/scripts/(check|test_check|check-)' <<<"$files"; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            echo "No site-build input changed: skipping the Hugo build and site checks."
+          fi
+
       - name: Install dependencies
         run: make setup-ci
 
@@ -67,11 +86,13 @@ jobs:
       # validate-html, check-links, check-third-party, check-urls, check-no-internal,
       # check-theme, check-platform-docs and check-action-matrix.
       - name: Build and check site
+        if: steps.site.outputs.build == 'true'
         run: make site-check
 
       # Belt and braces: site-check runs this too. The public deploy must never
       # carry the /internal/ segment (see docs/deploy.md, "Internal section").
       - name: Fail if the public build contains /internal/
+        if: steps.site.outputs.build == 'true'
         run: .github/scripts/check-no-internal.sh public
 
       - name: Upload production build
