@@ -200,7 +200,7 @@ jobs:
   linux-green:
     name: Linux gates
     needs: [validate, reuse-gates]
-    if: ${{ !cancelled() && needs.validate.result == 'success' && needs.reuse-gates.outputs.reuse != 'true' }}
+    if: ${{ !cancelled() && needs.validate.result == 'success' && needs.reuse-gates.outputs.reuse != 'true' && !inputs.skip_all_checks }}
     uses: ./.github/workflows/product-ci.yml
     with:
       ref: ${{ needs.validate.outputs.ref }}
