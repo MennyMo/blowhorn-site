@@ -12,7 +12,7 @@ or newer and Google Chrome 142 or newer.
 |---|---|---|
 | macOS | 13 or newer, Apple silicon or Intel (one universal build) | The desktop build declares the floor (`minimumSystemVersion` 13.0). Guided setup does not check the macOS version |
 | Google Chrome | 142 or newer, the real Google Chrome (not Chromium, not Chrome for Testing), installed, opened once, and signed in | Guided setup, before the welcome; `blowhorn chrome status` |
-| Engine | Bundled in the app, with its own Python; nothing to install | Setup, "Blowhorn folder" and "helper tools" rows |
+| Engine | Bundled in the app; nothing to install | Setup, "Blowhorn folder" and "helper tools" rows |
 | Account | A Blowhorn account your profile belongs to | Setup, "organization connection" row; `blowhorn store` |
 | Background runs | The background service, registered from the app | Setup, "this computer on duty" row |
 
@@ -105,10 +105,12 @@ anything; how Blowhorn finds Chrome is in the
 [Chrome reference](/docs/reference/chrome/#requirements). Tested versions and the
 protocol pin are in the matrix above.
 
-The app carries its engine and Python, so your computer needs no git and no
-Python. A contributor running the engine from a checkout instead needs
+The app carries its engine, so your computer needs no git, no Python and no
+Rust. A contributor running the engine from a checkout instead needs
 Python 3.14, the floor `tools/install.sh` enforces and the only supported
-version. Either way the Setup screen checks the engine, so a broken engine
+version, and the Rust toolchain the checkout pins (through
+[rustup](https://rustup.rs)), which `tools/install.sh` uses to build the
+`blowhorn` command. Either way the Setup screen checks the engine, so a broken engine
 or interpreter shows up there first, not mid-run.
 
 Network access to your account is required for the content queue, the schedule, profiles, and run history. Your account keeps those in sync; your computer holds the app, the engine, and your Chrome sessions.
@@ -136,35 +138,35 @@ What each public command needs, and which engine answers it:
 | `analytics activities` | - | - | - | yes | yes | - | rust | yes | ro | - | yes |
 | `analytics activity` | - | - | - | yes | yes | - | rust | yes | ro | - | yes |
 | `analytics history` | - | - | - | yes | yes | - | rust | yes | ro | - | yes |
-| `analytics import-exports` | - | - | - | yes | yes | - | rust | yes | destructive | - | yes |
+| `analytics import-exports` | - | - | - | yes | yes | - | rust | no | destructive | - | yes |
 | `analytics operations` | - | - | - | yes | yes | - | rust | yes | ro | - | yes |
 | `analytics pages` | - | - | - | yes | yes | - | rust | yes | destructive | - | yes |
 | `auth anonymous-usage-stats` | - | - | - | - | yes | - | rust | yes | destructive | - | yes |
 | `auth login` | - | - | - | - | yes | - | rust | yes | destructive | - | yes |
 | `auth logout` | - | - | - | - | yes | - | rust | yes | hidden | - | yes |
 | `auth share-activity-publicly` | - | - | - | - | yes | - | rust | yes | destructive | - | yes |
-| `auth sign-up` | - | - | - | - | yes | - | rust | yes | hidden | - | yes |
+| `auth sign-up` | - | - | - | - | yes | - | rust | no | hidden | - | yes |
 | `auth status` | - | - | - | - | yes | - | rust | yes | ro | - | yes |
 | `auth switch-organization` | - | - | - | - | yes | - | rust | yes | destructive | - | yes |
 | `chrome active-tab` | - | - | - | - | yes | - | rust | no | ro | - | yes |
-| `chrome attach-chrome` | - | - | yes | - | yes | - | rust | yes | destructive | - | yes |
+| `chrome attach-chrome` | - | - | yes | - | yes | - | rust | no | destructive | - | yes |
 | `chrome confirm` | - | - | - | yes | yes | - | rust | no | destructive | - | yes |
-| `chrome create-profile` | - | - | - | - | - | - | rust | yes | write | - | yes |
+| `chrome create-profile` | - | - | - | - | - | - | rust | no | write | - | yes |
 | `chrome discover` | - | - | - | yes | yes | - | rust | no | destructive | - | yes |
 | `chrome extension-enable` | - | - | yes | - | - | - | rust | no | write | - | yes |
 | `chrome extension-install` | - | - | yes | - | yes | - | rust | yes | destructive | - | yes |
-| `chrome extension-mode` | - | - | - | - | yes | - | rust | yes | destructive | - | yes |
-| `chrome extension-status` | - | - | yes | yes | yes | - | rust | no | ro | - | yes |
-| `chrome map` | - | - | - | - | yes | - | rust | yes | destructive | - | yes |
-| `chrome open` | - | - | - | - | - | - | rust | yes | write | - | yes |
+| `chrome extension-mode` | - | - | - | - | yes | - | rust | no | destructive | - | yes |
+| `chrome extension-status` | - | - | - | - | yes | - | rust | no | ro | - | yes |
+| `chrome map` | - | - | - | - | yes | - | rust | no | destructive | - | yes |
+| `chrome open` | - | - | - | - | - | - | rust | no | write | - | yes |
 | `chrome open-profile` | - | - | - | - | - | - | rust | no | write | - | yes |
-| `chrome profiles` | - | - | - | - | - | - | rust | yes | ro | - | yes |
-| `chrome remember` | - | - | - | - | - | - | rust | yes | write | - | yes |
-| `chrome spaces-setup` | - | - | yes | - | - | - | rust | yes | write | - | yes |
-| `chrome status` | - | - | - | - | - | - | rust | yes | ro | - | yes |
-| `chrome suggest` | - | - | - | - | - | - | rust | yes | ro | - | yes |
-| `chrome unmap` | - | - | - | - | - | - | rust | yes | destructive | - | yes |
-| `classify-url` | - | - | - | - | - | - | rust | yes | ro | - | yes |
+| `chrome profiles` | - | - | - | - | - | - | rust | no | ro | - | yes |
+| `chrome remember` | - | - | - | - | - | - | rust | no | write | - | yes |
+| `chrome spaces-setup` | - | - | yes | - | - | - | rust | no | write | - | yes |
+| `chrome status` | - | - | - | - | - | - | rust | no | ro | - | yes |
+| `chrome suggest` | - | - | - | - | - | - | rust | no | ro | - | yes |
+| `chrome unmap` | - | - | - | - | - | - | rust | no | destructive | - | yes |
+| `classify-url` | - | - | - | - | - | - | rust | no | ro | - | yes |
 | `comment` | >=142, branded | >=1.23.1 | yes | yes | yes | yes | rust, part | no | write | yes | - |
 | `config get` | - | - | - | - | - | - | rust | yes | ro | - | yes |
 | `config path` | - | - | - | - | - | - | rust | yes | ro | - | yes |
@@ -177,42 +179,42 @@ What each public command needs, and which engine answers it:
 | `content posts` | - | - | - | yes | yes | - | rust | yes | ro | - | yes |
 | `content upsert` | - | - | - | yes | yes | - | rust | yes | destructive | - | yes |
 | `desktop activity-kinds` | - | - | - | yes | yes | - | rust | yes | ro | - | yes |
-| `desktop build` | - | - | - | - | - | - | rust | yes | hidden | - | yes |
-| `desktop install` | - | - | - | - | - | - | rust | yes | hidden | - | yes |
-| `desktop start` | - | - | - | - | - | - | rust | yes | destructive | - | yes |
-| `desktop status` | - | - | - | - | - | - | rust | yes | ro | - | yes |
-| `diagnostics bundle` | - | - | - | - | - | - | rust, part | part | write | - | yes |
-| `diagnostics bundle-preview` | - | - | - | - | - | - | rust | yes | ro | - | yes |
-| `diagnostics case-prepare` | - | - | - | - | yes | - | rust | yes | write | - | yes |
-| `diagnostics case-send` | - | - | - | - | yes | - | rust | yes | write | - | yes |
+| `desktop build` | - | - | - | - | - | - | rust | no | hidden | - | yes |
+| `desktop install` | - | - | - | - | - | - | rust | no | hidden | - | yes |
+| `desktop start` | - | - | - | - | - | - | rust | no | destructive | - | yes |
+| `desktop status` | - | - | - | - | - | - | rust | no | ro | - | yes |
+| `diagnostics bundle` | - | - | - | - | - | - | rust | yes | write | - | yes |
+| `diagnostics bundle-preview` | - | - | - | - | - | - | rust | no | ro | - | yes |
+| `diagnostics case-prepare` | - | - | - | - | yes | - | rust | no | write | - | yes |
+| `diagnostics case-send` | - | - | - | - | yes | - | rust | no | write | - | yes |
 | `find` | - | - | - | yes | yes | yes | rust | no | write | - | - |
 | `follow` | >=142, branded | >=1.23.1 | yes | yes | yes | yes | rust, part | no | write | yes | - |
-| `github squatters` | - | - | - | - | yes | yes | rust | yes | destructive | - | - |
+| `github squatters` | - | - | - | - | yes | yes | rust | no | destructive | - | - |
 | `org members` | - | - | - | yes | yes | - | rust | yes | ro | - | yes |
 | `platforms capabilities` | - | - | - | - | - | - | rust | yes | ro | - | yes |
 | `post` | >=142, branded | >=1.23.1 | yes | yes | yes | yes | rust, part | no | write | yes | yes |
 | `profile accounts` | - | - | - | yes | yes | - | rust | yes | destructive | - | yes |
-| `profile auth` | >=142, branded | >=1.23.1 | yes | yes | yes | yes | rust, part | part | destructive | - | yes |
+| `profile auth` | >=142, branded | >=1.23.1 | yes | yes | yes | yes | rust, part | no | destructive | - | yes |
 | `profile create` | - | - | - | yes | yes | - | rust | yes | write | - | yes |
 | `profile current` | - | - | - | - | - | - | rust | yes | ro | - | yes |
 | `profile delete` | - | - | - | yes | yes | - | rust | yes | destructive | - | yes |
 | `profile get` | - | - | - | yes | yes | - | rust | yes | ro | - | yes |
 | `profile list` | - | - | - | yes | yes | - | rust | yes | ro | - | yes |
 | `profile set` | - | - | - | yes | yes | - | rust | yes | destructive | - | yes |
-| `profile status` | >=142, branded | >=1.23.1 | - | yes | yes | - | rust, part | part | destructive | - | yes |
+| `profile status` | >=142, branded | >=1.23.1 | - | yes | yes | - | rust, part | no | destructive | - | yes |
 | `profile switch` | - | - | - | - | - | - | rust | yes | destructive | - | yes |
 | `profile update` | - | - | - | yes | yes | - | rust | yes | destructive | - | yes |
-| `profile verify` | - | - | - | - | yes | - | rust | yes | hidden | - | yes |
+| `profile verify` | - | - | - | - | yes | - | rust | no | hidden | - | yes |
 | `python -m blowhorn.axi` | - | - | - | - | - | - | rust | no | hidden | - | - |
 | `python -m blowhorn.cloud.preferences` | - | - | - | - | yes | - | rust | no | hidden | - | - |
-| `python -m blowhorn.uninstall` | - | - | yes | - | yes | - | python | no | hidden | - | - |
-| `report` | - | - | - | yes | yes | - | rust | no | ro | yes | yes |
+| `report` | - | - | - | yes | yes | - | rust | yes | ro | yes | yes |
 | `risk grid` | - | - | - | yes | yes | - | rust | yes | ro | - | yes |
 | `risk set` | - | - | - | yes | yes | - | rust | yes | destructive | - | yes |
 | `risk show` | - | - | - | yes | yes | - | rust | yes | ro | - | yes |
-| `schedule bootstrap` | - | - | yes | yes | yes | - | rust | yes | destructive | - | yes |
+| `schedule bootstrap` | - | - | yes | yes | yes | - | rust | no | destructive | - | yes |
 | `schedule delete` | - | - | yes | yes | yes | - | rust | yes | destructive | - | yes |
 | `schedule destinations` | - | - | yes | yes | yes | - | rust | yes | ro | - | yes |
+| `schedule duty` | - | - | yes | yes | yes | - | rust | yes | ro | - | yes |
 | `schedule fleet` | - | - | yes | yes | yes | - | rust | yes | ro | - | yes |
 | `schedule get` | - | - | yes | yes | yes | - | rust | yes | ro | - | yes |
 | `schedule list` | - | - | yes | yes | yes | - | rust | yes | ro | - | yes |
@@ -223,18 +225,18 @@ What each public command needs, and which engine answers it:
 | `schedule trigger-now` | - | - | yes | yes | yes | - | rust, part | part | destructive | - | yes |
 | `schedule upsert` | - | - | yes | yes | yes | - | rust | yes | destructive | - | yes |
 | `schedule validate` | - | - | yes | yes | yes | - | rust | yes | ro | - | yes |
-| `schedule why` | - | - | yes | yes | yes | - | rust | yes | ro | - | yes |
-| `service adopt` | - | - | yes | yes | yes | - | rust | yes | hidden | - | yes |
-| `service cancel` | - | - | yes | yes | yes | - | rust | yes | destructive | - | yes |
+| `schedule why` | - | - | - | yes | yes | - | rust | yes | ro | - | yes |
+| `service adopt` | - | - | yes | yes | yes | - | rust | no | hidden | - | yes |
+| `service cancel` | - | - | yes | yes | yes | - | rust | no | destructive | - | yes |
 | `service install` | - | - | yes | yes | yes | - | rust | yes | destructive | - | yes |
 | `service restart` | - | - | yes | yes | yes | - | rust | yes | destructive | - | yes |
 | `service run` | - | - | yes | yes | yes | - | rust | yes | destructive | - | yes |
 | `service start` | - | - | yes | yes | yes | - | rust | yes | destructive | - | yes |
 | `service status` | - | - | yes | yes | yes | - | rust | yes | ro | - | yes |
 | `service stop` | - | - | yes | yes | yes | - | rust | yes | destructive | - | yes |
-| `service test` | - | - | yes | yes | yes | - | rust | yes | ro | - | yes |
+| `service test` | - | - | yes | yes | yes | - | rust | no | ro | - | yes |
 | `service uninstall` | - | - | yes | yes | yes | - | rust | yes | hidden | - | yes |
-| `service update` | - | - | yes | yes | yes | - | rust | yes | destructive | - | yes |
+| `service update` | - | - | yes | yes | yes | - | rust | no | destructive | - | yes |
 | `setup` | - | - | - | - | yes | - | rust | no | destructive | - | yes |
 | `slack delete` | - | - | - | yes | yes | yes | rust | no | destructive | - | yes |
 | `slack edit` | - | - | - | yes | yes | yes | rust | no | destructive | - | yes |
@@ -244,15 +246,15 @@ What each public command needs, and which engine answers it:
 | `slack whoami` | - | - | - | yes | yes | yes | rust | no | ro | - | yes |
 | `source` | >=142, branded | >=1.23.1 | yes | yes | yes | yes | rust, part | no | destructive | - | - |
 | `star` | - | - | - | yes | yes | yes | rust | no | write | - | - |
-| `stop` | - | - | yes | yes | yes | - | rust | yes | destructive | - | yes |
-| `storage connect` | - | - | - | yes | yes | - | rust | yes | write | - | yes |
-| `storage disconnect` | - | - | - | yes | yes | - | rust | yes | destructive | - | yes |
-| `storage list` | - | - | - | yes | yes | - | rust | yes | ro | - | yes |
-| `storage rename` | - | - | - | yes | yes | - | rust | yes | destructive | - | yes |
+| `stop` | - | - | yes | yes | yes | - | rust | no | destructive | - | yes |
+| `storage connect` | - | - | - | yes | yes | - | rust | no | write | - | yes |
+| `storage disconnect` | - | - | - | yes | yes | - | rust | no | destructive | - | yes |
+| `storage list` | - | - | - | yes | yes | - | rust | no | ro | - | yes |
+| `storage rename` | - | - | - | yes | yes | - | rust | no | destructive | - | yes |
 | `store` | - | - | - | - | yes | - | rust | yes | ro | - | yes |
 | `unfollow` | - | - | - | yes | yes | yes | rust | no | destructive | - | - |
 | `uninstall` | - | - | yes | - | yes | - | rust | no | hidden | - | yes |
-| `upgrade` | - | - | - | - | yes | - | rust | yes | destructive | - | yes |
+| `upgrade` | - | - | - | - | - | - | rust | yes | destructive | - | yes |
 | `withdraw` | >=142, branded | >=1.23.1 | yes | yes | yes | - | rust, part | no | destructive | yes | yes |
 
 <!-- END commands -->

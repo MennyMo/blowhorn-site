@@ -14,35 +14,59 @@ Blowhorn works on: the panel is part of Chrome, beside the page.
 
 Click the Blowhorn button in Chrome's toolbar. The side panel opens on the
 right of the window. If you do not see the button, open the extensions menu
-(the puzzle piece) and pin Blowhorn.
+(the puzzle piece) and pin Blowhorn. While a run is working, the panel stays
+closed on the tab Blowhorn is using, so open it from another tab; it is back on
+that tab when Blowhorn needs you, when it asks whether to keep working, when you
+take over, and when the run ends.
 
-With nothing running the panel shows **Idle**. Below the run, **This Chrome
-profile** shows whether this profile is linked and ready, as the toolbar
-button did before (see [Install the Chrome extension](/docs/how-to/set-up/install-the-chrome-extension/#check-it-from-the-toolbar)).
+With nothing running the heading reads **Standing by** and the line under it
+reads "Blowhorn's work shows here." The bar at the bottom is always there, in
+the same order: **Stop**, **Pause**, and **Take over**. With nothing running,
+**Stop** and **Pause** are disabled and the right-hand button reads **New
+activity**. Click it to start an activity for the page you are on; **Back**
+returns to **Standing by**. Below the run, **This Chrome profile** shows whether
+this profile is linked and ready, as the toolbar button did before (see
+[Install the Chrome extension](/docs/how-to/set-up/install-the-chrome-extension/#check-it-from-the-toolbar)).
 
 ## Watch a run
 
 While a run works, the panel shows:
 
 - the task, such as **Post the queue**;
-- the address of the Blowhorn tab, which names the site;
-- each step as a short line: done, in progress, or failed. Typing is one
-  line; the panel never shows what was typed.
+- one status line: a dot, the step Blowhorn is on (or **Working**), and how
+  long the run has gone;
+- **Details**, which opens the address of the Blowhorn tab and each step as a
+  short line: done, in progress, or failed. Typing is one line; the panel
+  never shows what was typed.
+
+A **?** beside the status line says: "The debugging bar means Blowhorn is
+typing. It can show in other windows." That bar is Chrome's own, while
+Blowhorn drives. The **?** in the header says: "Close this panel any time.
+Blowhorn keeps going."
 
 ## Pause and resume
 
-Click **Pause**. Blowhorn finishes the step it is on, then does nothing at all,
-in any tab, until you click **Resume**. A paused run is not timed out and is
-not counted as a failure.
+Click **Pause** in the bar at the bottom. Blowhorn finishes the step it is on,
+then does nothing at all, in any tab, until you click **Resume** in that same
+spot. A paused run is not timed out and is not counted as a failure. The
+status line reads **Paused** and keeps the elapsed time. Chrome's debugging bar
+goes away a few seconds after you pause, and comes back when the run needs the
+debugger again.
 
 ## Stop a run
 
-Click **Stop**. Blowhorn finishes recording the post it is on, then does
-nothing more in any tab and lets go of the tab. The run is recorded as stopped
+Click **Stop**, the left-hand button in the bar. Blowhorn finishes recording the
+post it is on, then does nothing more in any tab and lets go of the tab. The
+run is recorded as stopped
 by you, never as failed or as a crash; a scheduled activity that was not yet
 posted goes back to the queue for its next turn.
 
-The panel shows **Stopped** for a few seconds, then goes back to **Idle**.
+You can also press **Alt+Shift+S** (**Control+Shift+S** on a Mac) from any tab,
+even with the panel closed. To change the keys, open `chrome://extensions/shortcuts`.
+Hover **Stop** to see the keys you have set.
+
+The panel shows **Stopped by you** for a few seconds, then goes back to
+**Standing by**.
 The stopped run stays stopped: nothing it asks for afterwards is done.
 
 If Blowhorn had already clicked Post, it records that post as clicked but not
@@ -56,19 +80,38 @@ extension's background worker.
 
 When a site asks for a sign-in, a two-step code or an are-you-human check,
 Blowhorn waits. The Blowhorn button shows **!**, the Blowhorn tab group turns
-red and reads **Blowhorn needs you**, and the panel says what is needed.
+yellow and reads **Blowhorn needs you**, and the status line says what is needed.
 
-1. Click **Take over**. Chrome brings the Blowhorn tab and its window to the
-   front. Blowhorn does nothing while you have the tab.
+1. Click **Take over**, the right-hand button in the bar. Chrome brings the
+   Blowhorn tab and its window to the front. Blowhorn does nothing while you
+   have the tab. The status line reads **You have control**.
 2. Sign in or finish the check in that tab.
-3. Click **Give back**. Blowhorn carries on from the page you leave it on; it
-   reads the page again rather than repeating what it did.
+3. Click **Give back** in that same spot. Blowhorn carries on from the page
+   you leave it on; it reads the page again rather than repeating what it did.
 
-You can also sign in in the red tab without opening the panel, as before:
+You can also sign in in the yellow tab without opening the panel, as before:
 Blowhorn notices when you are done.
 
 You can take over at any time, not only when Blowhorn asks, and give back the
-same way.
+same way. While you have the tab, Blowhorn holds no debugger connection to it,
+so Chrome's debugging bar goes away within a few seconds.
+
+## When you press Cancel on Chrome's debugging bar
+
+Pressing Cancel on Chrome's "started debugging this browser" bar during a run
+pauses the run, and the panel's status line asks **Keep Blowhorn working?**.
+The panel shows on every tab of that window while it asks, the Blowhorn tab
+included. Answer in the bar at the bottom:
+
+- **Keep working**, the right-hand button, carries on where the run was. A
+  click or key press that was under way is done again only if none of it had
+  reached the page; otherwise the run reports it, so check the page before you
+  run it again.
+- **Stop**, the left-hand button, stops the run, as above.
+
+The run waits for your answer. If the panel is closed, the Blowhorn button
+shows **!** and its tooltip asks the question until you open the panel and
+answer.
 
 ## Teach Blowhorn a step it got stuck on
 

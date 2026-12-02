@@ -27,9 +27,22 @@ the represented member's name and email, or `null` for a brand.
 
 What a run learns about a profile on this computer (its session verdicts,
 the X follower history, the X follow log and an invite `Connections.csv`
-export) is kept in `data/cache/profiles/<profile id>/`. That folder is safe
-to delete; the next check or collection writes it again, and it never says
-a profile exists.
+export) is kept in your account's own folder,
+`data/accounts/<user id>/cache/profiles/<profile id>/`, in the engine's folder
+(`~/Library/Application Support/Blowhorn/home` for the app, or your checkout);
+signed out, it is `data/machine/cache/profiles/<profile id>/`. Two Blowhorn
+accounts on one computer never see each other's. That folder is safe to
+delete; the next check or collection writes it again, and it never says a
+profile exists.
+
+An older version kept this, and the analytics history, in one `data/cache/`
+and one `data/analytics/` shared by everyone on the computer. The first time
+you run the app's engine signed in after upgrading, both move into your
+account's folder, except anything your account's folder already has a copy
+of, which stays where it was. This happens once per computer: an account that
+signs in later starts with its own empty folder. A dry run, and a run signed
+out or with `BLOWHORN_CLOUD_TOKEN`, moves nothing, and a checkout's folders are
+never moved.
 
 ## Identity and name
 
@@ -151,9 +164,11 @@ quietly.
 ## The Chrome column
 
 The Chrome column says which real Chrome profile a Blowhorn profile acts
-in on this computer. It is kept on this computer for your macOS user only,
-keyed by the profile's id, because a Chrome profile exists on one Mac and
-nowhere else. `blowhorn chrome map` writes it; `blowhorn chrome unmap`
+in on this computer. It is kept on this computer for your macOS user and
+the Blowhorn account and organization you are signed in to, keyed by the
+profile's id, because a Chrome profile exists on one Mac and nowhere else;
+another Blowhorn account signed in here, or your account in another
+organization, never sees or changes it. `blowhorn chrome map` writes it; `blowhorn chrome unmap`
 clears it. A browser run with no mapping for its profile refuses
 before anything opens, and never falls back to another profile. The
 mapping is identity, never permission: it says where the run acts, not

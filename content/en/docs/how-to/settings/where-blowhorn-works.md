@@ -71,7 +71,7 @@ Add `--dry-run` to see what would be saved without saving it.
 ## What stays the same
 
 In all three places Blowhorn never brings its tab or Chrome in front of what you are
-doing. When it needs you, it turns its tab group red and opens it, and waits for
+doing. When it needs you, it turns its tab group yellow and opens it, and waits for
 you to click its tab. If you close Blowhorn's window, the next run makes a new
 one. If no Chrome window is open at all, the run stops and asks you to open one.
 

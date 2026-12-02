@@ -25,10 +25,7 @@ Use `blowhorn -h` (or `blowhorn --help`) to view help and command examples.
 
 This is a standing rule, not a one-off pass. `tests/test_cli_help_coverage.py` enforces it structurally - every registered command must expose a non-empty description and an examples epilog containing at least one example that runs that very command; no two commands may share a description or an examples block; and every example in every epilog is parsed by the real argument parser, so an example naming an option that does not exist fails the suite. A new command therefore cannot ship without contextual help and examples.
 
-CLI framework: Python `Typer` (inspired by modern CLIs like `docker`, `kubectl`, and `gh`).
-If `typer`/`click` are missing, `blowhorn` attempts a one-time bootstrap install via `python -m pip install typer click` using the active interpreter.
-Should that bootstrap fail, `blowhorn` falls back to an argparse parser built from the same help and example constants as the Typer app, and the same test file asserts the two surfaces expose the same commands with identical prose - so the fallback can never drift into a second, staler help text.
-For a fresh virtualenv, install the full project runtime with `pip install -r engine/requirements.txt`, which declares every runtime dependency and its version range. `psycopg` is still listed, though no command imports it any more; it goes with the Python engine.
+The `blowhorn` command is one compiled program (the engine's Rust front door): it reads the command line and draws every help screen itself, and the app carries it with no Python. A command it does not answer yet is refused by name in the app's engine; in a source checkout it is handed to the Python engine in the checkout's virtualenv, which `tools/install.sh` creates (`pip install -r engine/requirements.txt` fills a fresh one). That hand-off, and the Python engine with it, is being retired.
 
 Global flags (available on all commands):
 
@@ -91,13 +88,14 @@ and checked against it, so a page says what `--help` says.
 | [`blowhorn find`](/docs/reference/cli/find/) | Search Bluesky and GitHub for posts, issues, and pull requests matching a query, with optional date, author, and relevancy filters. |
 | [`blowhorn follow`](/docs/reference/cli/follow/) | Follow accounts on X, Bluesky, or GitHub. |
 | [`blowhorn github`](/docs/reference/cli/github/) | blowhorn github: squatters. |
+| [`blowhorn invite`](/docs/reference/cli/invite/) | Send LinkedIn page-follow invitations to your connections, sourced either by scraping the page's invitation dialog or from a LinkedIn Connections.csv export in the profile's cache folder, data/acco... |
 | [`blowhorn org`](/docs/reference/cli/org/) | blowhorn org: members. |
 | [`blowhorn platforms`](/docs/reference/cli/platforms/) | blowhorn platforms: capabilities. |
 | [`blowhorn post`](/docs/reference/cli/post/) | Publish pending posts or amplify existing content across supported platforms. |
 | [`blowhorn profile`](/docs/reference/cli/profile/) | blowhorn profile: accounts, auth, create, current, delete, get, list, set, status, switch, update, verify. |
-| [`blowhorn report`](/docs/reference/cli/report/) | Write data/analytics/analytics_report.html. |
+| [`blowhorn report`](/docs/reference/cli/report/) | Write analytics_report.html into your account's analytics folder, data/accounts/&lt;user id&gt;/analytics/ (data/machine/analytics/ when signed out). |
 | [`blowhorn risk`](/docs/reference/cli/risk/) | blowhorn risk: grid, set, show. |
-| [`blowhorn schedule`](/docs/reference/cli/schedule/) | blowhorn schedule: bootstrap, delete, destinations, fleet, get, list, pause, resume, status, tick, trigger-now, upsert, validate, why. |
+| [`blowhorn schedule`](/docs/reference/cli/schedule/) | blowhorn schedule: bootstrap, delete, destinations, duty, fleet, get, list, pause, resume, status, tick, trigger-now, upsert, validate, why. |
 | [`blowhorn service`](/docs/reference/cli/service/) | blowhorn service: adopt, cancel, install, restart, run, start, status, stop, test, uninstall, update. |
 | [`blowhorn setup`](/docs/reference/cli/setup/) | Set up Blowhorn on this computer, safely and repeatably. |
 | [`blowhorn slack`](/docs/reference/cli/slack/) | blowhorn slack: delete, edit, profiles, react, send, whoami. |
@@ -175,8 +173,8 @@ entitlement cache `ai.blowhorn.entitlement.v2`, `cloud.yaml` and the `cloud-toke
 file) is removed on every uninstall. Local data is kept and named (the store
 connection file an older version wrote, which Blowhorn no longer reads, the
 desktop app's state, Blowhorn's own Chrome trees and service sockets under `~/.blowhorn`, the app's
-per-user Library state and the checkout's `data/cache/`, which holds each
-profile's runtime state); `--purge` removes it after you type `purge` at the prompt, or with
+per-user Library state and the checkout's `data/cache/`, `data/accounts/` and
+`data/machine/`, which hold each account's runtime state); `--purge` removes it after you type `purge` at the prompt, or with
 `--yes` when there is no terminal (`--json --purge` needs `--yes` outside a dry
 run, and `--yes` without `--purge` or `--discard-unsynced-runs` is refused). Your Blowhorn account is never touched.
 Dragging the app to the Trash does not run this command. After this version has recorded the bundle once, the next launch of a different copy signs out, unless that copy is a genuine Blowhorn signed by Blowhorn's own developer team (another macOS user on this Mac reinstalling Blowhorn does not sign you out). An in-app update keeps the sign-in. The first launch of this version keeps it.
@@ -197,7 +195,7 @@ is listed as not checked. `--dry-run` lists every item and removes nothing;
 `unsynced_runs_given_up`, `unsynced_runs_kept`, `discard_unsynced_runs`,
 `store_touched: false`); `--bin-dir` and `--venv-dir` mirror `tools/install.sh`'s.
 `./tools/uninstall.sh` at the checkout root (and `make cli-uninstall`) runs the same
-code with the system Python once the venv is gone, reading
+Rust command without Python or a venv, reading
 `defaults.chrome.data_dir` and `defaults.logs.directory` from `.blowhorn.yaml`
 itself. macOS only; Linux and any other platform are refused by name.
 

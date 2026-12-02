@@ -102,7 +102,7 @@ Worked examples for each activity are in
   set to `yes` marks a Short; the video must be 3 minutes or less and
   vertical or square (not wider than it is tall). That length and shape
   are measured only once the file is on disk, so a plan-only
-  `--dry-run` does not catch a Short that is too long or too wide. A live
+  `--dry-run` (which opens no browser) does not catch a Short that is too long or too wide. A live
   run, or a Google Chrome dry fire that downloads the file, refuses it
   before Studio's dialog proceeds (or, on the Data API path, before any
   byte is sent). See [YouTube settings](/docs/reference/content-queue/#youtube-settings).
@@ -398,6 +398,13 @@ comments, replies, Posts-tab posts and subscribes do not.
 The YouTube activities hold at the table above. A scheduled YouTube
 activity is also counted as a post on the Risk Profile gate (3 a day,
 1 an hour).
+
+Two of your own daily caps also hold YouTube runs: `defaults.caps.youtube.comment_per_day`
+(comments and replies together) and `defaults.caps.youtube.reaction_per_day` (likes). A
+run that reaches the cap you set holds the next comment, reply or like for a later
+run, and says "daily cap (N comment a day, your cap)". A cap can only lower the
+ceilings above. `outreach_per_day` governs nothing yet, because there is no subscribe
+command.
 
 YouTube does publish a few numbers that are not these ceilings. Custom
 thumbnails have a daily limit with no integer

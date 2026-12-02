@@ -68,7 +68,11 @@ platform.
 
 `Approved?` is the gate, and `draft` is what an unapproved activity reads
 as. Who may set it is a policy - approval mode, `defaults.approval.mode`
-(see [Configuration](/docs/reference/configuration/)). With `agent` or `all` in force, a
+(see [Configuration](/docs/reference/configuration/#approval-mode)). Approval mode is a
+Team plan feature: until your plan includes approval before publishing,
+the mode is `off` whatever it is set to, and whoever writes an activity
+sets its `Approved?`. Activities that already wait stay waiting until a
+person approves them. With `agent` or `all` in force, a
 held caller's activity is stored with `Approved?` unset whatever its
 payload asked, and waits like any other draft. A run never picks it up:
 `get_posts_to_process` reads `yes` and `true` as approved and everything

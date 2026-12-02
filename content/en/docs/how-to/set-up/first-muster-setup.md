@@ -10,9 +10,13 @@ The guided setup opens by itself the first time you open Blowhorn, and every
 time after that until you finish it. If you quit partway, or come back with
 Home's **Finish setting up**, it checks what is already done and opens
 straight on the first step that isn't, with one line saying so. Once you are
-signed in, you can also leave it with **Skip Setup** at the bottom: that
-finishes setup, and it won't open again. The sign-in screens don't offer it,
-since you still need to sign in. It never asks
+signed in, you can also leave it with **Finish later**: that finishes setup
+only when everything setup needs is in place (you are signed in, the engine
+answers, and the extension is ready). Short of that, the wizard closes for
+this session and opens again the next time you open Blowhorn, with Home's
+**Finish setting up** naming what is left. The sign-in screens don't offer
+it, since you still need to sign in, and neither do the organization pick or
+the step that sets up your account. It never asks
 whether to pick up first. If your sign-in ended, it asks you to sign in once,
 then picks up the same way. If you are signed out when you open Blowhorn, it
 starts at Sign in. Uninstalling removes that progress with the sign-in, so
@@ -53,13 +57,14 @@ when a new version of Blowhorn needs something your earlier setup did not do.
   window, and carries on as soon as the check passes. There is no
   **Check again** and no **Back** on them. If Safari or another browser
   is your default, that note waits for Blowhorn's own window.
-- **Blowhorn's own window:** one screen says Blowhorn deploys as a Google
-  Chrome extension, operating in its own tab group, so you keep working in
-  yours while it posts, likes and connects for you. **What's a Google
+- **Blowhorn won't interrupt you:** one screen says Blowhorn is a Google
+  Chrome extension. It is added to each Chrome profile you turn on in the
+  next step, and it works in a Chrome window of its own, so you keep using
+  your computer while it posts, likes and connects for you. **What's a Google
   Chrome profile?** explains the rest if you want it. If another browser,
   such as Safari, is your default, the screen says it stays your default:
   there is nothing to change. **Continue** moves on. The row of five steps
-  across the top (Mission, Sign in, Browser, Profiles, First post) shows
+  across the top (Mission, Sign in, Browser, Profiles, First activity) shows
   where you are on every screen, and **Back** at the bottom left returns to
   the screen before.
 - **Assign troops:** Blowhorn shows what it found in each Chrome
@@ -71,8 +76,8 @@ when a new version of Blowhorn needs something your earlier setup did not do.
   alone. Chrome's main profile is not listed here, since Blowhorn never
   works in it; a main profile an earlier setup already mapped is listed
   and keeps its switch. If the main profile is the only one you have, the screen
-  reads **Blowhorn will set up a Blowhorn profile**: choose **Set up
-  Blowhorn's profile**, and Google Chrome is asked to open a new window
+  reads **Blowhorn needs a Google Chrome profile of its own**: choose
+  **Create Blowhorn's Chrome profile**, and Google Chrome is asked to open a new window
   in a profile of Blowhorn's own (Chrome should make the profile the
   first time, and open the same one after). Your main profile is left
   untouched. Sign in there once to LinkedIn, X and the rest. The list
@@ -126,11 +131,15 @@ when a new version of Blowhorn needs something your earlier setup did not do.
   does stop with something wrong, its screen says what stopped in one
   sentence, and **Copy details** keeps the full details for support. See
   [Install the Chrome extension](/docs/how-to/set-up/install-the-chrome-extension/).
-- **First post:** write a post and pick where it goes. It lands in your queue
-  as a draft, and nothing is posted until you approve it in Content. You can
-  also skip this: **Skip for now** finishes guided setup, and Home won't ask
-  for a first post again. Write one any time with **New activity**. See
-  [Post content](/docs/how-to/publish/post-content/).
+- **First activity:** pick a platform to start with. Platforms with an
+  account you signed in to come first, and the rest say they need an account
+  first. Then add a sample activity for that platform: each one says what it
+  does, when it runs and what it needs, and **Add** puts it in Activity held,
+  off, until you turn it on. **See every sample activity** opens the full
+  list. Or choose **Start from New activity** to make your own with that
+  platform already picked. **Skip for now** finishes guided setup, and Home
+  won't ask for a first activity again. See
+  [Sample activities](/docs/reference/sample-activities/).
 - **Home:** you're done. Connect your platform accounts any time. See
   [Platform accounts](/docs/how-to/set-up/platform-accounts/).
 
@@ -186,8 +195,8 @@ nothing here.
   step says why, right under the button.
 - **Back never redoes harmful work:** going back and forward again skips what's
   already done. The extension is never added twice, sign-in is not repeated
-  while you're signed in, and your first post is never added to the queue
-  twice.
+  while you're signed in, and a sample activity is never added to your
+  list twice.
 - **Re-checking is fine:** finding profiles again and changing a choice are
   safe to repeat.
 - **No pop-ups:** every status and every reason shows on the step itself,

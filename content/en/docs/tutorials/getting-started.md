@@ -25,7 +25,10 @@ export PATH="$HOME/.local/bin:$PATH"
 ```
 
 The installer creates a virtualenv at `./venv`, installs the requirements,
-and writes an `blowhorn` launcher to `~/.local/bin`. It downloads no browser:
+builds the `blowhorn` command from the checkout's Rust sources (it needs Rust
+through [rustup](https://rustup.rs) first; the installer names the command
+that adds the right version if it is missing), and writes a `blowhorn`
+launcher to `~/.local/bin`. It downloads no browser:
 Blowhorn drives the Google Chrome you already have installed. It then runs
 `blowhorn setup`, which checks this computer, asks before writing the Google
 Chrome native host, and lists what is left for you; answer

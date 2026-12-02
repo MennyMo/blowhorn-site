@@ -61,9 +61,11 @@ A token you export as `BLOWHORN_CLOUD_TOKEN` wins over the saved one.
 The saved token is not renewed. When Blowhorn stops accepting it, a
 publishing run asks you to sign in: run `blowhorn auth login` again.
 
-On a Mac, after Python is upgraded or Blowhorn's environment is rebuilt, the
-Keychain asks once whether `python` may use the saved sign-in. Choose
-**Always Allow**; a scheduled run cannot answer that prompt for you.
+On a Mac, the first time a new copy of Blowhorn's engine reads a sign-in an
+older one saved (after an update from a version that saved it with Python, or
+after a source checkout rebuilds its engine), the Keychain may ask once whether
+`blowhorn` may use it. Choose **Always Allow**; a scheduled run cannot answer
+that prompt for you.
 
 ## From the app
 
