@@ -1,0 +1,7 @@
+{{- $caption := .Get "caption" -}}
+{{- $striped := .Get "striped" | default "true" -}}
+{{- $compact := .Get "compact" | default "false" -}}
+<div class="docs-table-wrap{{ if eq $striped "true" }} docs-table--striped{{ end }}{{ if eq $compact "true" }} docs-table--compact{{ end }}" role="region"{{ with $caption }} aria-label="{{ . }}"{{ end }} tabindex="0">
+  {{- with $caption }}<p class="docs-table-caption">{{ . }}</p>{{ end }}
+  {{ .Inner | markdownify }}
+</div>
