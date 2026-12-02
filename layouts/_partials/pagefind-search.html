@@ -1,0 +1,15 @@
+<div id="pagefind-search-modal" class="pagefind-modal" hidden role="dialog" aria-modal="true" aria-label="Search site">
+  <div class="pagefind-modal__backdrop" data-pagefind-close></div>
+  <div class="pagefind-modal__dialog">
+    <div class="pagefind-modal__header">
+      <span class="pagefind-modal__title">Search</span>
+      <div class="pagefind-modal__actions">
+        <kbd class="pagefind-modal__kbd">Esc</kbd>
+        <button type="button" class="pagefind-modal__close" data-pagefind-close aria-label="Close search">&times;</button>
+      </div>
+    </div>
+    <div id="pagefind-search-container" class="pagefind-modal__body"></div>
+  </div>
+</div>
+{{- $pagefindJs := resources.Get "js/pagefind-search.js" | minify | fingerprint }}
+<script src="{{ $pagefindJs.RelPermalink }}" defer></script>
