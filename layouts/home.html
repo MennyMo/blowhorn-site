@@ -23,6 +23,7 @@
       {{ partial "home/reveille.html" . }}
     {{- else -}}
       {{ partial "home/signal.html" . }}
+    {{- partial "home/risk-profile.html" . }}
     {{- end -}}
     {{- if or (eq hugo.Environment "development") (eq hugo.Environment "dev") }}
     {{- partial "hero-switch.html" . }}
