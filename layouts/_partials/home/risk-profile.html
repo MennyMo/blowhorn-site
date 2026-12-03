@@ -1,0 +1,69 @@
+<section class="risk-profile-section" id="risk-profile" aria-labelledby="risk-profile-heading">
+  <div class="container">
+    <h2 id="risk-profile-heading">Risk Profile: full control over pace and risk</h2>
+    <p class="risk-profile-lead">Choose how conservatively or briskly Blowhorn runs across your profiles and platforms.</p>
+
+    <div class="risk-profile-slider-wrap">
+      <label for="risk-profile-range" class="risk-profile-label">
+        Preset: <strong id="risk-profile-name">Standard</strong>
+      </label>
+      <input
+        id="risk-profile-range"
+        type="range"
+        min="0"
+        max="2"
+        step="1"
+        value="1"
+        aria-valuetext="Standard"
+      />
+      <div class="risk-profile-ticks" aria-hidden="true">
+        <span>Cautious</span>
+        <span>Standard</span>
+        <span>Brisk</span>
+      </div>
+      <p id="risk-profile-summary" class="risk-profile-summary">
+        Balanced daily caps, quiet hours respected, and outreach enabled on established platforms.
+      </p>
+    </div>
+
+    <div class="risk-profile-faq">
+      <h3>Risk Profile FAQ</h3>
+      <details>
+        <summary>Can I set a different Risk Profile per platform or profile?</summary>
+        <p>Yes. You can configure a default Risk Profile globally, override it per profile, or set it per platform in Posture or via <code>blowhorn risk set</code>.</p>
+      </details>
+      <details>
+        <summary>What happens if a run hits a Risk Profile cap or quiet hours?</summary>
+        <p>Blowhorn holds the activity safely in the queue instead of forcing it, or you can override a single run with <code>--ignore-risk</code>.</p>
+      </details>
+    </div>
+  </div>
+</section>
+<script>
+  (function () {
+    var range = document.getElementById('risk-profile-range');
+    var nameEl = document.getElementById('risk-profile-name');
+    var summaryEl = document.getElementById('risk-profile-summary');
+    if (!range || !nameEl || !summaryEl) return;
+    var presets = [
+      {
+        name: 'Cautious',
+        summary: 'Lowest daily caps, strict quiet hours, at most 1 concurrent run, and outreach turned off.'
+      },
+      {
+        name: 'Standard',
+        summary: 'Balanced daily caps, quiet hours respected, and outreach enabled on established platforms.'
+      },
+      {
+        name: 'Brisk',
+        summary: 'Higher daily caps, per-profile concurrency, and outreach enabled across all supported platforms.'
+      }
+    ];
+    range.addEventListener('input', function () {
+      var p = presets[Number(range.value)] || presets[1];
+      nameEl.textContent = p.name;
+      summaryEl.textContent = p.summary;
+      range.setAttribute('aria-valuetext', p.name);
+    });
+  })();
+</script>
