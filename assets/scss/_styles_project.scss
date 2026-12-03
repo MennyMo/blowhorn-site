@@ -64,6 +64,24 @@
   margin-top: var(--space-4);
 }
 
+.docs-rail-cards-end {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-12);
+}
+
+.docs-rail-cards-end .docs-rail-card {
+  max-width: none;
+  margin-top: 0;
+}
+
+@media (min-width: 768px) {
+  .docs-rail-cards-end {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .docs-rail-card > * {
   margin: 0;
 }
@@ -628,4 +646,49 @@ div.docs-quadrants {
 // shrinking, and samples scroll instead of pushing the page wider.
 .docs-main pre {
   max-width: 100%;
+}
+
+// Reusable docs table component (#909)
+.docs-table-wrap {
+  margin: var(--space-6, 1.5rem) 0;
+  overflow-x: auto;
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.14));
+  border-radius: var(--radius-md, 8px);
+}
+
+.docs-table-caption {
+  margin: 0;
+  padding: 0.65rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border, rgba(15, 23, 42, 0.12));
+}
+
+.docs-table-wrap table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: 0.925rem;
+}
+
+.docs-table-wrap th,
+.docs-table-wrap td {
+  padding: 0.65rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border, rgba(15, 23, 42, 0.1));
+}
+
+.docs-table-wrap thead th {
+  font-weight: 600;
+  background: var(--surface-tint, rgba(15, 23, 42, 0.04));
+}
+
+.docs-table--striped tbody tr:nth-child(even) {
+  background: var(--surface-tint, rgba(15, 23, 42, 0.025));
+}
+
+.docs-table--compact th,
+.docs-table--compact td {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.85rem;
 }

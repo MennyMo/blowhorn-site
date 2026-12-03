@@ -109,6 +109,36 @@ class BaseBranchTest(unittest.TestCase):
         self.assertEqual(open_pr, "69")
         self.assertEqual(self.git(job, "rev-parse", "HEAD"), head)
 
+    def test_open_pr_branch_behind_master_takes_master_in(self):
+        self.push_docs_sync("earlier", "docs: sync from v1")
+        seed = self.clone("later")
+        newer = self.commit(seed, "master moved")
+        self.git(seed, "push", "-q", "origin", "master")
+        job, open_pr = self.run_base([OWN_OPEN])
+        self.assertEqual(open_pr, "69")
+        self.git(job, "merge-base", "--is-ancestor", newer, "HEAD")
+        self.assertIn("docs: sync from v1", self.git(job, "log", "--format=%s"))
+
+    def test_open_pr_branch_that_conflicts_with_master_restarts_from_master(self):
+        repo = self.clone("earlier")
+        self.git(repo, "checkout", "-q", "-B", "docs-sync", "origin/master")
+        (repo / "f.txt").write_text("sync\n", encoding="utf-8")
+        self.git(repo, "add", "f.txt")
+        self.git(repo, "commit", "-q", "-m", "docs: sync from v1")
+        self.git(repo, "push", "-q", "-f", "origin", "docs-sync")
+        seed = self.clone("later")
+        (seed / "f.txt").write_text("master\n", encoding="utf-8")
+        self.git(seed, "add", "f.txt")
+        newer = self.commit_all(seed, "master adds f")
+        self.git(seed, "push", "-q", "origin", "master")
+        job, open_pr = self.run_base([OWN_OPEN])
+        self.assertEqual(open_pr, "69")
+        self.assertEqual(self.git(job, "rev-parse", "HEAD"), newer)
+
+    def commit_all(self, repo, message):
+        self.git(repo, "commit", "-q", "-m", message)
+        return self.git(repo, "rev-parse", "HEAD")
+
     def test_branch_left_by_merged_pr_restarts_from_master(self):
         # gh lists open PRs only, so a merged sync PR leaves the list empty.
         self.push_docs_sync("earlier", "docs: sync from v1 (pre-squash)")

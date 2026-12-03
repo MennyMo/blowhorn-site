@@ -5,12 +5,12 @@ weight: 225
 ---
 
 Clients connect to the hosted server at `https://mcp.blowhorn.ai`.
-`https://mcp.blowhorn.ai/mcp` still works for setups saved before
-December 2026, with its own metadata at
-`https://mcp.blowhorn.ai/.well-known/oauth-protected-resource/mcp`.
 The steps are in [Connect an AI assistant over
-MCP](/docs/how-to/set-up/connect-mcp-client/). That server is read-only
-today. The rest of this page describes the process the desktop app
+MCP](/docs/how-to/set-up/connect-mcp-client/). That server reads your
+queue and writes content items and media, and never publishes,
+approves, runs or changes a schedule (see
+[The hosted gateway](#the-hosted-gateway) below). The rest of this page
+describes the process the desktop app
 ships, which speaks stdio and is not a client configuration.
 
 That process is generated, not hand-written. The app's
@@ -221,7 +221,9 @@ The server refuses to start on a bundle in which any operation has no
 Note the limit of this transport: there is no desktop-app approval
 step here. On this server, `confirm` true is the approval. If you want
 a person to approve each write in the app, use the queue and the
-approval mode, not a confirmed MCP call.
+approval mode, not a confirmed MCP call. Approval mode is a Team plan
+feature and stays `off` until your plan includes it (see
+[Configuration](/docs/reference/configuration/#approval-mode)).
 
 Tool results never carry secrets. A string, number, object or array
 under a secret-named key (for example `access_token` or `GH_TOKEN`) is
@@ -395,10 +397,11 @@ Every command the server runs gets `BLOWHORN_ACTOR=agent`, whatever
 the server's own environment says. `BLOWHORN_ACTOR=human` (or any
 other value) in the client's `env` is ignored, and the server says so
 in one line on stderr when it starts. No tool takes an argument that
-names the caller. Under approval mode `agent` or `all`, the queue
+names the caller. Under approval mode `agent` or `all`, on a plan that
+includes approval before publishing, the queue
 rules in [You are in control](/docs/explanation/youre-in-control/)
 therefore apply to MCP calls exactly as they apply to any other agent
-caller. `content_approve` is a tool like any other, but
+caller. No plan includes it yet, so for now every run's mode is `off`. `content_approve` is a tool like any other, but
 `content approve` refuses an agent caller in every approval mode, so
 an agent can never approve its own content through this server. Under
 `off` that refusal protects little: an agent's content writes keep the
@@ -592,7 +595,9 @@ refuses at startup:
 A permanent transport proxy runs at `https://mcp.blowhorn.ai`
 (`hosted/` in blowhorn-ai/blowhorn-mcp). It is the public edge of the
 hosted server. `https://mcp.blowhorn.ai/mcp` still works for setups saved
-before December 2026.
+before December 2026, with its own metadata at
+`/.well-known/oauth-protected-resource/mcp` (resource
+`https://mcp.blowhorn.ai/mcp`).
 It forwards each MCP request to Cloud's `/mcp` and Cloud's answer
 back. Cloud owns the tools, token checks and activity events. The Worker
 serves RFC 9728 protected-resource metadata locally (both
@@ -624,10 +629,16 @@ where your social accounts are signed in and your schedules. The media
 reads and writes are for attaching an image or video, as in
 [Upload images and video](#upload-images-and-video). The writes need
 the `content:write` scope. `insertContentItem` and `updateContentItem`
-queue content for human approval and do not approve or publish: an
-insert lands `approved=false` with a pending approval request, and
-only a person approves it in the app. Send an `Idempotency-Key` on
-`insertContentItem` so a retry is safe. Send `expectedFingerprint`
+add or change content items and do not publish, approve, run or change
+a schedule. Approval before publishing is a plan entitlement
+([Pricing](https://blowhorn.ai/pricing)) that no plan includes yet:
+until the organization's plan includes it, an item they write lands
+approved with no pending approval request, and the desktop app posts
+it on your own schedule. Items already pending stay pending and
+can still be approved in the app. Once the plan includes it, those
+writes wait for a person again. Each organization has a daily cap on
+items created by AI apps; a create past it answers `429`. Send an
+`Idempotency-Key` on `insertContentItem` so a retry is safe. Send `expectedFingerprint`
 from the latest read on `updateContentItem`; a stale value answers 409
 and changes nothing. A token without `content:write` is refused with
 `403 insufficient_scope`. Where a tool needs an organization, pass it
@@ -673,8 +684,10 @@ The flow:
 5. `insertContentItem` or `updateContentItem` with `mediaAssetIds`: at
    most 20 distinct `ready` assets of the organization, or the write is
    `400` `meshery_cloud-3879`.
-6. A human approves. There is no hosted approve or post tool, and
-   approval stays with a person in the app.
+6. The desktop app posts the item on your own schedule. There
+   is no hosted approve, post, run or schedule tool. Until the
+   organization's plan includes approval before publishing, the item
+   lands approved and does not wait for a person.
 
 `updateMediaAsset`, delete, download and the signed content relay are
 not hosted tools: changing retention can shorten it, which acts as a

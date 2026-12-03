@@ -11,7 +11,7 @@ The `blowhorn analytics` commands. Each one's `--help` prints the same text.
 
 | Command | What it does |
 | --- | --- |
-| [`analytics`](#blowhorn-analytics) | Export analytics data into the repository-root data/analytics/ directory for the selected profile. |
+| [`analytics`](#blowhorn-analytics) | Export analytics data for the selected profile into your account's analytics folder, data/accounts/&lt;user id&gt;/analytics/ (data/machine/analytics/ when signed out). |
 | [`analytics activities`](#blowhorn-analytics-activities) | Print several activities' results at once, from one set of store reads. |
 | [`analytics activity`](#blowhorn-analytics-activity) | Print one activity's result, read from the store. |
 | [`analytics history`](#blowhorn-analytics-history) | Print the follower history the collectors have already recorded, as one dated series read from the store: every LinkedIn page and every profile's X trend, whichever machine collected them. |
@@ -21,7 +21,7 @@ The `blowhorn analytics` commands. Each one's `--help` prints the same text.
 
 ## blowhorn analytics
 
-Export analytics data into the repository-root data/analytics/ directory for the selected profile. LinkedIn exports honor `--lookback`; X and Bluesky append a follower/following trend row to the profile's CSV history.
+Export analytics data for the selected profile into your account's analytics folder, data/accounts/&lt;user id&gt;/analytics/ (data/machine/analytics/ when signed out). LinkedIn exports honor `--lookback`; X and Bluesky append a follower/following trend row to the profile's CSV history.
 
 ```text
 blowhorn analytics [OPTIONS]

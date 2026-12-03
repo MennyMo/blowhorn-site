@@ -7,7 +7,18 @@ weight: 221
 
 Blowhorn is free during early access. There are no tiers, no per-action
 charges, and no limits on the platforms or profiles you run. Every
-feature is all-you-can-eat while early access lasts.
+feature is all-you-can-eat while early access lasts, except the Team plan
+features below.
+
+## Team plan features
+
+Approval before publishing is a Team plan feature: with it, an agent's
+posts and actions (or everyone's) wait until a person approves them
+(see [Approval mode](/docs/reference/configuration/#approval-mode)). It is off until
+your organization's plan includes it, whatever `defaults.approval.mode`
+says, and the app shows **Require approval before publishing** in Posture
+switched off and unavailable. Prices and plans are at
+[blowhorn.ai/pricing](https://blowhorn.ai/pricing).
 
 Future packages will be priced by which platforms you automate and how
 many profiles you run: never a charge per action, and never a surprise

@@ -196,6 +196,14 @@ class WorkflowAuditTest(unittest.TestCase):
         self.assertIn("fetch-depth: 0", text)
         self.assertIn('if [[ "$VERSION" != *-* && -f "$tarball" && -f "${tarball}.sha256" ]]; then', text)
 
+    def test_cut_workflow_takes_only_master_or_a_release_line_as_product_ref(self):
+        text = (ROOT / ".github" / "workflows" / "cut-desktop-release.yml").read_text()
+        self.assertIn("product_ref:", text)
+        self.assertIn("^(master|release/[0-9]+\\.[0-9]+\\.x)$", text)
+        self.assertIn("ref: ${{ inputs.product_ref || 'master' }}", text)
+        self.assertIn("BLOWHORN_RELEASE_BRANCH: ${{ inputs.product_ref || 'master' }}", text)
+        self.assertNotIn("ref: ${{ inputs.product_ref }}\n", text)
+
 
 if __name__ == "__main__":
     unittest.main()

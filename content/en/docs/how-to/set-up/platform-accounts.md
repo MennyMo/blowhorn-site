@@ -15,6 +15,41 @@ Do the mapping first
 ([Map Blowhorn profiles to Chrome profiles](/docs/how-to/set-up/map-chrome-profiles/)):
 every browser sign-in below opens in the profile's mapped Chrome.
 
+## Blowhorn checks who is signed in before it acts
+
+Before a profile's activity does anything on LinkedIn, X, Reddit, GitHub or
+Bluesky, Blowhorn checks that the account signed in (or the token or app
+password) is the account your Blowhorn profile records for that platform. If
+it is someone else, Blowhorn stops and sends nothing. The run's result says
+which account is signed in and which account the profile records. Once
+Blowhorn has stored the platform's own user id for that account (in the
+connection's metadata, beside the account page), a renamed handle still
+counts as the same account.
+
+It also stops when it cannot tell who is signed in (nobody is signed in, or
+the page names no single account), and when the profile records no account
+for the platform yet. To fix each:
+
+- **A different account is signed in.** Sign that Chrome profile in as the
+  account your Blowhorn profile records. If the profile should now act as the
+  new account, unmap the old one with
+  `blowhorn profile accounts <profile> --unmap <id>`, sign in as the new
+  account, and run `blowhorn profile status --check-sessions`, which records it.
+- **Nobody is signed in.** Sign in by hand in the profile's mapped Chrome
+  profile (below), then run the activity again.
+- **No account is recorded.** Run `blowhorn profile status --check-sessions`
+  while signed in, which records the account name where none is stored. It
+  never replaces an account that is already recorded. The first successful
+  run that can read the platform's user id stores that id too, so a later
+  rename of the handle does not look like a different account.
+
+On YouTube the signed-in channel is the one in the address Studio opens. If
+that address names no channel, or your YouTube credential
+(`YT_CHANNEL_URL`) names none, Blowhorn stops and sends nothing; if Studio
+opens a different channel than the credential names, it refuses as before.
+Set the credential to your channel's `youtube.com/channel/UC...` address and
+sign in to the account that owns that channel in the profile's Chrome.
+
 ## LinkedIn, X, Reddit
 
 Blowhorn never asks for these passwords. The account is your own sign-in,

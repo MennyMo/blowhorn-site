@@ -149,7 +149,13 @@ the run. The rate caps, the one-at-a-time lock, the single send click
 and the refusal to solve a CAPTCHA are built in, not flags an agent can
 drop.
 
-Approval mode is the control built for this case. Set
+Approval mode is the control built for this case, and it is a Team plan
+feature: it holds only while your organization's plan includes approval
+before publishing. No plan includes it yet, so for now the mode stays
+`off` whatever you set, and the app shows **Require approval before
+publishing** switched off and unavailable. Until then, keep an agent on
+dry run and on jobs that work the queue, and use pause. On a plan that
+includes it, set
 `defaults.approval.mode` to `agent` and an agent can draft and queue all
 day, but it cannot make anything publish on its own: activities it
 writes are stored unapproved whatever it asked for, and actions that
@@ -183,8 +189,14 @@ An agent that connects over MCP gets the same dry-run-first rule from
 the server itself: the [MCP server](/docs/reference/mcp-server/) runs
 every changing tool with `--dry-run` unless the call confirms it, and
 it marks every call as an agent call, whatever its own environment
-says, so the approval mode above applies to them. A confirmed MCP call is still an agent call, not a person's
-approval in the app: it cannot approve its own queued work.
+says, so the approval mode above applies to them on a plan that includes it. A confirmed MCP call is still an agent call, not a person's
+approval in the app: it cannot approve its own queued work. The
+hosted server at `https://mcp.blowhorn.ai` is different: its two
+content writes have no dry run, and until your plan includes approval
+before publishing, what they write lands approved and goes out on your
+own schedule. Its limits are the `content:write` scope and a daily cap
+per organization ([How the MCP server keeps you in
+control](/docs/explanation/mcp-and-safety/#the-hosted-server)).
 
 <!-- Video placeholder: "Handing approval to an AI agent". An agent queues activities, dry-runs them, and a pause stops the next claim. -->
 
@@ -195,7 +207,7 @@ approval in the app: it cannot approve its own queued work.
 | Dry run | Walks a run without publishing, following or writing | `--dry-run` on every action command; `defaults.dry_run`; dry fire in the app, its default in Posture | [Configuration](/docs/reference/configuration/), [`blowhorn post`](/docs/reference/post/) |
 | Check the queue | Lists what a run would do, opening nothing | `blowhorn post --check-queue` | [`blowhorn post`](/docs/reference/post/) |
 | Approval gate | Only approved activities are published | The `Approved?` column of each content activity | [Content queue](/docs/reference/content-queue/) |
-| Approval mode | An agent's activities and ad-hoc actions - or everyone's, under `all` - wait for a person's approval; the approval records who and when | `defaults.approval.mode` (`off`, `agent`, `all`); `blowhorn content approve`; `BLOWHORN_ACTOR` marks an agent caller | [Configuration](/docs/reference/configuration/) |
+| Approval mode | On the Team plan: an agent's activities and ad-hoc actions - or everyone's, under `all` - wait for a person's approval; the approval records who and when. Off until your plan includes it | `defaults.approval.mode` (`off`, `agent`, `all`); **Require approval before publishing** in Posture; `blowhorn content approve`; `BLOWHORN_ACTOR` marks an agent caller | [Configuration](/docs/reference/configuration/#approval-mode) |
 | Pause (Off duty in the app) | Stops new claims on this computer, the whole fleet, or one scheduled order | `blowhorn schedule pause`, with `--all` or `--activity`; the rail's duty toggle, Home's Fleet card, an order's duty switch on its row, and the popover | [Pause and resume posting](/docs/how-to/schedule/pause/) |
 | Stop everything | Raises the all-computers pause and ends runs already in progress at their next safe point, on every computer; without `--all` it stops this computer only | `blowhorn stop --all`; `blowhorn stop --resume` lifts it | [Pause and resume posting](/docs/how-to/schedule/pause/) |
 | Quiet hours | The automatic pause: holds due scheduled activities inside a named window, in your time zone or a profile's own; they run when the window ends | `defaults.quiet_hours` and `defaults.quiet_hours_tz`; Posture in the app; a profile's Quiet Hours setting for its own activities | [Pause and resume posting](/docs/how-to/schedule/pause/), [Configuration](/docs/reference/configuration/) |

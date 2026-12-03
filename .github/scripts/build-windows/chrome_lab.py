@@ -16,11 +16,17 @@ This site is public and the product is private: each check prints a fixed label 
 at most Chrome's own one-line DevTools error. Nothing the product prints is echoed. It never opens
 or signs in to any website: Chrome stays on about:blank in a profile that is deleted afterwards.
 
+While that Chrome runs it also reads it through the engine's own Chrome commands: `chrome status` (installed, its
+version, running, its profile list readable), `chrome profiles` and `chrome map` against a loopback stand-in Cloud
+that answers one made-up profile, and whether the pairing page `chrome map` hands off reaches that Chrome's Default
+profile; once Chrome is stopped, `chrome status` must read it as not running.
+
 Usage: chrome_lab.py <installer.exe>
 """
 
 import json
-import msvcrt
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import os
 import re
 import shutil
@@ -36,6 +42,28 @@ HOST_PROGRAM = "blowhorn-host.exe"
 SERVICE_TASK = "ai.blowhorn.service"
 TIMEOUT = 300
 HOST_WAIT_S = 45
+# Chrome writes a new profile's `Local State` a few seconds after it starts.
+LOCAL_STATE_WAIT_S = 60
+# The one Blowhorn profile the stand-in Cloud answers: made-up ids, no account behind them.
+ORGANIZATION = "11111111-1111-4111-8111-111111111111"
+LAB_PROFILE = "lab"
+PROFILES = {
+    "totalCount": 1,
+    "page": 0,
+    "pageSize": 100,
+    "profiles": [
+        {
+            "id": "aaaaaaaa-0000-4000-8000-000000000001",
+            "name": LAB_PROFILE,
+            "organizationId": ORGANIZATION,
+            "owner": "44444444-4444-4444-8444-444444444444",
+            "createdAt": "2026-11-01T10:00:00Z",
+            "updatedAt": "2026-11-02T10:00:00Z",
+        }
+    ],
+}
+# The pairing page `chrome map` opens: the store extension's own page, never a website.
+PAIRING_PREFIX = "chrome-extension://fcflpiagmpcfifgknledeknedfopnapf/"
 
 
 def say(label, ok, why=""):
@@ -56,6 +84,8 @@ class Pipe:
     def __init__(self, argv):
         to_chrome_r, self.to_chrome_w = os.pipe()
         self.from_chrome_r, from_chrome_w = os.pipe()
+        import msvcrt  # Windows only; imported here so the module's pure parts load anywhere for their tests
+
         theirs = [msvcrt.get_osfhandle(to_chrome_r), msvcrt.get_osfhandle(from_chrome_w)]
         for handle in theirs:
             os.set_handle_inheritable(handle, True)
@@ -154,6 +184,100 @@ def app_windows():
     """Titles of the visible top-level windows of the app (a bare count and the titles it shows)."""
     done = run(["powershell", "-NoProfile", "-Command", "Get-Process -Name Blowhorn -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | ForEach-Object { $_.MainWindowTitle }"])
     return [line.strip() for line in (done.stdout.splitlines() if done else []) if line.strip()]
+
+
+class ProfilesCloud:
+    """A loopback stand-in Cloud answering `GET /api/profiles` with one made-up profile and 404 for anything else."""
+
+    def __init__(self):
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                if self.path.split("?", 1)[0] == "/api/profiles":
+                    body = json.dumps(PROFILES).encode()
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                else:
+                    self.send_error(404)
+
+            def log_message(self, *args):
+                pass
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.base = f"http://127.0.0.1:{self.server.server_address[1]}"
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def stop(self):
+        self.server.shutdown()
+        self.server.server_close()
+
+
+def engine_json(engine, words, env):
+    """`blowhorn <words> --json` parsed, or None. Nothing it prints leaves here."""
+    done = run([str(engine), *words, "--json"], env=env)
+    if not done or done.returncode != 0:
+        return None
+    try:
+        return json.loads(done.stdout)
+    except ValueError:
+        return None
+
+
+def chrome_status(engine, env):
+    """(installed, has a version, running, profile list read) from `chrome status --json`, all False when unreadable."""
+    status = engine_json(engine, ["chrome", "status"], env) or {}
+    version = status.get("version") or ""
+    return (
+        status.get("installed") is True,
+        bool(re.fullmatch(r"\d+\.\d+\.\d+\.\d+", version)),
+        status.get("running"),
+        (status.get("local_state") or {}).get("state") == "ok",
+    )
+
+
+def chrome_commands(engine, profile, root, pipe):
+    """The engine's Chrome commands against the lab's running Chrome (see the module's docstring)."""
+    deadline = time.monotonic() + LOCAL_STATE_WAIT_S
+    while time.monotonic() < deadline and not (profile / "Local State").is_file():
+        time.sleep(2)
+    cloud = ProfilesCloud()
+    env = dict(
+        os.environ,
+        BLOWHORN_CHROME_DATA_DIR=str(profile),
+        BLOWHORN_CHROME_BINDINGS_FILE=str(root / "bindings" / "chrome-bindings.json"),
+        BLOWHORN_CLOUD_API_BASE=cloud.base,
+        BLOWHORN_CLOUD_TOKEN="lab-token",
+        BLOWHORN_CLOUD_ORGANIZATION=ORGANIZATION,
+        BLOWHORN_CLOUD_CONFIG_DIR=str(root / "cloud"),
+        BLOWHORN_HOST_NAME="lab",
+        BLOWHORN_NO_PLATFORM_HOSTS="1",
+    )
+    try:
+        installed, versioned, running, listed = chrome_status(engine, env)
+        ok = say("chrome status: chrome installed", installed)
+        ok &= say("chrome status: chrome's version read", versioned)
+        ok &= say("chrome status: the running chrome is seen running", running is True, f"running {running}")
+        ok &= say("chrome status: the profile list is read", listed)
+        profiles = engine_json(engine, ["chrome", "profiles"], env) or {}
+        directories = [row.get("directory") for row in profiles.get("profiles") or []]
+        ok &= say("chrome profiles lists the Default profile", "Default" in directories)
+        mapped = engine_json(engine, ["chrome", "map", LAB_PROFILE, "Default"], env) or {}
+        ok &= say("chrome map writes the mapping", (mapped.get("binding") or {}).get("directory") == "Default")
+        ok &= say("chrome map hands the pairing page to chrome", (mapped.get("pairing") or {}).get("opened") is True)
+        seen = False
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline and not seen:
+            targets = pipe.call("Target.getTargets") or {}
+            urls = [t.get("url", "") for t in (targets.get("result") or {}).get("targetInfos", [])]
+            seen = any(url.startswith(PAIRING_PREFIX) for url in urls)
+            if not seen:
+                time.sleep(1)
+        ok &= say("the pairing page opened in the running chrome", seen)
+        return ok, env
+    finally:
+        cloud.stop()
 
 
 def host_running():
@@ -266,6 +390,18 @@ def main(installer):
             if not seen:
                 time.sleep(2)
         ok &= say("chrome started the native host", seen)
+        commands_ok, status_env = chrome_commands(engine, profile, root, pipe)
+        ok &= commands_ok
+        pipe.stop()
+        pipe = None
+        # Chrome lets go of its tree's lockfile as it exits.
+        stopped = False
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline and not stopped:
+            stopped = chrome_status(engine, status_env)[2] is False
+            if not stopped:
+                time.sleep(2)
+        ok &= say("chrome status: a stopped chrome is seen not running", stopped)
     except OSError as error:
         ok &= say("chrome driven over the pipe", False, type(error).__name__)
     finally:

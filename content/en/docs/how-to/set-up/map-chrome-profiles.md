@@ -124,9 +124,13 @@ treated as permission to post.
 ## Before you start
 
 - Your account is reachable from this computer: `blowhorn store` says so. The
-  mapping lives there, keyed by this computer's hostname, so it is the same
-  on every terminal and in the desktop app on this computer, and does not
-  follow you to another computer.
+  mapping is kept on this computer for the Blowhorn account you are signed in
+  to and the organization you have selected, keyed by this computer's
+  hostname, so it is the same on every terminal and in the desktop app on this
+  computer, does not follow you to another computer, and is never seen or
+  changed by another Blowhorn account signed in here or in your other
+  organizations. After `blowhorn auth switch-organization`, map the profiles
+  of the organization you switched to.
 - The Blowhorn profile is in your account's profiles. `blowhorn chrome
   suggest` lists every profile your account knows; a name missing there cannot
   be mapped.

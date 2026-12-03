@@ -6,8 +6,10 @@ weight: 292
 
 An AI assistant that connects to Blowhorn over MCP gets no powers of
 its own. The hosted server at `https://mcp.blowhorn.ai` serves
-seven read tools and two write tools that queue content for your
-approval. They do not approve or publish. Writes you make in the app,
+seven read tools and two write tools that add or change content in
+your queue. They do not publish, approve, run or change a schedule:
+your desktop app posts what they write, on your own schedule. Writes
+you make in the app,
 or through the CLI, keep the rules below. This page explains how those
 pieces fit together. The
 setup steps are in [Connect an AI assistant over
@@ -19,8 +21,9 @@ in the [MCP server reference](/docs/reference/mcp-server/).
 The desktop app's process holds no Blowhorn logic of its own. When it
 runs a tool, it runs the matching `blowhorn` command on your computer
 and hands back what it printed. The hosted server does not do that:
-it serves nine tools from Cloud, seven reads and two writes that queue
-content for human approval and do not approve or publish. There is one
+it serves nine tools from Cloud, seven reads and two writes that add
+or change content in your queue and never publish, approve, run or
+change a schedule. There is one
 tool per command on the desktop process, built
 from the same command descriptions the CLI reference is built from,
 except a few that are hidden by default (see below). A new command
@@ -89,19 +92,23 @@ The server marks every call it runs as an agent's
 `BLOWHORN_ACTOR=human` in a client's config does not change that: the
 server ignores it and says so when it starts, so no config can make an
 assistant look like a person. Blowhorn's approval mode reads that mark.
-Under approval mode `agent` or `all`, what an assistant queues waits
-for a person, and its ad-hoc actions are held the same way.
+Approval mode is a Team plan feature: on a plan that includes approval
+before publishing, under approval mode `agent` or `all`, what an
+assistant queues waits for a person, and its ad-hoc actions are held the
+same way. No plan includes it yet, so for now the mode is `off`.
 
 Approving is a person's act. The approve command refuses an agent
 caller in every mode, so an assistant can queue work but cannot
 approve it. On this server, `confirm` is the assistant's go-ahead for
 a single call. It is not your approval in the app. If you want to see
-every post before it goes out, use the approval mode and the queue,
-not a confirmed call.
+every post before it goes out, use the approval mode and the queue on a
+plan that includes it, not a confirmed call.
 
-Under approval mode `off`, nothing waits. An assistant's confirmed
-writes keep the approval it sets, and a confirmed action publishes.
-Pick the mode that matches how much you want to check.
+Under approval mode `off`, which is every run's mode until your plan
+includes approval before publishing, nothing waits. An assistant's
+confirmed writes keep the approval it sets, and a confirmed action
+publishes. Until then, leave calls unconfirmed (they run as dry runs)
+and confirm only what you have read.
 
 ## Secrets stay out of the conversation
 
@@ -125,15 +132,27 @@ Cloud serves nine tools through it: seven reads, `listContentItems`,
 `getContentItem`, `getEvents`, `getConnections`, `listSchedules`,
 `getScheduleById` and `getPlatformSessions`, and two writes,
 `insertContentItem` and `updateContentItem`. The writes need the
-`content:write` scope. They queue content for human approval and do
-not approve or publish: an insert lands `approved=false` with a
-pending approval request, and only a person approves it in the app.
-Send an `Idempotency-Key` on `insertContentItem` so a retry is safe.
-Send `expectedFingerprint` from the latest read on
-`updateContentItem`; a stale value answers 409 and changes nothing. A
-token without `content:write` is refused with `403 insufficient_scope`.
-Those hosted writes do not use the dry-run and confirm path above; the
-approval gate in the app is what holds them.
+`content:write` scope. Approval before publishing is a plan feature
+(see [Pricing](https://blowhorn.ai/pricing)), and no plan includes it
+yet. Until yours does, an item the writes create or change lands
+approved, with no pending request, and your desktop app posts it on
+your own schedule: the app still does the posting, and the hosted
+server has no tool that publishes, approves, runs or changes a
+schedule. Items already pending stay pending, and you can still
+approve them in the app. Once your plan includes approval, what an AI
+app writes waits for a person again.
+
+What holds the hosted writes is not an approval step. A token without
+`content:write` is refused with `403 insufficient_scope`. Each
+organization has a daily cap on items created by AI apps, and a create
+past it answers `429`. Send an `Idempotency-Key` on
+`insertContentItem` so a retry is safe. Send `expectedFingerprint`
+from the latest read on `updateContentItem`; a stale value answers 409
+and changes nothing. Those hosted writes do not use the dry-run and
+confirm path above, so read a draft with the assistant before you let
+it write, and grant `content:write` only to an AI app you trust to add
+to your queue. Pausing your schedule in the app stops what it wrote
+from going out.
 
 The desktop app also ships a process that runs on your computer over
 stdio. That process is not the way to connect a client. Approvals for

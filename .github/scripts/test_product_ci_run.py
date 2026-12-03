@@ -388,6 +388,15 @@ class RunStepsTest(unittest.TestCase):
             ["failed legacy_host::the_exact_path_is_listed_and_a_lookalike_is_not"],
         )
 
+    def test_windows_steps_run_the_windows_crates(self):
+        steps = run.windows_steps()
+        self.assertEqual([step.label for step in steps], ["rust toolchain", "cargo test"])
+        self.assertEqual(steps[0].argv, ("rustup", "toolchain", "install"))
+        self.assertEqual(steps[1].argv[:3], ("cargo", "test", "-p"))
+        self.assertIn("blowhorn-winservice", steps[1].argv)
+        self.assertEqual(steps[1].cwd, "engine/rust")
+        self.assertEqual(steps[1].counts, "cargo")
+
     def test_rust_steps_run_make_cli_rust_tests(self):
         steps = run.rust_steps()
         self.assertEqual([step.label for step in steps], ["playwright import boundary", "test suite"])

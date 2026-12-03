@@ -30,7 +30,10 @@
   btn.addEventListener('click', function () {
     held = !held;
     btn.setAttribute('aria-pressed', held ? 'true' : 'false');
-    btn.textContent = held ? 'Play motion' : 'Pause motion';
+    btn.setAttribute('aria-label', held ? 'Play motion' : 'Pause motion');
+    btn.innerHTML = held
+      ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>'
+      : '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
     Array.prototype.forEach.call(videos, function (v) {
       if (held) v.pause();
       else if (inView.indexOf(v) !== -1) v.play();

@@ -1,0 +1,79 @@
+name: Windows Product CI
+
+# The product's Windows cargo test (the crates the Windows build ships), run on this public
+# repository's free Windows runner. The product repository is private and runs no GitHub-hosted
+# jobs, so this is where its Windows tests run; nothing here costs GitHub minutes. It is separate
+# from product-ci.yml on purpose: no release cut waits on it.
+#
+# Same log rules as product-ci.yml: every command's output goes to a private log under
+# RUNNER_TEMP that is never printed, the step output is fixed labels, exit statuses and counts
+# (.github/scripts/product-ci/run.py), no cache, no job summary, a checkout that keeps no
+# credential, and only the age ciphertext of a failed suite's log is uploaded.
+#
+# Run: gh workflow run windows-product-ci.yml -R blowhorn-ai/blowhorn-site -f ref=<40-char commit sha>
+# Read a failed log: make product-ci-log RUN=<run id> SUITE=windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Product commit to test (full 40-character SHA)"
+        required: true
+        type: string
+
+run-name: Windows Product CI ${{ inputs.ref }}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-product-ci-${{ inputs.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: rust (Windows cargo test)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check the requested commit
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          [[ "$REF" =~ ^[0-9a-f]{40}$ ]] || { echo "ref must be a full 40-character commit SHA"; exit 1; }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check out the product commit (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: blowhorn-ai/blowhorn
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.DMG_SOURCE_TOKEN }}
+          path: product
+          persist-credentials: false
+
+      # Encrypts a failed suite's log for the artifact below. Optional: without it run.py says
+      # so and nothing is uploaded.
+      - name: Install age
+        continue-on-error: true
+        timeout-minutes: 5
+        run: choco install age.portable -y --no-progress >/dev/null
+
+      - name: Windows cargo test (output withheld)
+        run: python .github/scripts/product-ci/run.py windows --product product --log "$RUNNER_TEMP/product-ci/windows.log" --encrypted-dir "$RUNNER_TEMP/product-ci-encrypted"
+
+      - name: Upload the encrypted log (failed suite only)
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: product-ci-windows-log-attempt${{ github.run_attempt }}
+          path: ${{ runner.temp }}/product-ci-encrypted/*.age
+          retention-days: 3
+          if-no-files-found: ignore
+          compression-level: 0

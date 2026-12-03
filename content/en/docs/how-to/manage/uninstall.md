@@ -98,7 +98,7 @@ wrote (`~/.config/blowhorn/store.yaml`; Blowhorn no longer reads it), the rest o
 under `~/Library/Application Support/Blowhorn` (its preferences, its engine
 record and, for the engine the app carries, that engine's folder `home/`),
 Blowhorn's own Chrome trees and service sockets (`~/.blowhorn`), the per-user Library state, the checkout's
-`data/cache/` (which holds each profile's runtime state on this computer), and
+`data/cache/`, `data/accounts/` and `data/machine/` (which hold each account's runtime state on this computer), and
 the scheduler pause file. A `data/profiles/` folder left by an older version is
 never named and never touched: your profiles live in your Blowhorn account.
 
@@ -205,8 +205,13 @@ the engine in that folder still runs with the app closed.
 
 ## When the venv is already gone
 
-`tools/uninstall.sh` at the checkout root runs the same code with the system Python
-and takes the same flags:
+`tools/uninstall.sh` at the checkout root runs the same command from the built
+Rust binary, with no Python or venv required. A Rust-only bundle uses its
+`bin/blowhorn`; a checkout uses `engine/rust/target/release/blowhorn`.
+If that binary is missing, the script stops and asks you to build it or reinstall
+the app. It never falls back to Python. `BLOWHORN_FRONT_DOOR=python` is refused.
+The script's `--chrome-data-dir DIR` spelling sets `BLOWHORN_CHROME_DATA_DIR`;
+the other flags, including `--log-dir`, go to the native command unchanged.
 
 ```bash
 ./tools/uninstall.sh --dry-run

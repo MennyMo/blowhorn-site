@@ -8,7 +8,12 @@ name: Build DMG
 # Triggers: workflow_dispatch, repository_dispatch (event type build-dmg),
 # and workflow_call from cut-desktop-release.yml (which is itself started
 # on master). Never pull_request or push. Linux gates (product-ci.yml) run
-# first on ubuntu-latest, then the Mac job. A release-published run's ref
+# first on ubuntu-latest, then the Mac job. One authoritative proof per product
+# commit: a developer-id cut reuses a green Product CI run of the master tip
+# the release commit sits on, when the release commit only bumps versions and
+# the gate workflow is unchanged (reuse-gates job, reuse_linux_gates.py).
+# Otherwise the gates run. release-mac.mjs --skip-checks (what the cut passes)
+# means the local checks are for manual local cuts only. A release-published run's ref
 # is the tag, so this workflow is never called directly from that run:
 # cut-desktop-release.yml is dispatched with --ref master first, and that
 # master run is what calls this file, so macos-dmg-signing's master-only
@@ -87,6 +92,11 @@ on:
         description: "adhoc or developer-id"
         required: true
         type: string
+      skip_all_checks:
+        description: "Skip the onboarding walk and packaged smoke (signing, notarization and the DMG integrity gates still run)"
+        required: false
+        type: boolean
+        default: false
     secrets:
       DMG_SOURCE_TOKEN:
         required: true
@@ -157,9 +167,40 @@ jobs:
           IN_VERSION: ${{ steps.resolve.outputs.version }}
         run: python3 .github/scripts/build-dmg/require_signed_ref.py
 
+  # A developer-id cut commit is the product master tip plus one commit that
+  # only bumps versions. When that tip already has a green Product CI run with
+  # the same gate workflow, the gates below prove nothing new, so they are
+  # skipped. Any doubt, API error or other change set means they run.
+  # reuse_linux_gates.py holds the rules; adhoc builds always run the gates.
+  reuse-gates:
+    name: Reuse green Linux gates
+    needs: validate
+    if: needs.validate.outputs.mode == 'developer-id'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      reuse: ${{ steps.decide.outputs.reuse }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Decide whether the Linux gates can be reused
+        id: decide
+        env:
+          IN_REF: ${{ needs.validate.outputs.ref }}
+          PRODUCT_TOKEN: ${{ secrets.DMG_SOURCE_TOKEN }}
+          SITE_TOKEN: ${{ github.token }}
+          SITE_SHA: ${{ github.sha }}
+        run: python3 .github/scripts/build-dmg/reuse_linux_gates.py
+
   linux-green:
     name: Linux gates
-    needs: validate
+    needs: [validate, reuse-gates]
+    if: ${{ !cancelled() && needs.validate.result == 'success' && needs.reuse-gates.outputs.reuse != 'true' && !inputs.skip_all_checks }}
     uses: ./.github/workflows/product-ci.yml
     with:
       ref: ${{ needs.validate.outputs.ref }}
@@ -204,7 +245,7 @@ jobs:
   build-mac-signed:
     name: Mac signed build
     needs: [validate, linux-green]
-    if: needs.validate.outputs.mode == 'developer-id'
+    if: ${{ !cancelled() && !failure() && needs.validate.outputs.mode == 'developer-id' }}
     runs-on: macos-26
     timeout-minutes: 120
     environment: macos-dmg-signing
@@ -250,3 +291,4 @@ jobs:
           ref: ${{ needs.validate.outputs.ref }}
           version: ${{ needs.validate.outputs.version }}
           mode: developer-id
+          skip_all_checks: ${{ inputs.skip_all_checks }}

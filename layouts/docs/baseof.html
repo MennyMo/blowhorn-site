@@ -27,8 +27,10 @@
         {{ partial "breadcrumb.html" . -}}
         {{ end -}}
         {{- block "main" . }}{{ end }}
+        <div class="docs-rail-cards-end">
         {{- partial "tells-docs-card.html" (dict "page" . "where" "end") }}
         {{- partial "docs-support-card.html" (dict "page" . "where" "end") }}
+        </div>
       </main>
       <aside class="docs-toc" aria-label="On this page">
         {{- partial "toc.html" . }}
@@ -45,5 +47,6 @@
     {{- partial "image-lightbox.html" . }}
     {{- end }}
     {{- partial "docs-scripts.html" . }}
+    {{- partial "pagefind-search.html" . }}
   </body>
 </html>

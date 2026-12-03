@@ -15,9 +15,14 @@ server is Streamable HTTP. At Cloud
 `listMediaAssets` and `getMediaAsset`. Four writes: `insertContentItem`,
 `updateContentItem`, `createMediaAsset` and `completeMediaAsset`. The
 writes need the `content:write` scope. `insertContentItem` and
-`updateContentItem` queue content for human approval and do not approve
-or publish: an insert lands `approved=false` with a pending approval
-request. Send an `Idempotency-Key` on insert, and
+`updateContentItem` add or change content in your queue. Until your
+plan includes approval before publishing
+([Pricing](https://blowhorn.ai/pricing)), what they write lands
+approved and your desktop app posts it on your own schedule; no hosted
+tool publishes, approves, runs or changes a schedule. Have the
+assistant show you a draft before it writes. An organization's daily
+cap on items created by AI apps answers `429` once reached. Send an
+`Idempotency-Key` on insert, and
 `expectedFingerprint` from the latest read on update. A token without
 `content:write` is refused with `403 insufficient_scope`. The media
 writes upload an image or video through your Google Drive, as in
@@ -257,9 +262,12 @@ add step: you sign in with OAuth.
 The hosted server has the 14 tools named at the top of this page, so
 your bot can read your queue, a post, your activity, your connections,
 where your social accounts are signed in and your schedules, can
-queue a draft for your approval, and can upload an image or video
+add or change a post in your queue, and can upload an image or video
 through your Google Drive. The writes need `content:write`. They
-do not approve or publish. To publish after you approve, use the
+do not publish, approve, run or change a schedule: your desktop app
+posts what they write on your own schedule, and until your plan
+includes approval before publishing, nothing waits for you to approve
+it. To publish right away instead, use the
 [CLI](/docs/how-to/publish/post-content/) or
 [blowhorn-axi](/docs/reference/cli/blowhorn-axi/) on the Mac where
 Blowhorn runs, or the desktop app's own process described in the
@@ -343,8 +351,9 @@ to Google. Only the `gdrive` backend is served.
    `meshery_cloud-3881`; retry after the upload finishes.
 5. `insertContentItem` or `updateContentItem` with `mediaAssetIds` (at
    most 20 distinct ready assets).
-6. A human approves in the app. There is no hosted approve or post
-   tool.
+6. Your desktop app posts the item on your own schedule. There is no
+   hosted approve or post tool. Until your plan includes approval
+   before publishing, the item does not wait for a person.
 
 Limits, error codes (`meshery_cloud-3870` to `meshery_cloud-3882`) and
 the optional `connectionId` rules are in the
