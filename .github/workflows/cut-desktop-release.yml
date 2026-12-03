@@ -161,8 +161,10 @@ jobs:
           set +x
           cd product/desktop
           prepare_flags=(--prepare-release --version "$VERSION" --yes --skip-checks)
-          # A hyphenated semver is a prerelease: the updater skips it, and
-          # release-mac.mjs refuses the cut unless --prerelease is passed.
+          # A hyphenated semver is a prerelease: release-mac.mjs refuses the cut
+          # unless --prerelease is passed. The stable update channel skips it; the
+          # edge channel offers it only when it ends in -prerelease.N, so any other
+          # suffix publishes but no channel offers it.
           if [[ "$VERSION" == *-* ]]; then
             prepare_flags+=(--prerelease)
           fi
