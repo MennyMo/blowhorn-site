@@ -103,9 +103,11 @@ include .github/build/Makefile.show-help.mk
 #   check              site-check, test-scripts and workflow-check.
 #   ci                 setup-ci, then everything site.yml's check job runs.
 #   dmg-check          Sanity-check a disk image: make dmg-check DMG=path/to/file.dmg
-#   dmg-resolve, dmg-download, dmg-package, dmg-verify, dmg-release,
+#   dmg-resolve, dmg-download, dmg-package, dmg-release,
 #   dmg-pin-download, dmg-sync-docs
 #                      The steps of publish-dmg.yml (see docs/distribution.md).
+#   dmg-verify         Optional local macOS check of a packaged DMG's
+#                      signature and staple; not part of publish-dmg.yml.
 #   npm-fetch, npm-verify, npm-publish, npm-confirm
 #                      The steps of publish-blowhorn-axi.yml (see docs/distribution.md).
 #   product-ci         Run one suite of the private product repo's CI, printing
@@ -631,7 +633,7 @@ docs-sync-merge:
 # publish-dmg.yml steps. Each reads its inputs from the environment, as the
 # workflow sets them; see the script headers in .github/scripts/publish-dmg/.
 
-## publish-dmg step 1: validate IN_VERSION, IN_URL, IN_ARCH, IN_DRAFT, IN_NOTARIZED, IN_NOTES into GITHUB_OUTPUT.
+## publish-dmg step 1: validate IN_VERSION, IN_URL, IN_ARCH, IN_DRAFT, IN_NOTES into GITHUB_OUTPUT.
 dmg-resolve:
 	.github/scripts/publish-dmg/resolve.sh
 
@@ -643,19 +645,19 @@ dmg-download:
 dmg-package:
 	.github/scripts/publish-dmg/package.sh
 
-## publish-dmg step 4 (macOS): verify integrity, signature, Gatekeeper and stapled notarization of dist/*.dmg.
+## Optional local macOS check: integrity, signature, Gatekeeper and stapled notarization of dist/*.dmg. Not a publish-dmg.yml step.
 dmg-verify:
 	.github/scripts/publish-dmg/verify-macos.sh
 
-## publish-dmg step 5: create a draft GitHub Release VERSION from dist/ (never overwrites); when not staying a draft, wait for the CLI tarball then publish.
+## publish-dmg step 4: create a draft GitHub Release VERSION from dist/ (never overwrites); when not staying a draft, wait for the CLI tarball then publish.
 dmg-release:
 	.github/scripts/publish-dmg/release.sh
 
-## publish-dmg step 6: after a public release, pin data/download.json on master to VERSION and start site.yml (a draft, prerelease or older version changes nothing).
+## publish-dmg step 5: after a public release, pin data/download.json on master to VERSION and start site.yml (a draft, prerelease or older version changes nothing).
 dmg-pin-download:
 	.github/scripts/publish-dmg/pin-download.sh
 
-## publish-dmg step 7: after a public release, start sync-docs.yml at the product tag desktop-$(VERSION) (a draft starts nothing).
+## publish-dmg step 6: after a public release, start sync-docs.yml at the product tag desktop-$(VERSION) (a draft starts nothing).
 dmg-sync-docs:
 	.github/scripts/publish-dmg/sync-docs.sh
 

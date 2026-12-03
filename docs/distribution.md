@@ -232,11 +232,8 @@ gh workflow run build-windows.yml -f ref=<product commit sha> -f version=<X.Y.Z>
 
 The DMG must already be built, signed with a Developer ID certificate, notarized,
 and stapled before it is published (see [Building the desktop DMG](#building-the-desktop-dmg)).
-The publish workflow enforces it: **a public release (`draft=false`)
-must have `require_notarized=true`**, which runs `codesign`, `spctl` and
-`stapler validate` on a macOS runner and refuses to publish on failure. Only a
-draft may skip verification, so an unverified image can be reviewed but never
-published by the workflow.
+Those checks run when the image is built, on the Mac that signs it. This
+publish workflow does not re-verify the signature on a GitHub-hosted Mac.
 
 ### Option A: manual run here
 
@@ -244,9 +241,7 @@ published by the workflow.
    asset or a presigned object-storage URL).
 2. Actions > **Publish DMG release** > **Run workflow**, then fill in `version`
    and `dmg_url`. Leave `draft` checked to review before publishing.
-3. Leave `require_notarized` checked (the default). Untick it only for a draft
-   of an unsigned test image; the workflow refuses `draft=false` without it.
-4. Review the draft release and publish it.
+3. Review the draft release and publish it.
 
 If `dmg_url` needs a bearer token (for example a GitHub API asset URL on a
 private repo, with `Accept: application/octet-stream`), store it as the
@@ -275,8 +270,7 @@ gh api repos/blowhorn-ai/blowhorn-site/dispatches \
   -F 'client_payload[version]=v1.0.0' \
   -F 'client_payload[dmg_url]=https://example.com/Blowhorn-1.0.0.dmg' \
   -F 'client_payload[arch]=universal' \
-  -F 'client_payload[draft]=true' \
-  -F 'client_payload[require_notarized]=true'
+  -F 'client_payload[draft]=true'
 ```
 
 The same `publish-dmg.yml` workflow runs, so validation, naming, and checksums
@@ -313,15 +307,15 @@ them, so a step can be rehearsed locally:
 
 | Target | Inputs | Does |
 |---|---|---|
-| `dmg-resolve` | `IN_VERSION`, `IN_URL`, `IN_ARCH`, `IN_DRAFT`, `IN_NOTARIZED`, optional `IN_NOTES`, `GITHUB_OUTPUT` | validates the inputs, refuses a public release that skips verification, writes `notes.md` |
+| `dmg-resolve` | `IN_VERSION`, `IN_URL`, `IN_ARCH`, `IN_DRAFT`, optional `IN_NOTES`, `GITHUB_OUTPUT` | validates the inputs and writes `notes.md` |
 | `dmg-download` | `DMG_URL`, optional `DMG_SOURCE_TOKEN` | downloads to `dist/source.dmg` over HTTPS only; the token goes only to GitHub hosts |
 | `dmg-package` | `VERSION`, `ARCH`, and the `notes.md` that `dmg-resolve` wrote | runs `check-dmg.sh`, names the versioned and `Blowhorn-mac.dmg` assets, writes `SHA256SUMS.txt`, moves `notes.md` into `dist/` |
-| `dmg-verify` | (macOS only) | `hdiutil verify`, `codesign`, `spctl` and `stapler validate` on each DMG in `dist/` |
+| `dmg-verify` | (macOS only, optional, not a publish-dmg.yml step) | `hdiutil verify`, `codesign`, `spctl` and `stapler validate` on each DMG in `dist/` |
 | `dmg-release` | `GH_TOKEN`, `GH_REPO`, `VERSION`, `PRERELEASE`, `DRAFT`, `GITHUB_SHA`, optional `GITHUB_STEP_SUMMARY`, optional `CLI_TARBALL_WAIT`, optional `CLI_TARBALL_POLL` | creates a draft with the DMG and SHA256SUMS; when not staying a draft, a stable release waits for the CLI tarball and its .sha256, then publishes; refuses an existing tag |
 
 ```bash
 GITHUB_OUTPUT=/tmp/out IN_VERSION=v1.2.3 IN_URL=https://example.com/Blowhorn.dmg \
-  IN_DRAFT=true IN_NOTARIZED=true make dmg-resolve   # rehearse input validation
+  IN_DRAFT=true make dmg-resolve   # rehearse input validation
 ```
 
 `dmg-resolve` needs bash 4 or newer (macOS ships 3.2; `brew install bash`).
