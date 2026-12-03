@@ -51,6 +51,11 @@ the release notes. You do not need to import it to install.
 - Account, profile, schedule and content reads, as the native engine answers
   them. These are built and tested elsewhere and not yet tried against a real
   account on Windows.
+- Seeing your Google Chrome and its profiles, and connecting a Blowhorn profile
+  to one: `blowhorn chrome status`, `blowhorn chrome profiles`,
+  `blowhorn chrome map` (which opens the connect page in that Chrome profile) and
+  `blowhorn chrome unmap`. These are tested on a throwaway Chrome, not yet on
+  your own signed-in Chrome.
 - Making a support package with `blowhorn diagnostics bundle`, to send when you
   ask for help. It is built and tested elsewhere and not yet tried on a real
   Windows computer.
@@ -66,8 +71,9 @@ the release notes. You do not need to import it to install.
   `blowhorn schedule why` says so. Nobody has yet watched it start at a real
   sign-in.
 - The Chrome extension doing anything with the app. The app registers the
-  connection for your user when it starts, and Chrome starts it, but pairing it
-  with the app and acting on a page have not been tried on Windows yet.
+  connection for your user when it starts, Chrome starts it, and
+  `blowhorn chrome map` opens the connect page, but finishing the pairing and
+  acting on a page have not been tried on Windows yet.
 - The tray icon, notifications and every screen after sign-in: nobody has yet
   checked them on a real Windows computer. Tell us what you see.
 - Windows Store packaging and a publisher-signed installer.

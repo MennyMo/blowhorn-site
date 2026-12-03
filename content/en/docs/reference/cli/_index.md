@@ -83,7 +83,7 @@ and checked against it, so a page says what `--help` says.
 | [`blowhorn comment`](/docs/reference/cli/comment/) | Post LinkedIn, Reddit, or Bluesky comments from scheduled activities or ad-hoc target/message flags. |
 | [`blowhorn config`](/docs/reference/cli/config/) | blowhorn config: get, path, set, show. |
 | [`blowhorn content`](/docs/reference/cli/content/) | blowhorn content: approve, delete, get, list, posts, upsert. |
-| [`blowhorn desktop`](/docs/reference/cli/desktop/) | blowhorn desktop: activity-kinds, build, install, start, status. |
+| [`blowhorn desktop`](/docs/reference/cli/desktop/) | blowhorn desktop: activity-kinds, build, install, start, status, update-channel. |
 | [`blowhorn diagnostics`](/docs/reference/cli/diagnostics/) | blowhorn diagnostics: bundle, bundle-preview, case-prepare, case-send. |
 | [`blowhorn find`](/docs/reference/cli/find/) | Search Bluesky and GitHub for posts, issues, and pull requests matching a query, with optional date, author, and relevancy filters. |
 | [`blowhorn follow`](/docs/reference/cli/follow/) | Follow accounts on X, Bluesky, or GitHub. |

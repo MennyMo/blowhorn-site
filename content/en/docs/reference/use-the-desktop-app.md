@@ -301,8 +301,10 @@ and [Which choice wins](/docs/reference/configuration/#which-choice-wins).
 
 ## Settings
 
-Open Settings from the account menu, or press ⌘,. Changes save as you make
-them. There is no Save button.
+Open Settings from the account menu, the menu-bar popover's gear, or press
+⌘,. It opens as a window over the screen you are on, with its sections listed
+down the left. Changes save as you make them, so there is no Save button. Close
+it with the X or Esc and you are back where you were.
 
 - **General:** appearance, notifications, Major Blowhorn, sounds and usage
   sharing. See [Change how the app looks](/docs/how-to/settings/appearance/).
@@ -330,21 +332,18 @@ See [Set up Blowhorn at first muster](/docs/how-to/set-up/first-muster-setup/).
 
 ## Debug area and support
 
-Choose **Debug** in the account menu to open the Debug area. It holds tells
-checks, saved support packages, logs and the doctor's checks. See
-[Run a diagnostics check with Tells](/docs/how-to/troubleshoot/diagnostics/).
+Something wrong? Send the team a diagnostics package from the app. No terminal needed.
 
-Its **Support** card sends the team a diagnostics package without a terminal.
-**Send diagnostics to support** walks four steps:
+1. Open the account menu, choose **Debug**, and find the **Support** card.
+2. Click **Send diagnostics to support**. The dialog walks four steps:
+   1. Build the package on this computer. Nothing is uploaded.
+   2. Review every included file.
+   3. Say what happened. Choose "No, send anonymously" or "Yes, respond to me" (asks for your email, name optional).
+   4. Check the frozen request and the archive checksum, then Send.
 
-1. **Build the package** on this computer. Nothing is uploaded yet.
-2. **Review the exact contents.**
-3. **Write the one feedback point**, and choose whether the team may reply.
-4. **Send the case.**
+Sending opens a support ticket with the team, and the dialog shows your case reference. Keep it if you write in. Replies go only to people who chose "Yes, respond to me", and we do not promise a response time. Anonymous cases are read but get no reply. A failed send keeps its state, so Try again resumes the same case without a duplicate. If support turns the case down, Try again cannot help, so the dialog offers Start over: a new package and a new case, keeping what you wrote.
 
-When it is sent, the dialog shows your case reference. If a send fails, **Try
-again** resumes the same case. See
-[Reviewed support packages](/docs/reference/support-packages/).
+What the package holds, and the matching CLI flow: [Reviewed support packages](/docs/reference/support-packages/).
 
 ## Related
 

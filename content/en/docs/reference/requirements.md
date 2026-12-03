@@ -157,15 +157,15 @@ What each public command needs, and which engine answers it:
 | `chrome extension-install` | - | - | yes | - | yes | - | rust | yes | destructive | - | yes |
 | `chrome extension-mode` | - | - | - | - | yes | - | rust | no | destructive | - | yes |
 | `chrome extension-status` | - | - | - | - | yes | - | rust | no | ro | - | yes |
-| `chrome map` | - | - | - | - | yes | - | rust | no | destructive | - | yes |
+| `chrome map` | - | - | - | - | yes | - | rust | yes | destructive | - | yes |
 | `chrome open` | - | - | - | - | - | - | rust | no | write | - | yes |
 | `chrome open-profile` | - | - | - | - | - | - | rust | no | write | - | yes |
-| `chrome profiles` | - | - | - | - | - | - | rust | no | ro | - | yes |
+| `chrome profiles` | - | - | - | - | - | - | rust | yes | ro | - | yes |
 | `chrome remember` | - | - | - | - | - | - | rust | no | write | - | yes |
 | `chrome spaces-setup` | - | - | yes | - | - | - | rust | no | write | - | yes |
-| `chrome status` | - | - | - | - | - | - | rust | no | ro | - | yes |
+| `chrome status` | - | - | - | - | - | - | rust | yes | ro | - | yes |
 | `chrome suggest` | - | - | - | - | - | - | rust | no | ro | - | yes |
-| `chrome unmap` | - | - | - | - | - | - | rust | no | destructive | - | yes |
+| `chrome unmap` | - | - | - | - | - | - | rust | yes | destructive | - | yes |
 | `classify-url` | - | - | - | - | - | - | rust | no | ro | - | yes |
 | `comment` | >=142, branded | >=1.23.1 | yes | yes | yes | yes | rust, part | no | write | yes | - |
 | `config get` | - | - | - | - | - | - | rust | yes | ro | - | yes |
@@ -190,6 +190,7 @@ What each public command needs, and which engine answers it:
 | `find` | - | - | - | yes | yes | yes | rust | no | write | - | - |
 | `follow` | >=142, branded | >=1.23.1 | yes | yes | yes | yes | rust, part | no | write | yes | - |
 | `github squatters` | - | - | - | - | yes | yes | rust | no | destructive | - | - |
+| `invite` | >=142, branded | >=1.23.1 | yes | yes | yes | - | rust, part | no | write | yes | yes |
 | `org members` | - | - | - | yes | yes | - | rust | yes | ro | - | yes |
 | `platforms capabilities` | - | - | - | - | - | - | rust | yes | ro | - | yes |
 | `post` | >=142, branded | >=1.23.1 | yes | yes | yes | yes | rust, part | no | write | yes | yes |
@@ -237,7 +238,7 @@ What each public command needs, and which engine answers it:
 | `service test` | - | - | yes | yes | yes | - | rust | no | ro | - | yes |
 | `service uninstall` | - | - | yes | yes | yes | - | rust | yes | hidden | - | yes |
 | `service update` | - | - | yes | yes | yes | - | rust | no | destructive | - | yes |
-| `setup` | - | - | - | - | yes | - | rust | no | destructive | - | yes |
+| `setup` | - | - | - | - | - | - | rust | no | destructive | - | yes |
 | `slack delete` | - | - | - | yes | yes | yes | rust | no | destructive | - | yes |
 | `slack edit` | - | - | - | yes | yes | yes | rust | no | destructive | - | yes |
 | `slack profiles` | - | - | - | yes | yes | yes | rust | no | ro | - | yes |
@@ -253,9 +254,9 @@ What each public command needs, and which engine answers it:
 | `storage rename` | - | - | - | yes | yes | - | rust | no | destructive | - | yes |
 | `store` | - | - | - | - | yes | - | rust | yes | ro | - | yes |
 | `unfollow` | - | - | - | yes | yes | yes | rust | no | destructive | - | - |
-| `uninstall` | - | - | yes | - | yes | - | rust | no | hidden | - | yes |
+| `uninstall` | - | - | yes | yes | yes | - | rust | no | hidden | - | yes |
 | `upgrade` | - | - | - | - | - | - | rust | yes | destructive | - | yes |
-| `withdraw` | >=142, branded | >=1.23.1 | yes | yes | yes | - | rust, part | no | destructive | yes | yes |
+| `withdraw` | >=142, branded | >=1.23.1 | yes | yes | yes | - | rust | no | destructive | yes | yes |
 
 <!-- END commands -->
 

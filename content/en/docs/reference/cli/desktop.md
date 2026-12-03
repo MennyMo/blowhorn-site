@@ -1,7 +1,7 @@
 ---
 title: "blowhorn desktop"
 linkTitle: "desktop"
-description: "blowhorn desktop: activity-kinds, build, install, start, status."
+description: "blowhorn desktop: activity-kinds, build, install, start, status, update-channel."
 weight: 108
 ---
 
@@ -16,6 +16,7 @@ The `blowhorn desktop` commands. Each one's `--help` prints the same text.
 | [`desktop install`](#blowhorn-desktop-install) | Install the Electron desktop app dependencies with pnpm (pnpm install `--frozen-lockfile`). |
 | [`desktop start`](#blowhorn-desktop-start) | Launch the Electron desktop app through pnpm dev; refuse when one is already running. |
 | [`desktop status`](#blowhorn-desktop-status) | Show whether desktop dependencies and packaged output are present. |
+| [`desktop update-channel`](#blowhorn-desktop-update-channel) | Show or set the desktop app's release channel: `stable` (the default) or `edge` (also offered prereleases). |
 
 ## blowhorn desktop activity-kinds
 
@@ -145,6 +146,34 @@ Examples:
 ```bash
 blowhorn desktop status
 blowhorn desktop status --json
+```
+
+Output: json with `--json`, text otherwise.
+
+## blowhorn desktop update-channel
+
+Show or set the desktop app's release channel: `stable` (the default) or `edge` (also offered prereleases). It reads and writes the same preferences.json the desktop app's updater reads, changing only the updateChannel field and keeping every other one; a missing file is created holding just that field. `BLOWHORN_USER_DATA_DIR` names another data folder, as it does for the app.
+
+```text
+blowhorn desktop update-channel [OPTIONS]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--set` | string |  | Set the release channel to `stable` or `edge` instead of showing it |
+| `--json` | boolean | `false` | Emit machine-readable JSON output |
+| `--platform` | string |  | Accepted and ignored by `blowhorn desktop`: this command never acts on a platform, so `--platform` has no effect here -- including a value inherited from `BLOWHORN_PLATFORM` or defaults.platform in .blowhorn.yaml |
+| `--pace` | string |  | Accepted by `blowhorn desktop update-channel` because `--pace` is a global flag, but this command does no paced work -- it sleeps between nothing -- so the value changes nothing about how it runs and appears only in the Pace column of the -v summary. Resolved as CLI flag, then `BLOWHORN_PACE`, then defaults.pace in .blowhorn.yaml (normal when none is set); an unrecognized value is rejected before anything runs |
+| `--risk-profile` | string |  | Accepted by `blowhorn desktop update-channel` because `--risk-profile` is a global flag, but this command does no gated work -- no Risk Profile hold, cap or pace applies to it -- so the value changes nothing about how it runs. A value after the command word wins over one before it; an unrecognized value is rejected before anything runs |
+
+Also takes the [shared flags](/docs/reference/cli/shared-flags/): `--config`, `--log-dir`, `--profile`, `--exclude`, `--headless`, `--chrome-launch`, `--headed`, `--dry-run`, `--verbose`.
+
+Examples:
+
+```bash
+blowhorn desktop update-channel
+blowhorn desktop update-channel --set edge
+blowhorn desktop update-channel --json
 ```
 
 Output: json with `--json`, text otherwise.
