@@ -1,6 +1,6 @@
 ---
 title: "Open Source Release Announcements"
-description: "Announce a release or project milestone on GitHub, Slack, Hacker News, Reddit, LinkedIn, X, and Bluesky from one queue."
+description: "Announce a release or project milestone on GitHub, Slack, Hacker News, Reddit, LinkedIn, X, Bluesky, YouTube, and more from one queue."
 ---
 
 Announcing an open source release means reaching contributors, users, and maintainers where they already hang out — without spending your release day copy-pasting changelogs across seven tabs.
