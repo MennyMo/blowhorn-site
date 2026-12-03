@@ -238,6 +238,12 @@ open it. It has three tabs:
   off for Blowhorn, sign in to accounts, and set up YouTube.
 - **About:** the name, description and who the profile is for, and **Delete**.
 
+Profiles shows the profiles of the organization you are signed in to. When it
+has none, the screen names that organization and, if you belong to others,
+points you to **Switch organization** in the account menu. A warning at the
+bottom of the screen means Blowhorn could not read your profiles' accounts
+right now, not that you have no profiles.
+
 See [Map Blowhorn profiles to Chrome profiles](/docs/how-to/set-up/map-chrome-profiles/).
 
 ## Home

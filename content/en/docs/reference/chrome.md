@@ -1022,7 +1022,10 @@ It reads only this allowlist, and nothing else in Chrome's directory:
   comes from `user_session`, not from `dotcom_user`.
 
 No history, no LevelDB, no other profile file. A database Chrome has
-locked or that does not parse reads as "not found", never as an error.
+locked or that does not parse reads as "not found", never as an error;
+a locked one is waited on for one second at most. Profiles are read a
+few at a time, so a computer with many Chrome profiles does not wait
+on each in turn.
 
 The text form prints one activity per profile: its identity, its mapping, and
 one line per platform (`username`, `signed in`, or `-`). With `--json`
@@ -1069,8 +1072,12 @@ picks this Chrome profile for:
 `--json` lists what was recorded in `accounts` (`profile`, `platform`,
 `outcome` - `created`, `reconnected`, `disconnected`, `unchanged` or
 `none` - and the `account`), and names each refusal in `account_errors`.
-`--local` and `--dry-run` record nothing. The desktop app's Discover
-runs this survey, which is how Home's Connect an account step and every
+`--local` and `--dry-run` record nothing. Without `--local`, `--json`
+also lists your organization's Blowhorn profile names (`profile_names`)
+and its members (`members`: `id`, `name`, `email`), the same lists
+`blowhorn profile list` and `blowhorn org members` give. The desktop
+app's setup shows a `--dry-run` survey first, then runs this one to
+record the sign-ins. The desktop app's Discover runs this survey, which is how Home's Connect an account step and every
 other computer learn the account is connected. `blowhorn profile status
 --check-sessions` records its LinkedIn, X and Reddit verdicts the same
 way.
