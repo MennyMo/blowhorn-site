@@ -114,7 +114,17 @@ writes nothing there.
 ## The mapping
 
 Each Blowhorn profile maps to one real Chrome profile on this computer,
-keyed by hostname. The mapping does not follow you to another computer.
+keyed by hostname. The mapping is never applied on another computer, since
+Chrome's directory names differ from one computer to the next.
+
+Each change to the mappings (`chrome map`, `chrome unmap`, a real `chrome
+confirm`) is also sent to your Blowhorn account, with the platforms each
+mapped Chrome profile is signed in to, and read back when you sign in: a
+computer whose mapping file is gone gets its own mappings again, and the newer
+of the file and your account's copy wins. Your other computers list what this
+one reported, read-only, in `blowhorn chrome suggest`. No cookie, token, path
+or Chrome profile email is sent. See
+[Platform sessions and Chrome mappings in your account](/docs/reference/platform-sessions/).
 
 Mappings are kept separately for each Blowhorn account signed in on this
 computer, and within an account for each organization it belongs to, in a

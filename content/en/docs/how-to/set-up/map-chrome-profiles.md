@@ -180,6 +180,20 @@ named as ambiguous and nothing is proposed; no match is `none`; a profile
 that already has a mapping keeps it and says so. The command applies
 nothing. Copy the `blowhorn chrome map` line for each row you agree with.
 
+When you have mapped profiles on another computer, the proposal is followed
+by what that computer reported, read-only:
+
+```
+signed in on your other computers (read-only; nothing is applied):
+  ada  x  @ada_x  signed in  on studio (connected)
+to map one on this computer once you have checked it is the same person:
+  blowhorn chrome map 'ada' 'Profile 2'
+```
+
+The `chrome map` line names a Chrome profile on this computer that has the same
+name as the one on the other computer. Check it is the same person's Chrome
+profile before you run it: nothing is mapped until you do.
+
 ## Map a profile
 
 ```bash
@@ -212,6 +226,13 @@ on that profile. See [Pairing](/docs/reference/chrome/#pairing).
 Quote a directory name that contains a space. Add `--dry-run` to run the
 checks and record nothing (and open no pairing page); add `--json` for the
 recorded activity and the pairing result as JSON.
+
+The mapping is also sent to your Blowhorn account, so a sign-in on this
+computer gets it back if the mapping file is lost, and your other computers
+can see it. When your account cannot be reached, the mapping is still made,
+one `Blowhorn:` line says it was not sent, and the next change or sign-in
+sends it. See
+[Platform sessions and Chrome mappings in your account](/docs/reference/platform-sessions/).
 
 A profile can have more than one Chrome profile on a computer, for example
 Work and Personal signed in to different accounts. Mapping another directory
@@ -271,7 +292,16 @@ blowhorn chrome unmap ada 'Profile 7'   # when ada has more than one
 ```
 
 Only your account's row goes. Nothing under Chrome's directory is touched, and
-the Chrome profile keeps its sessions.
+the Chrome profile keeps its sessions. Your Blowhorn account learns of the
+removal too, so a later sign-in does not bring the mapping back.
+
+## Get your mappings back on this computer
+
+Sign in again (`blowhorn auth login`). When the mapping file on this computer
+is gone, the sign-in rebuilds this computer's own mappings from your Blowhorn
+account and prints one `Blowhorn:` line saying how many. A mapping whose Chrome
+profile is gone or renamed on this computer is named and not rebuilt; map it
+again. Mappings from your other computers are never copied here.
 
 ## The Chrome extension in that profile
 

@@ -80,17 +80,23 @@ when a new version of Blowhorn needs something your earlier setup did not do.
   **Create Blowhorn's Chrome profile**, and Google Chrome is asked to open a new window
   in a profile of Blowhorn's own (Chrome should make the profile the
   first time, and open the same one after). Your main profile is left
-  untouched. Sign in there once to LinkedIn, X and the rest. The list
-  gives way to one screen until an account is signed in on Blowhorn's
-  profile: in Blowhorn's Google Chrome window, sign in to the accounts
-  Blowhorn posts from. Chrome lists the profile as soon as it creates
-  it, and the screen stays while nobody is signed in. **Open the window
-  again** reopens that window. If that window does not open, Blowhorn says
-  why in the lower-right corner and the screen keeps its one message.
-  The app looks again about every 15 seconds, and when you come back to
-  its window, and shows the troops list once an account is signed in
-  there. There is no **Continue** and
-  no **Check again** on that screen. You can add the rest later, any time.
+  untouched. Sign in there once to LinkedIn, X and the rest. Until an
+  account is signed in on Blowhorn's profile, a message above the list
+  says: in Blowhorn's Google Chrome window, sign in to the accounts
+  Blowhorn posts from. The list stays under it. **Open the window
+  again** reopens the last sign-in page Blowhorn opened, or the window
+  itself. If that window does not open, Blowhorn says why beside the
+  button. The app looks again about every 15 seconds, and when you come
+  back to its window, and the message goes once an account is signed in
+  there. You can add the rest later, any time.
+  A platform with no account signed in has **Set
+  up**. Its **Open in Chrome** opens that Chrome profile on the platform's
+  sign-in page, before you confirm too, and saves nothing. Sign in there,
+  then come back: the app notices the sign-in by itself (it looks when you
+  return to its window and about every 15 seconds), or choose **Discover**.
+  If none of the profiles you turned on is signed in to an account yet, a
+  note beside **Confirm** says so. You can still confirm and add accounts
+  later from Profiles.
   Rather add a profile yourself? The steps are under **What's a Google
   Chrome profile?** on that screen. On **Confirm**, Blowhorn creates the profiles you marked in use,
   saves the handles (and a GitHub token or Bluesky app password once
