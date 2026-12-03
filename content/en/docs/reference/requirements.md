@@ -183,6 +183,7 @@ What each public command needs, and which engine answers it:
 | `desktop install` | - | - | - | - | - | - | rust | no | hidden | - | yes |
 | `desktop start` | - | - | - | - | - | - | rust | no | destructive | - | yes |
 | `desktop status` | - | - | - | - | - | - | rust | no | ro | - | yes |
+| `desktop update-channel` | - | - | - | - | - | - | rust | yes | write | - | yes |
 | `diagnostics bundle` | - | - | - | - | - | - | rust | yes | write | - | yes |
 | `diagnostics bundle-preview` | - | - | - | - | - | - | rust | no | ro | - | yes |
 | `diagnostics case-prepare` | - | - | - | - | yes | - | rust | no | write | - | yes |
