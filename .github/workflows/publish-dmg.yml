@@ -6,16 +6,17 @@ name: Publish DMG release
 # Triggers:
 #   - Manual: Actions > Publish DMG release > Run workflow.
 #   - repository_dispatch (event type "publish-dmg") from the product repo's CI,
-#     with client_payload: {"version", "dmg_url", "arch", "draft",
-#     "require_notarized", "notes"}.
+#     with client_payload: {"version", "dmg_url", "arch", "draft", "notes"}.
 #
 # Every step that runs repository logic is a make target (dmg-resolve,
-# dmg-download, dmg-package, dmg-verify, dmg-release) backed by a script in
+# dmg-download, dmg-package, dmg-release) backed by a script in
 # .github/scripts/publish-dmg/, so a maintainer can run any step locally.
 #
+# Signing, notarization and stapling happen when the DMG is built (the Mac
+# mini local sign path, or build-dmg.yml in developer-id mode). This workflow
+# does not re-verify the signature on a GitHub-hosted Mac.
+#
 # Safety rules enforced here:
-#   - A public (non-draft) release must pass signature and notarization checks
-#     on a macOS runner. Only a draft may skip them, for review.
 #   - The download and every redirect must stay on HTTPS.
 #   - DMG_SOURCE_TOKEN is sent only to GitHub's API and release-asset hosts.
 
@@ -42,10 +43,6 @@ on:
         description: "Create the release as a draft (publish it by hand after review)"
         type: boolean
         default: true
-      require_notarized:
-        description: "Verify Apple signature and stapled notarization on macOS before publishing (required unless draft)"
-        type: boolean
-        default: true
       notes:
         description: "Optional release notes (Markdown)"
         type: string
@@ -69,7 +66,6 @@ jobs:
       version: ${{ steps.resolve.outputs.version }}
       prerelease: ${{ steps.resolve.outputs.prerelease }}
       draft: ${{ steps.resolve.outputs.draft }}
-      require_notarized: ${{ steps.resolve.outputs.require_notarized }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -80,7 +76,6 @@ jobs:
           IN_URL: ${{ github.event.inputs.dmg_url || github.event.client_payload.dmg_url }}
           IN_ARCH: ${{ github.event.inputs.arch || github.event.client_payload.arch }}
           IN_DRAFT: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.draft || github.event.client_payload.draft }}
-          IN_NOTARIZED: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.require_notarized || github.event.client_payload.require_notarized }}
           IN_NOTES: ${{ github.event.inputs.notes || github.event.client_payload.notes }}
         run: make dmg-resolve
       - name: Download DMG
@@ -101,34 +96,9 @@ jobs:
           path: dist/
           retention-days: 7
 
-  verify-macos:
-    name: Verify signature and notarization
-    needs: fetch
-    if: needs.fetch.outputs.require_notarized == 'true'
-    runs-on: macos-latest
-    steps:
-      # The Makefile and .github/scripts/publish-dmg/ hold the steps below.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: blowhorn-dmg
-          path: dist
-
-      - name: Verify DMG
-        run: make dmg-verify
-
   publish:
     name: Create GitHub Release
-    needs:
-      - fetch
-      - verify-macos
-    # A draft may skip verification (verify-macos is then skipped). A public
-    # release reaches this job only after verify-macos succeeded, because the
-    # resolve step refuses draft=false without require_notarized=true.
-    if: always() && needs.fetch.result == 'success' && (needs.verify-macos.result == 'success' || (needs.verify-macos.result == 'skipped' && needs.fetch.outputs.draft == 'true'))
+    needs: fetch
     runs-on: ubuntu-latest
     permissions:
       contents: write

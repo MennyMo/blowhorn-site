@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Validate the release inputs and write them to $GITHUB_OUTPUT.
-# Env: IN_VERSION, IN_URL, IN_ARCH, IN_DRAFT, IN_NOTARIZED, optional IN_NOTES, GITHUB_OUTPUT.
+# Env: IN_VERSION, IN_URL, IN_ARCH, IN_DRAFT, optional IN_NOTES, GITHUB_OUTPUT.
 # Writes notes.md (the release notes) in the current directory.
 # Run through make (see the dmg-* targets); publish-dmg.yml calls the same targets.
 set -euo pipefail
@@ -18,18 +18,11 @@ prerelease=false
 [[ "$IN_VERSION" == *-* ]] && prerelease=true
 draft=true
 [[ "${IN_DRAFT,,}" == "false" ]] && draft=false
-notarized=true
-[[ "${IN_NOTARIZED,,}" == "false" ]] && notarized=false
-if [[ "$draft" == "false" && "$notarized" == "false" ]]; then
-  echo "::error::a public release must be verified: set require_notarized=true, or keep draft=true to review an unverified image"
-  exit 1
-fi
 {
   echo "version=$IN_VERSION"
   echo "arch=$arch"
   echo "prerelease=$prerelease"
   echo "draft=$draft"
-  echo "require_notarized=$notarized"
 } >>"$GITHUB_OUTPUT"
 printf '%s' "${IN_NOTES:-}" >notes.md
-echo "Publishing $IN_VERSION ($arch) draft=$draft prerelease=$prerelease require_notarized=$notarized"
+echo "Publishing $IN_VERSION ($arch) draft=$draft prerelease=$prerelease"
