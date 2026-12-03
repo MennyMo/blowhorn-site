@@ -43,7 +43,6 @@
     <script src="{{ $aiCards.RelPermalink }}" defer></script>
     {{- $reveal := resources.Get "js/home-reveal.js" | js.Build (dict "minify" true "target" "es2018") | fingerprint }}
     <script src="{{ $reveal.RelPermalink }}" defer></script>
-    {{- partial "home/risk-profile.html" . }}
     {{- end -}}
     {{- $cycle := resources.Get "js/hero-cycle.js" | minify | fingerprint }}
     <script src="{{ $cycle.RelPermalink }}" defer></script>
