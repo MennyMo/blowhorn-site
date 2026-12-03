@@ -28,6 +28,7 @@ paths=(
   desktop/src/renderer/assets
   extension
   internal/engineering
+  internal/quality/hugo
   internal/design
   internal/specs
   internal/plans
