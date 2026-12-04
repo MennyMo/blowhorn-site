@@ -8,8 +8,9 @@ needs, and how to verify a deployment.
 
 [`site.yml`](../.github/workflows/site.yml) runs on a pull request or a push to
 `master` that changes what the site build reads (the path list at the top of the
-file, the same one [`build-site-preview.yml`](../.github/workflows/build-site-preview.yml)
-uses, plus the site scripts and the two workers). A change that touches only a
+file, the preview workflow's list in
+[`build-site-preview.yml`](../.github/workflows/build-site-preview.yml) plus
+`internal-worker/`, `signup-worker/` and `tests/`, which the site script tests read). A change that touches only a
 workflow, the docs under `docs/` or the README does not start it. The workflow
 lint and the tests of the scripts that read a workflow file run in
 [`workflow-checks.yml`](../.github/workflows/workflow-checks.yml) instead:

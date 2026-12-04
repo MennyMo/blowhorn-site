@@ -7,8 +7,9 @@ name: Site
 # (hugo-extended). See docs/deploy.md.
 #
 # Workflow lint and the tests of the scripts that read a workflow file live in
-# workflow-checks.yml. Keep the paths in step with build-site-preview.yml, which
-# builds the same inputs.
+# workflow-checks.yml. The path list is build-site-preview.yml's plus the inputs of
+# the site script tests (internal-worker, signup-worker, tests). Keep the shared part
+# in step with build-site-preview.yml.
 
 on:
   pull_request:
@@ -39,6 +40,7 @@ on:
       - '.github/scripts/**'
       - 'internal-worker/**'
       - 'signup-worker/**'
+      - 'tests/**'
       - '.github/workflows/site.yml'
   push:
     branches:
@@ -70,6 +72,7 @@ on:
       - '.github/scripts/**'
       - 'internal-worker/**'
       - 'signup-worker/**'
+      - 'tests/**'
       - '.github/workflows/site.yml'
   workflow_dispatch:
 
