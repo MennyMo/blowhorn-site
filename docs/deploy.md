@@ -6,18 +6,24 @@ needs, and how to verify a deployment.
 
 ## What deploys, and when
 
-[`site.yml`](../.github/workflows/site.yml) runs on every pull request and on
-every push to `master`:
+[`site.yml`](../.github/workflows/site.yml) runs on a pull request or a push to
+`master` that changes what the site build reads (the path list at the top of the
+file, the same one [`build-site-preview.yml`](../.github/workflows/build-site-preview.yml)
+uses, plus the site scripts and the two workers). A change that touches only a
+workflow, the docs under `docs/` or the README does not start it. The workflow
+lint and the tests of the scripts that read a workflow file run in
+[`workflow-checks.yml`](../.github/workflows/workflow-checks.yml) instead:
 
 1. It installs the pinned toolchain: Go from [`go.mod`](../go.mod) (Hugo
    fetches Docsy as a Hugo module), Node.js from [`.nvmrc`](../.nvmrc), and
    Hugo extended and postcss from [`package.json`](../package.json) with
    `npm ci`. The checkout has full history so each page's last-modified date
    (sitemap, `llms-full.txt`) comes from git.
-2. `make workflow-check` lints the workflows with actionlint, and
-   `make test-scripts` runs the unit tests for the check scripts below.
+2. `make test-scripts-site` runs the unit tests for the site scripts below.
    Every step is a make target (`make setup-ci` installs the dependencies);
-   `make ci` runs the whole job locally in the same order.
+   `make ci` runs both workflows' checks locally in the same order, and
+   `make workflow-check test-scripts-workflows` is the whole of
+   `workflow-checks.yml`.
 3. `make site-check` builds for production into `public/` once
    (`hugo --cleanDestinationDir --minify --gc`, which cleans stale files out
    of the destination, minifies CSS and JavaScript and leaves HTML

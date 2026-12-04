@@ -90,7 +90,8 @@ include .github/build/Makefile.show-help.mk
 #                      The steps of internal-site.yml (see docs/deploy.md).
 #   test-internal-worker
 #                      Unit tests for the internal Worker's Access token check.
-#   test-scripts       Unit tests for the check scripts in .github/scripts/.
+#   test-scripts       Unit tests for the check scripts in .github/scripts/: test-scripts-site
+#                      (site.yml) then test-scripts-workflows (workflow-checks.yml).
 #   workflow-check     actionlint on this repository's workflows.
 #   pr-guards          Docs-sync pairing and em dash guard for pull requests
 #                      (pr-guards.yml).
@@ -101,7 +102,7 @@ include .github/build/Makefile.show-help.mk
 #   copilot-pr-handle  Mark a Copilot draft PR ready and approve pending runs
 #                      for its current head.
 #   check              site-check, test-scripts and workflow-check.
-#   ci                 setup-ci, then everything site.yml's check job runs.
+#   ci                 setup-ci, then every check site.yml and workflow-checks.yml run.
 #   dmg-check          Sanity-check a disk image: make dmg-check DMG=path/to/file.dmg
 #   dmg-resolve, dmg-download, dmg-package, dmg-release,
 #   dmg-pin-download, dmg-sync-docs
@@ -475,9 +476,20 @@ test-platforms-clip:
 test-support:
 	node --test signup-worker/worker.test.mjs assets/js/support-form.test.mjs
 
-## Run the unit tests for the check scripts in .github/scripts/, then the hero activity feed, download page, asset catalog, image lightbox and platforms clip tests.
-test-scripts: test-internal-worker test-activity-feed test-download test-asset-catalog test-image-lightbox test-platforms-clip test-support
-	python3 -m unittest discover -s .github/scripts -p 'test_*.py'
+## The check-script tests that read a workflow file, so a workflow change can break them. They run in workflow-checks.yml, with the workflow lint. Any other test_*.py in .github/scripts is a site test and runs in site.yml (a new test defaults to the site).
+WORKFLOW_TESTS ?= test_build_dmg test_build_windows test_internal_catalog_mounts test_product_ci_run test_release_desktop test_reuse_linux_gates test_site_preview test_sync_docs_workflow
+SITE_TESTS ?= $(filter-out $(WORKFLOW_TESTS),$(sort $(basename $(notdir $(wildcard .github/scripts/test_*.py)))))
+
+## Unit tests for the check scripts that read a workflow file (WORKFLOW_TESTS). What workflow-checks.yml runs after the lint.
+test-scripts-workflows:
+	PYTHONPATH=.github/scripts python3 -m unittest $(WORKFLOW_TESTS)
+
+## The site's own tests: the other check-script tests in .github/scripts/, then the hero activity feed, download page, asset catalog, image lightbox, platforms clip, internal worker and support tests. What site.yml runs.
+test-scripts-site: test-internal-worker test-activity-feed test-download test-asset-catalog test-image-lightbox test-platforms-clip test-support
+	PYTHONPATH=.github/scripts python3 -m unittest $(SITE_TESTS)
+
+## Every check-script test: test-scripts-site, then test-scripts-workflows.
+test-scripts: test-scripts-site test-scripts-workflows
 
 ## Mark a Copilot draft PR ready and approve pending runs for its current head. Requires GH_TOKEN, GITHUB_REPOSITORY and PR_NUMBER.
 copilot-pr-handle:
@@ -534,7 +546,7 @@ endif
 ## Run every check: site-check, test-scripts and workflow-check.
 check: site-check test-scripts workflow-check
 
-## Reproduce site.yml's check job: setup-ci, workflow-check, test-scripts and site-check, in that order.
+## Run every CI check in one go: setup-ci, workflow-check, test-scripts and site-check. site.yml runs the site part, workflow-checks.yml the workflow part.
 ci:
 	$(MAKE) setup-ci
 	$(MAKE) workflow-check
@@ -738,6 +750,8 @@ clean:
 	preview-internal \
 	check-blowhorn \
 	test-scripts \
+	test-scripts-site \
+	test-scripts-workflows \
 	copilot-pr-handle \
 	pr-docs-sync \
 	pr-emdash \

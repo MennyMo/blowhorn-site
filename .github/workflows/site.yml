@@ -1,16 +1,76 @@
 name: Site
 
-# Builds and checks blowhorn.ai on every pull request and push to master, and
-# deploys it to gh-pages (Settings > Pages > Source: gh-pages / root) on
+# Builds and checks blowhorn.ai when a pull request or push to master changes what
+# the site build reads (the paths below), and deploys it to gh-pages (Settings > Pages > Source: gh-pages / root) on
 # master. The toolchain is pinned in the repository: Go by go.mod (Hugo
 # modules), Node.js by .nvmrc, and Hugo extended by package.json
 # (hugo-extended). See docs/deploy.md.
+#
+# Workflow lint and the tests of the scripts that read a workflow file live in
+# workflow-checks.yml. Keep the paths in step with build-site-preview.yml, which
+# builds the same inputs.
 
 on:
   pull_request:
+    paths:
+      - 'content/**'
+      - 'assets/**'
+      - 'layouts/**'
+      - 'data/**'
+      - 'static/**'
+      - 'config/**'
+      - 'i18n/**'
+      - 'archetypes/**'
+      - 'themes/**'
+      - 'api/**'
+      - 'schemas/**'
+      - 'hugo.*'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'npm-shrinkwrap.json'
+      - '.htmlvalidate.json'
+      - '.npmrc'
+      - '.nvmrc'
+      - 'go.mod'
+      - 'go.sum'
+      - 'postcss.config.*'
+      - 'Makefile'
+      - '.github/build/**'
+      - '.github/scripts/**'
+      - 'internal-worker/**'
+      - 'signup-worker/**'
+      - '.github/workflows/site.yml'
   push:
     branches:
       - master
+    paths:
+      - 'content/**'
+      - 'assets/**'
+      - 'layouts/**'
+      - 'data/**'
+      - 'static/**'
+      - 'config/**'
+      - 'i18n/**'
+      - 'archetypes/**'
+      - 'themes/**'
+      - 'api/**'
+      - 'schemas/**'
+      - 'hugo.*'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'npm-shrinkwrap.json'
+      - '.htmlvalidate.json'
+      - '.npmrc'
+      - '.nvmrc'
+      - 'go.mod'
+      - 'go.sum'
+      - 'postcss.config.*'
+      - 'Makefile'
+      - '.github/build/**'
+      - '.github/scripts/**'
+      - 'internal-worker/**'
+      - 'signup-worker/**'
+      - '.github/workflows/site.yml'
   workflow_dispatch:
 
 permissions:
@@ -26,7 +86,7 @@ defaults:
 
 jobs:
   check:
-    name: Lint, build and check
+    name: Build and check
     runs-on: ubuntu-24.04
     steps:
       # Hugo module fetching reaches proxy.golang.org and sum.golang.org, and
@@ -53,46 +113,22 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      # A pull request that touches nothing the site build reads skips the Hugo build and
-      # its checks below; lint and the script tests still run. Push to master and manual runs
-      # always build. Keep the pattern in step with build-site-preview.yml's paths.
-      - name: Does this change affect the site build?
-        id: site
-        env:
-          EVENT: ${{ github.event_name }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-        run: |
-          if [ "$EVENT" != "pull_request" ]; then echo "build=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          files=$(git diff --name-only "$BASE...$HEAD")
-          if grep -Eq '^(content|assets|layouts|data|static|config|i18n|archetypes|themes|api|schemas)/|^(hugo\.|package|npm-shrinkwrap|\.htmlvalidate\.|\.npmrc|\.nvmrc|go\.|postcss\.config|Makefile)|^\.github/(build/|workflows/(site|build-site-preview|deploy-site-preview)\.yml)|^\.github/scripts/(check|test_check|check-)' <<<"$files"; then
-            echo "build=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "build=false" >> "$GITHUB_OUTPUT"
-            echo "No site-build input changed: skipping the Hugo build and site checks."
-          fi
-
       - name: Install dependencies
         run: make setup-ci
 
-      - name: Lint workflows
-        run: make workflow-check
+      - name: Test the site scripts
+        run: make test-scripts-site
 
-      - name: Test check scripts
-        run: make test-scripts
-
-      # Every step below is a make target; `make ci` runs the same sequence locally.
+      # Every step below is a make target; `make ci` runs these and the workflow checks locally.
       # site-check: check-schemas, then one production build into public/, then
       # validate-html, check-links, check-third-party, check-urls, check-no-internal,
       # check-theme, check-platform-docs and check-action-matrix.
       - name: Build and check site
-        if: steps.site.outputs.build == 'true'
         run: make site-check
 
       # Belt and braces: site-check runs this too. The public deploy must never
       # carry the /internal/ segment (see docs/deploy.md, "Internal section").
       - name: Fail if the public build contains /internal/
-        if: steps.site.outputs.build == 'true'
         run: .github/scripts/check-no-internal.sh public
 
       - name: Upload production build
