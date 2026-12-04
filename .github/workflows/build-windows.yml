@@ -99,8 +99,9 @@ jobs:
     name: Windows build
     # Runs in parallel with the Linux gates, not after them: nothing here consumes what they
     # build, and a red or slow Linux suite must not hold a Windows build up. This job only stages
-    # a 1-day artifact; it publishes nothing. Whoever attaches that artifact to a release does so
-    # after the Linux gates were green for the same commit (see docs/distribution.md).
+    # a 1-day artifact; it publishes nothing. Attaching that artifact to a release is a manual step
+    # (`gh release upload`), done once the Linux gates were green for the same commit; a run with
+    # skip_linux_gates set has no such verdict, so its artifact is not attached until they are.
     needs: validate
     if: ${{ !cancelled() && needs.validate.result == 'success' }}
     runs-on: windows-latest
