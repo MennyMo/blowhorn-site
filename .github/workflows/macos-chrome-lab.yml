@@ -1,0 +1,83 @@
+name: macOS Chrome cold-start lab
+
+# Why does the onboarding walk time out on "open-google-chrome" on a hosted Mac (#4397 item 1)?
+# The walk waits 60 s for Chrome's Local State on a throwaway profile after `blowhorn chrome open`
+# starts Chrome. This lab measures that wait on a free standard macos-26 runner with Chrome alone:
+# no Blowhorn build, no secrets, no private checkout, no website and no sign-in. It starts
+# installed Google Chrome on a fresh throwaway profile the way the engine does (--no-first-run
+# --no-default-browser-check --no-startup-window), times how long Local State takes to appear,
+# repeats the start on a second fresh profile (a warm second start), and records the runner's
+# Chrome, quarantine, Gatekeeper and display facts so a slow first start can be told from a
+# blocked one. Dispatch-only.
+#
+# Run: gh workflow run macos-chrome-lab.yml -R blowhorn-ai/blowhorn-site [-f wait_seconds=180]
+
+on:
+  workflow_dispatch:
+    inputs:
+      wait_seconds:
+        description: "How long each start may take before the lab records a timeout (the walk allows 60)"
+        required: false
+        default: "180"
+        type: string
+
+run-name: macOS Chrome cold-start lab
+
+permissions:
+  contents: read
+
+jobs:
+  lab:
+    name: Chrome cold start
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - name: Runner and Chrome facts
+        run: |
+          set -u
+          sw_vers
+          sysctl -n machdep.cpu.brand_string || true
+          uptime
+          CHROME="/Applications/Google Chrome.app"
+          if [ ! -d "$CHROME" ]; then echo "lab: Google Chrome is not installed on this image"; exit 0; fi
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$CHROME/Contents/Info.plist"
+          echo "quarantine attr:"; xattr -l "$CHROME" || true
+          echo "gatekeeper:"; spctl -a -vv "$CHROME" 2>&1 || true
+          echo "display:"; system_profiler SPDisplaysDataType 2>&1 | head -20 || true
+
+      - name: Start Chrome on two fresh profiles and time Local State
+        env:
+          WAIT: ${{ inputs.wait_seconds }}
+        run: |
+          set -u
+          case "$WAIT" in ''|*[!0-9]*) echo "wait_seconds must be a number"; exit 1 ;; esac
+          CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          test -x "$CHROME" || { echo "lab: no Chrome binary"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/lab"
+          for n in 1 2; do
+            tree="$RUNNER_TEMP/lab/tree$n"
+            rm -rf "$tree"; mkdir -p "$tree"
+            start=$(date +%s.%N)
+            "$CHROME" --user-data-dir="$tree" --no-first-run --no-default-browser-check --no-startup-window \
+              >"$RUNNER_TEMP/lab/chrome$n.log" 2>&1 &
+            pid=$!
+            found=timeout
+            i=0
+            while [ "$i" -lt $((WAIT * 10)) ]; do
+              if [ -f "$tree/Local State" ]; then found=ok; break; fi
+              if ! kill -0 "$pid" 2>/dev/null; then found=exited; break; fi
+              sleep 0.1; i=$((i + 1))
+            done
+            end=$(date +%s.%N)
+            echo "lab: start $n result=$found seconds=$(echo "$end - $start" | bc)"
+            ls -la "$tree" | head -20
+            if kill -0 "$pid" 2>/dev/null; then kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null; fi
+            echo "--- chrome$n.log"; head -40 "$RUNNER_TEMP/lab/chrome$n.log"
+          done
+
+      - name: Chrome crash and launch logs
+        if: always()
+        run: |
+          set -u
+          ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i chrome | head || true
+          log show --last 10m --predicate 'process == "Google Chrome" OR process == "syspolicyd" OR process == "trustd"' --style compact 2>/dev/null | tail -60 || true
