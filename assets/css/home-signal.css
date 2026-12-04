@@ -1389,6 +1389,7 @@ html[data-theme="signal"] #platforms .logo-tile img[src*="github-invertocat-blac
 /* Risk Profile section (#risk-profile): centered container, preset slider card,
    and FAQ accordion styled with Signal homepage tokens. */
 .risk-profile-section {
+  margin-top: var(--space-16);
   padding: var(--space-16) 0;
   border-top: var(--stroke-hairline) solid var(--line);
 }
