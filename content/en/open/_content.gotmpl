@@ -1,0 +1,16 @@
+{{- /* One page per desktop app link in data/app_links.json: /open/<route>/
+  sends the browser to blowhorn://<route> (layouts/open.html). The list is
+  closed: a route not in the data file has no page, so the site never
+  forwards a path it was not told about. "open" is the section page itself
+  (_index.md). */ -}}
+{{- range site.Data.app_links.links }}
+  {{- if ne .route "open" }}
+    {{- $.AddPage (dict
+      "kind" "page"
+      "path" .route
+      "title" "Open Blowhorn"
+      "params" (dict "route" .route "opens" .opens "noindex" true "description" (printf "Opens %s in the Blowhorn desktop app." .opens))
+      "sitemap" (dict "disable" true)
+    ) }}
+  {{- end }}
+{{- end }}

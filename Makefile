@@ -359,6 +359,7 @@ check-schemas:
 	npx --no-install ajv-cli validate --strict=false -s schemas/hero_demo.schema.json -d data/hero_demo.json
 	npx --no-install ajv-cli validate --strict=false -r schemas/event_feed_page.schema.json -s schemas/activity_feed.examples.schema.json -d data/activity_feed.examples.json
 	npx --no-install ajv-cli validate --strict=false -s schemas/actions.schema.json -d data/actions.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/app_links.schema.json -d data/app_links.json
 	npx --no-install ajv-cli validate --strict=false -s schemas/action_examples.schema.json -d data/action_examples.json
 	npx --no-install ajv-cli validate --strict=false -s schemas/tells.schema.json -d data/tells.json
 	npx --no-install ajv-cli validate --strict=false -s schemas/support.schema.json -d data/support.json

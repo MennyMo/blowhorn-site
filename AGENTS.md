@@ -55,6 +55,9 @@ Every link to Blowhorn Tells (the free "Am I a Bot?" check) is built by
 `layouts/_partials/tells-link.html` from `data/tells.json`, with UTM tags and a
 placement; never hard-code a Tells URL in a template. `make check-tells` fails a
 lost placement or a mistagged link ([docs/tells.md](docs/tells.md)).
+`/open/<route>/` pages are https links into the desktop app, one per route in
+`data/app_links.json` (`layouts/open.html`, `assets/js/open-app.js`); the list
+is closed and navigation only ([docs/open-links.md](docs/open-links.md)).
 Every docs page also shows a contact-support card under the Tells card
 (`docs-support-card.html`, `data/support.json`); both use the `docs-rail-card`
 classes that show one copy per width ([docs/tells.md](docs/tells.md)).

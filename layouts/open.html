@@ -1,0 +1,30 @@
+{{- /* /open/<route>/ (content/en/open/): a normal https link into the desktop
+  app, for support replies and docs. The page sends the browser to
+  blowhorn://<route> (assets/js/open-app.js), where the installed app opens
+  that screen; the scheme is the app's own and needs no browser extension.
+  Without JavaScript, or when the app is not installed, the Open button and
+  the Download link stay on the page. The route comes from
+  data/app_links.json alone, never from the address, so the page forwards
+  nothing it was not built with. Not indexed and not in the sitemap. */ -}}
+{{ define "main" }}
+    {{- $route := .Params.route }}
+    {{- $href := printf "blowhorn://%s" $route }}
+    <main id="main" class="page open-page">
+      <div class="wrap">
+        <div class="page-head">
+          <h1 class="h1">Opening Blowhorn</h1>
+          <p class="body-lg muted">Opening {{ .Params.opens }} in the Blowhorn app.</p>
+        </div>
+        <div class="prose">
+          <p><a id="open-app" class="button button-primary" href="{{ $href | safeURL }}">Open Blowhorn</a></p>
+          <p id="open-fallback" role="status">Nothing happened? Install the Blowhorn desktop app, then open this link again.</p>
+          <p>{{ partial "download-button.html" (dict "kind" "secondary") }}</p>
+        </div>
+      </div>
+    </main>
+{{- end }}
+
+{{ define "scripts" }}
+    {{- $js := resources.Get "js/open-app.js" | minify | fingerprint }}
+    <script src="{{ $js.RelPermalink }}" defer></script>
+{{- end }}
