@@ -33,7 +33,7 @@ PRODUCT_REPO = "blowhorn-ai/blowhorn"
 SITE_REPO = "blowhorn-ai/blowhorn-site"
 WORKFLOW_FILE = "product-ci.yml"
 WORKFLOW_PATH = f".github/workflows/{WORKFLOW_FILE}"
-EXPECTED_JOBS = 3
+EXPECTED_JOBS = 2
 
 # What release-mac.mjs --prepare-release commits: the desktop version, the
 # extension manifest version, and the authored What's new digest.
