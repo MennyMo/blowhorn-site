@@ -27,6 +27,7 @@ import manifest as manifest_mod  # noqa: E402
 import payload as payload_mod  # noqa: E402
 
 import timed_run  # noqa: E402
+import encrypt_failed_dmg  # noqa: E402
 import encrypt_logs  # noqa: E402
 import encrypted_log  # noqa: E402  (encrypt_logs put its folder on sys.path)
 from test_product_ci_run import _every_file, _fake_age  # noqa: E402
@@ -1101,6 +1102,129 @@ Path(args[args.index("--output") + 1]).write_text(Path(args[-1]).read_text().rep
         self.assertFalse(files[0].resolve().is_relative_to(ROOT))
         self.assertIn(f"Decrypted log: {files[0].resolve()}\n", out)
         self.assertNotIn("hunter2", out)
+
+class EncryptFailedDmgTest(unittest.TestCase):
+    """A failed signed build's DMG leaves the runner only as age ciphertext, in its own artifact."""
+
+    DMG = b"plain dmg bytes that must never be uploaded"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.release = self.root / "release-prod"
+        self.release.mkdir()
+        self.upload = self.root / "build-dmg-encrypted-dmg"
+        self.bin = self.root / "bin"
+        self.bin.mkdir()
+        self.env = {"PATH": os.pathsep.join([str(self.bin), "/usr/bin", "/bin"])}
+        self.run_env = mock.patch.dict(os.environ, {"GITHUB_RUN_ATTEMPT": "2"})
+        self.run_env.start()
+
+    def tearDown(self):
+        self.run_env.stop()
+        self.tmp.cleanup()
+
+    def _age(self, behaviour="encrypt"):
+        script = self.bin / "age"
+        script.write_text(f"""#!{sys.executable}
+import json, sys
+from pathlib import Path
+args = sys.argv[1:]
+Path({str(self.bin / "age-argv.json")!r}).write_text(json.dumps(args))
+output = Path(args[args.index("--output") + 1])
+plain = Path(args[-1]).read_bytes()
+if {behaviour!r} == "encrypt":
+    output.write_bytes(b"age-encryption.org/v1\\n-> X25519 opaque\\n" + bytes(reversed(plain)))
+elif {behaviour!r} == "copy":
+    output.write_bytes(plain)
+else:
+    output.write_bytes(b"age-encryption.org/v1\\n")
+    sys.exit(1)
+""")
+        script.chmod(0o755)
+
+    def _run(self, version="3.0.2", upload=None):
+        out = io.StringIO()
+        ok = encrypt_failed_dmg.encrypt_dmg(self.release, version, upload or self.upload, self.env, out=out)
+        return ok, out.getvalue()
+
+    def test_only_the_ciphertext_is_staged_and_the_plaintext_is_never_uploaded(self):
+        (self.release / "Blowhorn-3.0.2-universal.dmg").write_bytes(self.DMG)
+        self._age()
+        ok, out = self._run()
+        self.assertTrue(ok)
+        files = _every_file(self.upload)
+        self.assertEqual([f.name for f in files], ["Blowhorn-3.0.2-universal.dmg.age"])
+        self.assertTrue(files[0].read_bytes().startswith(encrypted_log.AGE_HEADER))
+        self.assertNotIn(self.DMG, files[0].read_bytes())
+        argv = json.loads((self.bin / "age-argv.json").read_text())
+        self.assertEqual(argv[argv.index("--recipient") + 1], encrypted_log.LOG_RECIPIENT)
+        self.assertIn("build-dmg-signed-failed-dmg-attempt2", out)
+        self.assertIn("not published by any workflow", out)
+        self.assertNotIn("plain dmg", out)
+
+    def test_the_public_line_says_the_ticket_state(self):
+        (self.release / "Blowhorn-3.0.2-universal.dmg").write_bytes(self.DMG)
+        self._age()
+        _, out = self._run()
+        self.assertIn("stapled ticket not checked", out)
+
+    def test_nothing_is_uploaded_without_a_dmg_age_or_a_clean_age_run(self):
+        self._age()
+        ok, out = self._run()
+        self.assertFalse(ok)
+        self.assertIn("no DMG was built", out)
+        self.assertEqual(_every_file(self.upload), [])
+        (self.release / "Blowhorn-3.0.2-universal.dmg").write_bytes(self.DMG)
+        for behaviour in ("copy", "fail"):
+            self._age(behaviour)
+            ok, out = self._run()
+            self.assertFalse(ok, behaviour)
+            self.assertEqual(_every_file(self.upload), [], behaviour)
+        (self.bin / "age").unlink()
+        ok, out = self._run()
+        self.assertFalse(ok)
+        self.assertIn("age is not installed", out)
+
+    def test_a_bad_version_or_an_upload_dir_inside_the_release_dir_is_refused(self):
+        (self.release / "Blowhorn-3.0.2-universal.dmg").write_bytes(self.DMG)
+        self._age()
+        ok, out = self._run(version="../x")
+        self.assertFalse(ok)
+        ok, out = self._run(upload=self.release / "out")
+        self.assertFalse(ok)
+        self.assertEqual(_every_file(self.release / "out"), [])
+
+    def test_a_dmg_symlink_is_not_followed(self):
+        (self.root / "secret.dmg").write_bytes(b"other")
+        (self.release / "Blowhorn-3.0.2-universal.dmg").symlink_to(self.root / "secret.dmg")
+        self._age()
+        ok, _ = self._run()
+        self.assertFalse(ok)
+
+    def test_the_action_uploads_it_only_for_a_failed_signed_build_and_never_as_the_verified_artifact(self):
+        action = yaml.safe_load((ROOT / ".github" / "actions" / "build-dmg-mac" / "action.yml").read_text())
+        steps = action["runs"]["steps"]
+        names = [step.get("name", "") for step in steps]
+        encrypt = steps[names.index("Encrypt the failed build's DMG (ciphertext only)")]
+        upload = steps[names.index("Upload the failed build's encrypted DMG (failed signed build only)")]
+        self.assertEqual(encrypt["if"], "failure() && inputs.mode == 'developer-id'")
+        self.assertEqual(upload["if"], "failure() && inputs.mode == 'developer-id'")
+        self.assertEqual(upload["with"], {
+            "name": "build-dmg-signed-failed-dmg-attempt${{ github.run_attempt }}",
+            "path": "${{ runner.temp }}/build-dmg-encrypted-dmg/*.age",
+            "retention-days": 3,
+            "if-no-files-found": "ignore",
+            "compression-level": 0,
+        })
+        self.assertEqual(upload["with"]["name"].replace("${{ github.run_attempt }}", "2"), encrypt_failed_dmg.artifact_name("2"))
+        self.assertNotEqual(upload["with"]["name"], "blowhorn-desktop-dmg")
+        verified = steps[names.index("Upload the DMG artifact")]
+        self.assertEqual(verified["with"]["name"], "blowhorn-desktop-dmg")
+        self.assertNotIn("if", verified)
+        self.assertLess(names.index("Upload the encrypted log (failed build only)"), names.index(encrypt["name"]))
+        self.assertLess(names.index(upload["name"]), names.index("Delete the temporary signing keychain"))
+
 
 if __name__ == "__main__":
     unittest.main()
