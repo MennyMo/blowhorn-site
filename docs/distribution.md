@@ -146,6 +146,17 @@ is checked out sparsely, with internal paths excluded. The Mac job caches
 the Cargo registry and git sources, keyed on `Cargo.lock` and the exact
 `rustc` version, and does not cache `engine/rust/target`.
 
+### Verify DMG (verify only)
+
+`verify-dmg.yml` runs only the DMG verification (the static gates, the packaged smoke, the upgrade smoke, the
+onboarding walk and the quiet-run focus sentinel) against a DMG that is already built, on a GitHub-hosted macOS
+runner of this public repository, so it costs no GitHub spend. It does not build, sign, notarize, release or
+publish, and holds no signing secret; its one secret is the read-only product source token. Dispatch-only:
+`gh workflow run verify-dmg.yml -R blowhorn-ai/blowhorn-site -f ref=<product commit> -f version=<X.Y.Z> -f dmg_url=<a .dmg under this repository's release downloads> -f dmg_sha256=<sha256>`.
+The DMG's version must be the product commit's version. The output stays in a private log; the run prints only the
+focus sentinel's lines and the verify's timing marks, and a failed run uploads the whole log as `age` ciphertext
+(`build-dmg-adhoc-log-attempt<N>`, `make build-dmg-log RUN=<run id> JOB=adhoc`).
+
 ### Product CI on the product tip
 
 A developer-id cut skips its own Linux gates (about 40 minutes) when a green
