@@ -4,7 +4,7 @@
 # Why: the hosted macos-26 image carries Chrome with the com.apple.quarantine attribute (set by
 # Homebrew Cask). Through LaunchServices (`open -na "Google Chrome"`, how the engine starts Chrome
 # on macOS) Chrome's main process starts and stays alive but never writes Local State: macos-chrome-lab
-# run 47252992274 saw that for 65 s in five `open` variants, while the Chrome binary started directly
+# run 47252992274 saw that for 65 s in four `open` variants, while the Chrome binary started directly
 # wrote it in 2 s and `open` on a copy of the app without the attribute wrote it in 2 s. The onboarding
 # walk's open-google-chrome step then timed out. That is consistent with the attribute being the cause;
 # the lab did not isolate it (the copy also differs in path and registration, and the original was
