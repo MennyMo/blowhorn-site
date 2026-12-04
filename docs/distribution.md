@@ -140,6 +140,18 @@ is checked out sparsely, with internal paths excluded. The Mac job caches
 the Cargo registry and git sources, keyed on `Cargo.lock` and the exact
 `rustc` version, and does not cache `engine/rust/target`.
 
+### Product CI on the product tip
+
+A developer-id cut skips its own Linux gates (about 40 minutes) when a green
+Product CI run already names the cut's parent commit. `product-ci-tip.yml`
+makes that run exist before anyone cuts: every 15 minutes it reads the product
+master tip with the read-only source token and dispatches `product-ci.yml` for
+it, when the tip is at least 10 minutes old, has no Product CI run yet (a red
+run is never retried; a cancelled one is), and fewer than 2 Product CI runs
+are active. It runs on a hosted runner in this public repository. The source
+token reaches one step and nothing private is printed. A cut from a tip that
+is green skips the gates and goes from about 80 minutes to about 40.
+
 ### Reading a failed Product CI log
 
 The Linux gates (`product-ci.yml`, run on its own or by `build-dmg.yml`) print

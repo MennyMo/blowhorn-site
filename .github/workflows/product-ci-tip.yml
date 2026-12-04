@@ -1,0 +1,38 @@
+name: Product CI on the product tip
+
+# Starts Product CI for the private product's master tip when it has no run yet,
+# so a developer-id cut finds a green run for its parent commit and skips its
+# own 40-minute Linux gates (reuse-gates in build-dmg.yml, reuse_linux_gates.py).
+# Without this nothing ran the gates until the cut did, in series. Public
+# repository, hosted runners, no cost. Rules and limits are in
+# .github/scripts/product-ci-tip/dispatch_tip.py; pins in
+# .github/scripts/test_product_ci_tip.py.
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: product-ci-tip
+  cancel-in-progress: false
+
+jobs:
+  tip:
+    name: Product CI on the product tip
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Dispatch Product CI for the product tip when it has no run
+        env:
+          PRODUCT_TOKEN: ${{ secrets.DMG_SOURCE_TOKEN }}
+          SITE_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/product-ci-tip/dispatch_tip.py
