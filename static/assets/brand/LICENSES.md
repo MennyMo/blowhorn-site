@@ -132,3 +132,5 @@ organisations of Blowhorn users and are not licensed for any other use.
 
 - Fraunces (`static/assets/alt-style/Fraunces-Variable.woff2`): Copyright 2018 The Fraunces Project Authors, SIL Open Font License 1.1 (`static/assets/alt-style/OFL-Fraunces.txt`).
 - The illustrations in `static/assets/alt-style/` are original Blowhorn artwork.
+
+- `static/assets/platforms/windows.svg`: the Windows logo, used to identify the Windows download card (nominative use; Microsoft trademark).

@@ -1357,6 +1357,7 @@ html[data-hero-art="fan"] .platforms-fan { display: none; }
    icon, clear of the title, and swings once on load (never under reduced motion). */
 .download-card-soon { position: relative; cursor: default; }
 .download-card-soon .download-icon { filter: grayscale(1) drop-shadow(0 10px 18px rgba(30, 33, 23, 0.16)); opacity: 0.5; }
+.windows-logo { width: 24px; height: 24px; vertical-align: -4px; margin-right: 6px; }
 .download-card-soon .h3,
 .download-card-soon p { color: var(--ink-muted); }
 /* Windows notify: the toggle is hidden until download.js reveals it, so
