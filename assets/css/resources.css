@@ -511,7 +511,10 @@ a.tag-chip {
 .pager-status { color: var(--ink-muted); font-size: 0.9rem; }
 
 /* One article page. */
-.article-meta { color: var(--ink-muted); margin-top: 4px; }
+.article-meta { color: var(--ink-muted); margin-top: var(--space-1); }
+/* Keep reading sits one head gap below the article body, like any
+   section following other content (DESIGN.md, Whitespace and rhythm). */
+.video-related { margin-top: var(--head-gap); }
 .article-body { max-width: 44rem; margin-top: 24px; line-height: 1.65; }
 .article-body h2 { margin-top: 2em; }
 .article-body h3 { margin-top: 1.6em; }
