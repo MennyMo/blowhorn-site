@@ -131,7 +131,13 @@ send support cases or failure reports.
 
 **Artifacts:** the only uploads are the DMG and its sha256 manifest, retained for
 1 day, and, when a Linux gate or a Mac job fails, that job's log as `age`
-ciphertext (below), retained for 3 days. The Mac build's full log stays under
+ciphertext (below), retained for 3 days. When a signed build fails after the DMG was built (for example the
+quiet-run focus gate, which runs after notarization), the DMG on disk is also uploaded as `age` ciphertext, as the
+artifact `build-dmg-signed-failed-dmg-attempt<N>`, retained for 3 days. It is never named `blowhorn-desktop-dmg`, so
+no workflow publishes it, and the public log line says whether its stapled ticket validates. A key holder fetches it
+with `gh run download <run id> -R blowhorn-ai/blowhorn-site -n build-dmg-signed-failed-dmg-attempt<N> -D <dir>` and
+`age -d -i ~/.config/blowhorn/ci-log.agekey -o <name>.dmg <dir>/<name>.dmg.age`, then verifies it locally before
+anything is published. The Mac build's full log stays under
 `RUNNER_TEMP` and is never printed, cached or uploaded as plaintext. The public log shows only
 fixed phase labels with UTC start and end times (keychain import is limited
 to 5 minutes, the build to 100 minutes, inside the 120-minute job), release
