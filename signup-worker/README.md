@@ -50,8 +50,9 @@ with `Authorization: Bearer <token>` and the body
   Retry-After. No other status is retried, and nothing is stored for a later
   retry (no D1 bookkeeping, no cron).
 - **Timeout:** `cloud.timeoutMs` (10000) per call.
-- **Idempotency key:** `<slug>:<signup row id>`, so a replay of the same row
-  is deduplicated by Cloud.
+- **Idempotency key:** `<slug>:<signup row id>` for a new row and
+  `<slug>:<signup row id>:<unsubscribed_at>` for a re-subscribe, so a replay of
+  the same send is deduplicated by Cloud but a re-subscribe still mails.
 - **Variables:** the template copy comes from the config; the only per-send
   values are `unsubscribeUrl` (`https://api.blowhorn.ai/api/unsubscribe?token=<row token>`)
   and `year` (UTC).
