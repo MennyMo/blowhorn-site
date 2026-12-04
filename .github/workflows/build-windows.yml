@@ -5,7 +5,8 @@ name: Build Windows preview
 # windows-latest runner.
 #
 # Triggers: workflow_dispatch only. Never pull_request or push. Linux gates
-# (product-ci.yml) run first, as build-dmg.yml does.
+# (product-ci.yml) run in parallel with the Windows build and report their own verdict; the
+# Windows build does not wait for them and a Mac release does not wait for this workflow.
 #
 # The signing certificate is ONE stable self-signed development certificate
 # whose private key and password live only as secrets of the
@@ -96,9 +97,12 @@ jobs:
 
   build-windows:
     name: Windows build
-    needs: [validate, linux-green]
-    # The gates may be skipped on request (skip_linux_gates), never failed.
-    if: ${{ !cancelled() && needs.validate.result == 'success' && (needs.linux-green.result == 'success' || needs.linux-green.result == 'skipped') }}
+    # Runs in parallel with the Linux gates, not after them: nothing here consumes what they
+    # build, and a red or slow Linux suite must not hold a Windows build up. This job only stages
+    # a 1-day artifact; it publishes nothing. Whoever attaches that artifact to a release does so
+    # after the Linux gates were green for the same commit (see docs/distribution.md).
+    needs: validate
+    if: ${{ !cancelled() && needs.validate.result == 'success' }}
     runs-on: windows-latest
     timeout-minutes: 120
     environment: windows-preview-signing
