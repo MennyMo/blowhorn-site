@@ -285,6 +285,52 @@ class RequireSignedRefTest(unittest.TestCase):
             require_signed_ref.require_signed_ref(self.REF, "2.14.1", "t", lookup=lookup)
 
 
+class EffortTest(unittest.TestCase):
+    """The release effort reaches the GitHub-hosted job (0 no DMG verify, 1 verify, 2 verify plus the app launches)."""
+
+    def test_the_payload_takes_an_optional_effort_of_0_1_or_2_and_defaults_to_2(self):
+        self.assertEqual(payload_mod.parse_inputs(REF, "2.14.1", "developer-id")["client_payload"]["effort"], 2)
+        for given, want in (("0", 0), ("1", 1), ("2", 2)):
+            self.assertEqual(payload_mod.parse_inputs(REF, "2.14.1", "developer-id", given)["client_payload"]["effort"], want)
+        for bad in ("3", "-1", "x", "2.0", "\u00b2"):
+            with self.assertRaises(payload_mod.PayloadError):
+                payload_mod.parse_inputs(REF, "2.14.1", "developer-id", bad)
+
+    def test_the_older_skip_all_checks_flag_caps_the_level_at_1_and_never_raises_it(self):
+        self.assertEqual(payload_mod.parse_inputs(REF, "2.14.1", "developer-id", "", True)["client_payload"]["effort"], 1)
+        self.assertEqual(payload_mod.parse_inputs(REF, "2.14.1", "developer-id", "2", True)["client_payload"]["effort"], 1)
+        self.assertEqual(payload_mod.parse_inputs(REF, "2.14.1", "developer-id", "0", True)["client_payload"]["effort"], 0)
+
+    def test_a_dispatch_body_may_carry_effort_but_only_0_1_or_2_as_a_number(self):
+        body = {"event_type": "build-dmg", "client_payload": {"ref": REF, "version": "2.14.1", "mode": "developer-id", "effort": 0}}
+        self.assertEqual(payload_mod.parse_payload(body)["client_payload"]["effort"], 0)
+        for bad in (3, "0", True, None):
+            with self.assertRaises(payload_mod.PayloadError):
+                payload_mod.parse_payload({**body, "client_payload": {**body["client_payload"], "effort": bad}})
+        with self.assertRaises(payload_mod.PayloadError):
+            payload_mod.parse_payload({**body, "client_payload": {**body["client_payload"], "other": 1}})
+
+    def test_the_schema_names_the_same_effort_values(self):
+        schema = json.loads((ROOT / ".github" / "schemas" / "build-dmg-dispatch.schema.json").read_text())
+        self.assertEqual(schema["properties"]["client_payload"]["properties"]["effort"]["enum"], list(payload_mod.EFFORTS))
+        self.assertNotIn("effort", schema["properties"]["client_payload"]["required"])
+
+    def test_the_runner_passes_the_flag_every_product_ref_knows_and_effort_0_only_when_asked(self):
+        import run_build
+        self.assertEqual(run_build.effort_args(None, False), ["--skip-checks"])
+        self.assertEqual(run_build.effort_args(2, False), ["--skip-checks"])
+        self.assertEqual(run_build.effort_args(1, False), ["--skip-all-checks"])
+        self.assertEqual(run_build.effort_args(2, True), ["--skip-all-checks"])
+        self.assertEqual(run_build.effort_args(0, False), ["--effort", "0"])
+
+    def test_the_workflow_gates_and_the_signed_build_follow_the_validated_effort(self):
+        text = (ROOT / ".github" / "workflows" / "build-dmg.yml").read_text()
+        self.assertIn("needs.validate.outputs.effort == '2'", text)
+        self.assertNotIn("&& !inputs.skip_all_checks", text)
+        self.assertIn("effort: ${{ needs.validate.outputs.effort }}", text)
+        self.assertIn("IN_EFFORT: ${{ inputs.effort || github.event.client_payload.effort }}", text)
+
+
 class SchemaSyncTest(unittest.TestCase):
     def test_schema_files_exist_and_name_the_same_required_fields(self):
         dispatch = json.loads((ROOT / ".github" / "schemas" / "build-dmg-dispatch.schema.json").read_text())

@@ -11,6 +11,10 @@ inputs:
     description: "true: release-mac.mjs --skip-all-checks (no onboarding walk or packaged smoke; signing, notarization and the DMG integrity gates still run)"
     required: false
     default: "false"
+  effort:
+    description: "0, 1 or 2: the release effort the build runs at (see .github/scripts/build-dmg/payload.py). Empty is 2."
+    required: false
+    default: ""
 runs:
   using: composite
   steps:
@@ -195,6 +199,7 @@ runs:
         BUILD_VERSION: ${{ inputs.version }}
         BUILD_MODE: ${{ inputs.mode }}
         SKIP_ALL_CHECKS: ${{ inputs.skip_all_checks }}
+        BUILD_EFFORT: ${{ inputs.effort }}
       run: |
         set +x
         set -euo pipefail
@@ -223,6 +228,7 @@ runs:
         # being cut off by the job timeout.
         extra_args=()
         if [[ "$SKIP_ALL_CHECKS" == "true" ]]; then extra_args+=(--skip-all-checks); fi
+        if [[ -n "$BUILD_EFFORT" ]]; then extra_args+=(--effort "$BUILD_EFFORT"); fi
         python3 .github/scripts/build-dmg/run_build.py \
           --product product \
           --log "$RUNNER_TEMP/build-dmg/build.log" \
