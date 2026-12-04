@@ -50,7 +50,7 @@ def parse_inputs(ref: str, version: str, mode: str, effort: str = "", skip_all_c
     skip_all_checks is set (the older workflow_call flag), else 2. skip_all_checks never raises a lower
     effort back up: it caps the level at 1."""
     text = str(effort).strip()
-    if text and not (text.isdigit() and int(text) in EFFORTS):
+    if text and not (text.isascii() and text.isdigit() and int(text) in EFFORTS):
         raise PayloadError("effort must be 0, 1 or 2")
     level = int(text) if text else DEFAULT_EFFORT
     if skip_all_checks:

@@ -292,7 +292,7 @@ class EffortTest(unittest.TestCase):
         self.assertEqual(payload_mod.parse_inputs(REF, "2.14.1", "developer-id")["client_payload"]["effort"], 2)
         for given, want in (("0", 0), ("1", 1), ("2", 2)):
             self.assertEqual(payload_mod.parse_inputs(REF, "2.14.1", "developer-id", given)["client_payload"]["effort"], want)
-        for bad in ("3", "-1", "x", "2.0"):
+        for bad in ("3", "-1", "x", "2.0", "\u00b2"):
             with self.assertRaises(payload_mod.PayloadError):
                 payload_mod.parse_inputs(REF, "2.14.1", "developer-id", bad)
 
