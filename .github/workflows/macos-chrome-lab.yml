@@ -19,10 +19,13 @@ name: macOS Chrome cold-start lab
 #                             --remote-debugging-address=127.0.0.1 --disable-blink-features=AutomationControlled
 #                             --test-type --no-startup-window and the keychain pair (the attach start;
 #                             which of these `blowhorn chrome open` passes is not confirmed here)
+#   5 open-plain-signin, 6 open-noquarantine-copy, 7 binary-noquarantine-copy: `open -n -a` without
+# -g -W, then variants on a copy of the app with the quarantine attribute removed.
+# Each variant also logs whether the process is alive at 10 s and 60 s, plus the session facts.
 # Variant 1 runs first, so it is the coldest start. Each variant gets its own fresh tree. The lab
 # reports the time and sets no pass or fail on it. Dispatch-only.
 #
-# Run: gh workflow run macos-chrome-lab.yml -R blowhorn-ai/blowhorn-site [-f wait_seconds=180]
+# Run: gh workflow run macos-chrome-lab.yml -R blowhorn-ai/blowhorn-site [-f wait_seconds=60]
 
 on:
   workflow_dispatch:
@@ -30,7 +33,7 @@ on:
       wait_seconds:
         description: "How long each start may take before the lab records a timeout (the walk allows 60)"
         required: false
-        default: "180"
+        default: "60"
         type: string
 
 run-name: macOS Chrome cold-start lab
@@ -42,7 +45,7 @@ jobs:
   lab:
     name: Chrome cold start
     runs-on: macos-26
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Runner and Chrome facts
         run: |
@@ -88,6 +91,8 @@ jobs:
             rm -rf "$tree"; mkdir -p "$tree"
             if [ "$mode" = open ]; then
               open -g -W -na "$APP" --args "--user-data-dir=$tree" "$@" >"$LAB/$name.log" 2>&1 &
+            elif [ "$mode" = open-plain ]; then
+              open -n -a "$APP" --args "--user-data-dir=$tree" "$@" >"$LAB/$name.log" 2>&1 &
             else
               "$BIN" "--user-data-dir=$tree" "$@" >"$LAB/$name.log" 2>&1 &
             fi
@@ -99,6 +104,10 @@ jobs:
               if ! kill -0 "$pid" 2>/dev/null; then result=exited; break; fi
               sleep 0.1
               ticks=$((ticks + 1))
+              if [ "$ticks" -eq 100 ] || [ "$ticks" -eq 600 ]; then
+                echo "lab: $name at $((ticks / 10)) s: open-or-chrome pid $pid alive=$(kill -0 "$pid" 2>/dev/null && echo yes || echo no)"
+                pgrep -fl "Google Chrome" | head -5 || true
+              fi
             done
             echo "lab: variant=$name mode=$mode result=$result seconds=$((ticks / 10)).$((ticks % 10)) (poll ticks of 0.1 s)"
             find "$tree" -maxdepth 1 -print | head -20
@@ -106,6 +115,12 @@ jobs:
             echo "--- $name.log"; head -30 "$LAB/$name.log"
           }
 
+          echo "lab: launchctl managername: $(launchctl managername 2>&1)"
+          echo "lab: console user: $(stat -f %Su /dev/console)"; who || true
+          echo "lab: gui domain: $(launchctl print "gui/$(id -u)" 2>&1 | head -3 | tr '\n' ' ')"
+          # A copy of the app with the quarantine attribute removed (the original stays untouched).
+          cp -R "/Applications/Google Chrome.app" "$LAB/Chrome-noquarantine.app"
+          xattr -dr com.apple.quarantine "$LAB/Chrome-noquarantine.app" || true
           SIGNIN="--no-first-run --no-default-browser-check"
           KEYCHAIN="--use-mock-keychain --password-store=basic"
           DEBUG="--remote-debugging-port=0 --remote-debugging-address=127.0.0.1 --disable-blink-features=AutomationControlled --test-type --no-startup-window"
@@ -115,6 +130,11 @@ jobs:
             run_variant binary-signin bin $SIGNIN
             run_variant launchservices-keychain open $SIGNIN $KEYCHAIN
             run_variant launchservices-debug open $DEBUG $KEYCHAIN
+            run_variant open-plain-signin open-plain $SIGNIN
+            APP="$LAB/Chrome-noquarantine.app"
+            BIN="$APP/Contents/MacOS/Google Chrome"
+            run_variant open-noquarantine-copy open $SIGNIN
+            run_variant binary-noquarantine-copy bin $SIGNIN
           }
 
       - name: Chrome crash and launch logs
