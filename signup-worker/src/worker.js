@@ -4,13 +4,18 @@
 // Served at https://api.blowhorn.ai (custom domain). A blowhorn.ai/api/*
 // route was dropped: the apex is DNS-only, so such a route can never
 // serve traffic.
-// No confirmation step: a signup is live as soon as it is stored. Every
-// ship email and newsletter email carries an unsubscribe link built from
-// the row token.
+// No confirmation step: a signup is live as soon as it is stored. Right
+// after a new signup (or a re-subscribe) the Worker asks Layer5 Cloud to send
+// a receipt email for the newsletter and the Windows waitlist (see
+// "Confirmation emails" below). It is a receipt, not an opt-in, and it never
+// slows or fails the signup. Every email carries an unsubscribe link built
+// from the row token.
 //
 // Storage: Cloudflare D1 tables signups and support_messages (see
 // migrations/). The db object is a small adapter over the D1 binding (d1Db)
 // so tests can inject an in-memory fake with the same methods.
+
+import emailConfig from '../email.config.json' with { type: 'json' };
 
 export const SITE_ORIGIN = 'https://blowhorn.ai';
 export const THANKS_URL = `${SITE_ORIGIN}/coming-soon/thanks/`;
@@ -485,9 +490,173 @@ function supportForwardFromEnv(env) {
   return { url, clientKey, fetchImpl: (input, init) => fetch(input, init) };
 }
 
+// Confirmation emails. Cloud's send contract is a DRAFT, so every field name
+// lives here and nowhere else: renaming one is a one-line change below.
+// Request: POST {baseUrl}{messagesPath} with a bearer token and a JSON body
+// built from REQUEST_FIELDS. Response: { messageId, status } where status is
+// one of RESPONSE_STATUSES (only the status is read, and only to log it).
+export const CLOUD_EMAIL_CONTRACT = {
+  tokenSecret: 'CLOUD_EMAIL_TOKEN',
+  baseUrlOverrideVar: 'CLOUD_EMAIL_BASE_URL',
+  requestFields: {
+    templateSlug: 'templateSlug',
+    to: 'to',
+    variables: 'variables',
+    idempotencyKey: 'idempotencyKey',
+  },
+  responseStatusField: 'status',
+  responseStatuses: ['sent', 'queued', 'suppressed', 'deduplicated'],
+};
+
+// The one structured log line per attempt. Never the address, the token, the
+// unsubscribe URL, the Authorization header, or anything Cloud returned
+// beyond its status word.
+function logConfirmation(slug, outcome, extra = {}) {
+  console.log('confirmation_email', JSON.stringify({
+    slug,
+    outcome,
+    httpStatus: extra.httpStatus ?? null,
+    cloudStatus: extra.cloudStatus ?? null,
+    retryAfter: extra.retryAfter ?? null,
+  }));
+}
+
+// The template whose route matches this signup, or null (no email).
+export function confirmationTemplate(kind, topic) {
+  for (const [slug, template] of Object.entries(emailConfig.templates)) {
+    if (template.route.kind === kind && (template.route.topic ?? null) === (topic ?? null)) {
+      return { slug, copy: template.copy };
+    }
+  }
+  return null;
+}
+
+// Retry-After is delta-seconds or an HTTP date. Returns whole seconds, or
+// null when absent or unparseable.
+export function parseRetryAfter(value, nowMs) {
+  if (typeof value !== 'string' || value.trim() === '') return null;
+  const v = value.trim();
+  if (/^\d+$/.test(v)) return Number(v);
+  // An HTTP date names a weekday and month; anything else ("-1", "soon") is not one.
+  if (!/[A-Za-z]/.test(v)) return null;
+  const at = Date.parse(v);
+  if (Number.isNaN(at)) return null;
+  return Math.max(0, Math.ceil((at - nowMs) / 1000));
+}
+
+// CLOUD_EMAIL_TOKEN is a wrangler secret. CLOUD_EMAIL_BASE_URL, when set,
+// must be an https URL and overrides the config's base (staging). A set but
+// unusable override resolves to no base URL, so the send is skipped rather
+// than silently going to production.
+function confirmationEmailFromEnv(env) {
+  const token = env && typeof env[CLOUD_EMAIL_CONTRACT.tokenSecret] === 'string'
+    ? env[CLOUD_EMAIL_CONTRACT.tokenSecret].trim() : '';
+  const override = env && typeof env[CLOUD_EMAIL_CONTRACT.baseUrlOverrideVar] === 'string'
+    ? env[CLOUD_EMAIL_CONTRACT.baseUrlOverrideVar].trim() : '';
+  // Wrapped for the same reason as supportForwardFromEnv: a bare `fetch`
+  // called as a method throws "Illegal invocation" in Workers.
+  return { token, baseUrl: override || undefined, fetchImpl: (input, init) => fetch(input, init) };
+}
+
+function resolveBaseUrl(email) {
+  const raw = email.baseUrl !== undefined ? email.baseUrl : emailConfig.cloud.baseUrl;
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'https:' || u.username || u.password) return null;
+    return u.origin;
+  } catch {
+    return null;
+  }
+}
+
+// Builds the draft request body. REQUEST_FIELDS is the only place the names live.
+function confirmationRequestBody(slug, to, variables, idempotencyKey) {
+  const f = CLOUD_EMAIL_CONTRACT.requestFields;
+  return { [f.templateSlug]: slug, [f.to]: to, [f.variables]: variables, [f.idempotencyKey]: idempotencyKey };
+}
+
+async function postConfirmation(email, url, body) {
+  const res = await email.fetchImpl(url, {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${email.token.trim()}`,
+      'content-type': 'application/json',
+      accept: 'application/json',
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(emailConfig.cloud.timeoutMs),
+  });
+  let cloudStatus = null;
+  if (res.ok) {
+    const parsed = await res.json().catch(() => null);
+    const word = parsed && parsed[CLOUD_EMAIL_CONTRACT.responseStatusField];
+    if (CLOUD_EMAIL_CONTRACT.responseStatuses.includes(word)) cloudStatus = word;
+  }
+  return { res, cloudStatus };
+}
+
+// Sends one confirmation. Never throws and never rejects: every path ends in
+// one log line. `row` is the signup row when already known (a re-subscribe),
+// else it is read back from the store (a new row).
+async function sendConfirmation(db, email, template, signup, knownRow) {
+  const { slug, copy } = template;
+  try {
+    if (!email || typeof email.token !== 'string' || email.token.trim() === '') return logConfirmation(slug, 'skipped_no_token');
+    const baseUrl = resolveBaseUrl(email);
+    if (!baseUrl) return logConfirmation(slug, 'skipped_no_base_url');
+    const row = knownRow || await db.getSignup(signup.email, signup.kind, signup.topic);
+    if (!row || row.id === undefined || row.id === null || typeof row.token !== 'string' || !TOKEN_RE.test(row.token)) {
+      return logConfirmation(slug, 'skipped_no_row');
+    }
+    const nowMs = (email.now || Date.now)();
+    const variables = {
+      ...copy,
+      unsubscribeUrl: `${emailConfig.unsubscribeUrlBase}?token=${row.token}`,
+      year: String(new Date(nowMs).getUTCFullYear()),
+    };
+    const url = `${baseUrl}${emailConfig.cloud.messagesPath.replace('{orgId}', emailConfig.cloud.orgId)}`;
+    const body = confirmationRequestBody(slug, signup.email, variables, `${slug}:${row.id}`);
+
+    let { res, cloudStatus } = await postConfirmation(email, url, body);
+    if (res.status === 429) {
+      const wait = parseRetryAfter(res.headers.get('retry-after'), nowMs);
+      if (wait === null || wait > emailConfig.cloud.maxRetryAfterSeconds) {
+        return logConfirmation(slug, 'rate_limited', { httpStatus: 429, retryAfter: wait });
+      }
+      await (email.sleep || ((ms) => new Promise((resolve) => setTimeout(resolve, ms))))(wait * 1000);
+      ({ res, cloudStatus } = await postConfirmation(email, url, body));
+      if (res.status === 429) {
+        return logConfirmation(slug, 'rate_limited', {
+          httpStatus: 429,
+          retryAfter: parseRetryAfter(res.headers.get('retry-after'), nowMs),
+        });
+      }
+    }
+    if (res.ok) return logConfirmation(slug, 'sent', { httpStatus: res.status, cloudStatus });
+    return logConfirmation(slug, res.status >= 400 && res.status < 500 ? 'rejected' : 'error', { httpStatus: res.status });
+  } catch {
+    // Network error, timeout or a store read failure. The signup stands.
+    return logConfirmation(slug, 'error');
+  }
+}
+
+// Hands the send to ctx.waitUntil so the visitor never waits for it; without
+// a ctx (tests, scripts) it is awaited inline. Nothing here can throw.
+async function scheduleConfirmation(ctx, db, email, template, signup, knownRow) {
+  const task = sendConfirmation(db, email, template, signup, knownRow);
+  try {
+    if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(task);
+    else await task;
+  } catch {
+    // waitUntil itself threw; the task still runs and logs its own outcome.
+    console.error('confirmation_email_schedule_failed', JSON.stringify({ slug: template.slug }));
+  }
+}
+
 export function createHandler(db, options = {}) {
   const forward = options.forward || null;
-  return async function handle(request) {
+  const email = options.email || null;
+  return async function handle(request, ctx) {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS' && url.pathname.startsWith('/api/')) {
       return new Response(null, {
@@ -681,9 +850,16 @@ export function createHandler(db, options = {}) {
     }
     const valid = validateSignup(kind, fields);
     if (valid.error) return fail(request, 400, valid.error, valid.sourcePage || fields.source_page);
+    // Mail only a new row or a re-subscribe, never a repeat of an active row.
+    let sendConfirmationFor = null;
+    let knownRow = null;
     try {
       const existing = await db.getSignup(valid.email, kind, valid.topic);
       if (existing) {
+        if (existing.unsubscribed_at) {
+          sendConfirmationFor = confirmationTemplate(kind, valid.topic);
+          knownRow = existing;
+        }
         await db.updateSignup({
           email: valid.email,
           kind,
@@ -701,9 +877,13 @@ export function createHandler(db, options = {}) {
           created_at: new Date().toISOString(),
           source_page: valid.sourcePage,
         });
+        sendConfirmationFor = confirmationTemplate(kind, valid.topic);
       }
     } catch {
       return fail(request, 500, 'Something went wrong.', valid.sourcePage);
+    }
+    if (sendConfirmationFor) {
+      await scheduleConfirmation(ctx, db, email, sendConfirmationFor, { email: valid.email, kind, topic: valid.topic }, knownRow);
     }
     if (isFormPost(request)) return Response.redirect(THANKS_URL, 303);
     return jsonResponse(request, 200, { ok: true });
@@ -735,8 +915,11 @@ export function createScheduledHandler(db, clock = () => Date.now(), options = {
 }
 
 export default {
-  fetch(request, env) {
-    return createHandler(d1Db(env.SIGNUPS_DB), { forward: supportForwardFromEnv(env) })(request);
+  fetch(request, env, ctx) {
+    return createHandler(d1Db(env.SIGNUPS_DB), {
+      forward: supportForwardFromEnv(env),
+      email: confirmationEmailFromEnv(env),
+    })(request, ctx);
   },
   scheduled(event, env) {
     return createScheduledHandler(d1Db(env.SIGNUPS_DB), undefined, { forward: supportForwardFromEnv(env) })(event);

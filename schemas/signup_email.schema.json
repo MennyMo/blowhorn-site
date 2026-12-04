@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://blowhorn.ai/schemas/signup_email.schema.json",
+  "title": "Signup Worker confirmation email config",
+  "description": "signup-worker/email.config.json: where and how the blowhorn-signups Worker sends a confirmation email through Layer5 Cloud, and the template copy for each slug. A template's copy reuses the per-slot rules of schemas/defs/confirmation-email.schema.json (vendored from the product repository), so limits and the no-dash pattern live in one place. The per-send values, unsubscribeUrl and year, are not config. Draft 2020-12 like the vendored schema, so make check-schemas runs it with ajv --spec=draft2020 -r.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["cloud", "unsubscribeUrlBase", "templates"],
+  "$defs": {
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["newsletter", "waitlist"] },
+        "topic": { "type": "string", "pattern": "^[a-z0-9-]{1,40}$" }
+      },
+      "if": { "properties": { "kind": { "const": "waitlist" } } },
+      "then": { "required": ["topic"] },
+      "else": { "not": { "required": ["topic"] } }
+    },
+    "copy": {
+      "description": "Every slot of the confirmation schema except the per-send unsubscribeUrl and year. A block is all or nothing, and at least one block is present.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subject", "preheader", "heading", "intro", "reason"],
+      "properties": {
+        "subject": { "$ref": "https://blowhorn.ai/email/confirmation.schema.json#/properties/subject" },
+        "preheader": { "$ref": "https://blowhorn.ai/email/confirmation.schema.json#/properties/preheader" },
+        "heading": { "$ref": "https://blowhorn.ai/email/confirmation.schema.json#/properties/heading" },
+        "intro": { "$ref": "https://blowhorn.ai/email/confirmation.schema.json#/properties/intro" },
+        "reason": { "$ref": "https://blowhorn.ai/email/confirmation.schema.json#/properties/reason" },
+        "fieldManualTitle": { "$ref": "https://blowhorn.ai/email/confirmation.schema.json#/properties/fieldManualTitle" },
+        "fieldManualBody": { "$ref": "https://blowhorn.ai/email/confirmation.schema.json#/properties/fieldManualBody" },
+        "fieldManualCta": { "$ref": "https://blowhorn.ai/email/confirmation.schema.json#/properties/fieldManualCta" },
+        "fieldManualUrl": { "$ref": "https://blowhorn.ai/email/confirmation.schema.json#/properties/fieldManualUrl" },
+        "majorTitle": { "$ref": "https://blowhorn.ai/email/confirmation.schema.json#/properties/majorTitle" },
+        "majorBody": { "$ref": "https://blowhorn.ai/email/confirmation.schema.json#/properties/majorBody" },
+        "majorCta": { "$ref": "https://blowhorn.ai/email/confirmation.schema.json#/properties/majorCta" },
+        "majorUrl": { "$ref": "https://blowhorn.ai/email/confirmation.schema.json#/properties/majorUrl" },
+        "tipTitle": { "$ref": "https://blowhorn.ai/email/confirmation.schema.json#/properties/tipTitle" },
+        "tipBody": { "$ref": "https://blowhorn.ai/email/confirmation.schema.json#/properties/tipBody" },
+        "tipCta": { "$ref": "https://blowhorn.ai/email/confirmation.schema.json#/properties/tipCta" },
+        "tipUrl": { "$ref": "https://blowhorn.ai/email/confirmation.schema.json#/properties/tipUrl" }
+      },
+      "dependentRequired": {
+        "fieldManualTitle": ["fieldManualBody", "fieldManualCta", "fieldManualUrl"],
+        "fieldManualBody": ["fieldManualTitle", "fieldManualCta", "fieldManualUrl"],
+        "fieldManualCta": ["fieldManualTitle", "fieldManualBody", "fieldManualUrl"],
+        "fieldManualUrl": ["fieldManualTitle", "fieldManualBody", "fieldManualCta"],
+        "majorTitle": ["majorBody", "majorCta", "majorUrl"],
+        "majorBody": ["majorTitle", "majorCta", "majorUrl"],
+        "majorCta": ["majorTitle", "majorBody", "majorUrl"],
+        "majorUrl": ["majorTitle", "majorBody", "majorCta"],
+        "tipTitle": ["tipBody", "tipCta", "tipUrl"],
+        "tipBody": ["tipTitle", "tipCta", "tipUrl"],
+        "tipCta": ["tipTitle", "tipBody", "tipUrl"],
+        "tipUrl": ["tipTitle", "tipBody", "tipCta"]
+      },
+      "anyOf": [
+        { "required": ["fieldManualTitle"] },
+        { "required": ["majorTitle"] },
+        { "required": ["tipTitle"] }
+      ]
+    },
+    "template": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["route", "copy"],
+      "properties": {
+        "route": { "$ref": "#/$defs/route" },
+        "copy": { "$ref": "#/$defs/copy" }
+      }
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "cloud": {
+      "description": "The Cloud email send route. A draft contract: field names live in signup-worker/src/worker.js (CLOUD_EMAIL_CONTRACT).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["baseUrl", "orgId", "messagesPath", "timeoutMs", "maxRetryAfterSeconds"],
+      "properties": {
+        "baseUrl": { "type": "string", "pattern": "^https://[^/?#\\s]+$" },
+        "orgId": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+        "messagesPath": { "type": "string", "pattern": "^/[^?#\\s]*\\{orgId\\}[^?#\\s]*$" },
+        "timeoutMs": { "type": "integer", "minimum": 1000, "maximum": 25000 },
+        "maxRetryAfterSeconds": { "type": "integer", "minimum": 0, "maximum": 10 }
+      }
+    },
+    "unsubscribeUrlBase": {
+      "description": "The signup Worker's unsubscribe route; the row token is appended as ?token=.",
+      "type": "string",
+      "pattern": "^https://api\\.blowhorn\\.ai/api/unsubscribe$"
+    },
+    "templates": {
+      "type": "object",
+      "propertyNames": { "enum": ["newsletter-confirm", "waitlist-windows-confirm"] },
+      "required": ["newsletter-confirm", "waitlist-windows-confirm"],
+      "additionalProperties": { "$ref": "#/$defs/template" }
+    }
+  }
+}
