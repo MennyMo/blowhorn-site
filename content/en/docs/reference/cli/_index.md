@@ -519,7 +519,15 @@ blowhorn profile switch your-profile
 blowhorn profile auth --platform x            # a sign-in records the session as valid, checked now
 blowhorn profile auth --platform bluesky --profile your-profile  # prompts for handle + app password; saved only if Bluesky accepts the login
 printf '%s\n' "$APP_PASSWORD" | blowhorn profile auth --platform bluesky --profile your-profile --handle you.bsky.social --app-password-stdin --json
+blowhorn profile auth --platform bluesky --profile your-profile --from-chrome  # makes the app password from the bsky.app sign-in in the mapped Chrome profile, checks it and stores it
+blowhorn profile auth --platform bluesky --profile your-profile --from-chrome --dry-run  # checks the bsky.app sign-in in the mapped Chrome profile and sends nothing
 blowhorn profile auth --platform youtube --profile your-profile  # the Data API consent in your browser, with your own OAuth client; nothing stored if you refuse
 blowhorn profile auth --platform reddit --profile all --exclude ""
 blowhorn profile auth --all
 ```
+
+`profile auth --platform bluesky --from-chrome` (one named profile) makes the Bluesky app password
+from the bsky.app sign-in in the profile's mapped Chrome profile, checks it signs in and reaches
+direct messages, and stores it; it needs no switch, and `--dry-run` sends nothing. How to:
+[Turn on Bluesky](/docs/how-to/set-up/turn-on-bluesky/). Its checks, outcomes and `--json` fields are in
+[Profiles](/docs/reference/profiles/#bluesky-from-your-chrome-sign-in---from-chrome).

@@ -139,7 +139,11 @@ file is never read. `blowhorn profile auth --platform slack` captures a
 workspace session through the run's browser driver and lands it in your
 account; no Slack app install is needed. `blowhorn profile auth --platform
 bluesky` logs in with a handle and app password and stores them only when
-Bluesky accepts them. `blowhorn profile auth --platform youtube` runs the
+Bluesky accepts them and the password can read direct messages (one
+read-only check). `blowhorn profile auth --platform bluesky --profile
+<name> --from-chrome` makes that app password for you instead, from the
+bsky.app sign-in in the profile's mapped Chrome profile (see below).
+`blowhorn profile auth --platform youtube` runs the
 YouTube Data API consent in your default browser and stores the refresh token it
 returns, with your own OAuth client, and `--revoke` takes it back: revoked at
 Google, that profile's YouTube figures deleted and the token cleared
@@ -160,6 +164,50 @@ grants nothing.
 A profile you name that holds no credential for anything in scope stops
 the run with the reason naming it. `--profile all` skips such profiles
 quietly.
+
+### Bluesky from your Chrome sign-in (`--from-chrome`)
+
+Step by step: [Turn on Bluesky](/docs/how-to/set-up/turn-on-bluesky/). It needs no
+switch: a live run works as it stands (checked live on a test account,
+2026-12-04), and `--dry-run` checks everything and sends nothing.
+
+`blowhorn profile auth --platform bluesky --profile <name> --from-chrome`
+makes the profile's Bluesky app password from the bsky.app sign-in in its
+mapped Chrome profile, so you never copy or paste one. It works for one
+named profile, and only when every check below passes; each failed check
+stops the run before anything is sent, with its own next step:
+
+- the profile has a Chrome profile mapped on this computer;
+- bsky.app is signed in there with your account's own password (a sign-in
+  made with an app password cannot make another one);
+- that sign-in has not ended (if it has, sign in to bsky.app again);
+- it is the profile's Bluesky account: the stored `BLUESKY_HANDLE`, or the
+  account recorded for the profile when no handle is stored;
+- its access is still fresh. If not, open bsky.app once and run it again.
+
+Then Blowhorn lists the account's app passwords, makes one named
+`Blowhorn <profile>` (or `Blowhorn <profile> 2` and so on when that name is
+taken) with direct message access (it can read and send direct messages, not only post), signs in with it, reads your direct
+messages once to check they are reachable, and stores the handle and the
+new password in the profile's Bluesky credential. If the sign-in or that
+check fails, or your account does not save it, the new app password is
+deleted again and nothing is stored. Blowhorn never refreshes or ends your
+bsky.app sign-in, so you stay signed in there. Turning Bluesky off later does not
+delete the app password on Bluesky: remove it in bsky.app under Settings, Privacy and
+security, App passwords.
+
+If Blowhorn cannot tell which server holds your account, or cannot reach it, once those checks have
+passed, the outcome is `refused` (the row says `failed (refused)`), not `not_eligible`: nothing is
+sent with your sign-in, and the reason says to open bsky.app once and turn Bluesky on again, or paste
+an app password instead. `not_eligible` is only for the checks above.
+
+`--dry-run` makes the same checks and sends nothing. With `--json`, standard
+output is one JSON document and nothing else: `ok`, `dry_run`, `rows` and
+`failed` as for every `profile auth`, plus `outcome` (`created`, `refused`, `created_not_read`,
+`not_eligible`, or `would_create` for a dry run), `handle`, and, when there
+is one, the app password's `name` and the `reason` nothing was kept. The
+password itself is never printed. A reason is always Blowhorn's own
+sentence; what Bluesky's server wrote goes only to the `--debug` log.
 
 ## The Chrome column
 

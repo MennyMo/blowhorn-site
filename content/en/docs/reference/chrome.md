@@ -36,8 +36,11 @@ newer.
 ## What it reads, and what it never reads
 
 `blowhorn chrome` reads two files under Chrome's data directory,
-`Local State` and `DevToolsActivePort`, and nothing else: never
-cookies, saved passwords, storage, or the keychain. It writes nothing
+`Local State` and `DevToolsActivePort`, and nothing else, with one
+exception: `blowhorn chrome discover` also reads bsky.app's stored
+sign-in (its `BSKY_STORAGE` entry) in memory, to report who is signed in
+(see [its section](#blowhorn-chrome-discover)). It never reads cookies,
+saved passwords, any other storage, or the keychain. It writes nothing
 there and opens no browser, DevTools, or network connection. Whether
 Chrome is running is one bounded process lookup, scoped to that data
 directory: a Chrome on another tree (the attach-chrome Chrome, say) does
@@ -118,13 +121,16 @@ keyed by hostname. The mapping is never applied on another computer, since
 Chrome's directory names differ from one computer to the next.
 
 Each change to the mappings (`chrome map`, `chrome unmap`, a real `chrome
-confirm`) is also sent to your Blowhorn account, with the platforms each
-mapped Chrome profile is signed in to, and read back when you sign in: a
-computer whose mapping file is gone gets its own mappings again, and the newer
-of the file and your account's copy wins. Your other computers list what this
-one reported, read-only, in `blowhorn chrome suggest`. No cookie, token, path
-or Chrome profile email is sent. See
-[Platform sessions and Chrome mappings in your account](/docs/reference/platform-sessions/).
+confirm`) sends this computer's whole list of mappings to your Blowhorn
+account: only the mappings you made, never a Chrome profile Blowhorn found
+but you did not map, and an empty list once you unmap the last one. The
+sign-ins each mapped Chrome profile holds follow it. A sign-in reads the list
+back: a computer whose mapping file is gone gets its own mappings again, and
+the newer of the file and your account's list wins. Your other computers list
+this one's mappings and sign-ins, read-only, in `blowhorn chrome suggest`. No
+cookie, token, path or Chrome profile email is sent. See
+[Chrome profile mappings in your account](/docs/reference/chrome-profile-mappings/) and
+[Platform sessions in your account](/docs/reference/platform-sessions/).
 
 Mappings are kept separately for each Blowhorn account signed in on this
 computer, and within an account for each organization it belongs to, in a
@@ -1017,13 +1023,31 @@ It reads only this allowlist, and nothing else in Chrome's directory:
   `expires_utc` **timestamp** of the session cookie, reported per
   platform as `session_expires_at` (ISO-8601 UTC, `null` when the
   cookie is a session cookie with no expiry, or when the platform has
-  no session cookie in the allowlist - Bluesky and Hacker News).
+  no session cookie in the allowlist - Hacker News, and Bluesky, whose
+  expiry comes from its stored sign-in below).
   The timestamp is metadata, never a cookie value: GitHub's expiry
   comes from `user_session`, not from `dotcom_user`.
+- Each profile's `Local Storage`: one entry only, the `BSKY_STORAGE`
+  value bsky.app keeps there, because bsky.app keeps its sign-in in
+  the browser's storage rather than in a cookie. From it discovery keeps
+  the account bsky.app is signed in as (Bluesky's `username`), whether
+  that sign-in is good (`signed_in`), when it ends
+  (`session_expires_at`; a sign-in past that time counts as signed out,
+  as bsky.app shows it), whether it was made with the account's own
+  password or with an app password (`session_kind`), and the handles of
+  any other Bluesky accounts signed in there (`other_handles`). The
+  sign-in's tokens are in that entry: discovery reads them only as far
+  as their expiry and scope, never prints, logs, stores or returns
+  them, and puts no token in `--json`. The storage files are copied
+  into memory and read there: Chrome's lock on them is never taken and
+  nothing in the folder is written.
 
-No history, no LevelDB, no other profile file. A database Chrome has
-locked or that does not parse reads as "not found", never as an error;
-a locked one is waited on for one second at most. Profiles are read a
+No history, no other storage entry, no other profile file. A database
+Chrome has locked or that does not parse reads as "not found", never as
+an error. A locked SQLite database is waited on for one second at
+most. The Local Storage files are never locked and never waited on:
+they are copied into memory, and if the storage changes while it is
+copied it is read once more, then reads as "not found". Profiles are read a
 few at a time, so a computer with many Chrome profiles does not wait
 on each in turn.
 
@@ -1041,7 +1065,19 @@ Chrome profile, GitHub carries `token_saved` and Bluesky carries
 `app_password_saved`: whether that Blowhorn profile already stores what
 a run needs there (a token; a handle with its app password) for the
 account Chrome shows, the same handle or login in any case. Neither
-secret is ever included. The document's `mappings` lists every mapping on this computer, each with
+secret is ever included. Bluesky's cell always carries `session_kind`
+and `other_handles`:
+
+| `session_kind` | Meaning |
+| --- | --- |
+| `full` | bsky.app is signed in with the account's own password. |
+| `app_password` | bsky.app is signed in with an app password. |
+| `unknown` | bsky.app's stored sign-in could not be read, or its account is deactivated, suspended or taken down; `signed_in` is then `false`. |
+| `null` | No Bluesky account is signed in to bsky.app in this Chrome profile, or its sign-in has expired; `signed_in` is then `false`, and for an expired sign-in `session_expires_at` says when it ended. |
+
+`other_handles` lists the other Bluesky accounts bsky.app holds signed
+in there, besides the one in `username`; it is reported only, and
+nothing is done with them. The document's `mappings` lists every mapping on this computer, each with
 its `profile`, `directory`, `platforms`, `identity` and `detail` (the
 sentence a run through it would be refused with, or `null`), including
 one whose Chrome profile is gone (`identity` `missing`): `profiles`

@@ -105,6 +105,12 @@ account, choose **Use @handle** to keep the account it signs in as, or
 try another one. Confirm waits until every account you turned on is
 checked; if Bluesky or GitHub can't be reached, choose **Check again**
 later, or turn that account off and add it from Profiles afterwards.
+If you are signed in to bsky.app in that Chrome profile with the account's
+own password, turning Bluesky on in Profiles makes the app password for you,
+with no pasting. Any other case opens the panel with one line saying why. In setup, a pasted app password is not checked for direct message access (the
+Check here only confirms Bluesky accepts it). Profiles does check it, and
+refuses one made without "Allow access to your direct messages" turned on;
+Bluesky's page calls it that when you add one.
 **Cancel** closes the row without changing a token or app password already
 saved. In Profiles, the same Check runs before a token or app password is
 saved, and one the profile already has for the same account counts with
@@ -229,10 +235,11 @@ recorded activity and the pairing result as JSON.
 
 The mapping is also sent to your Blowhorn account, so a sign-in on this
 computer gets it back if the mapping file is lost, and your other computers
-can see it. When your account cannot be reached, the mapping is still made,
-one `Blowhorn:` line says it was not sent, and the next change or sign-in
-sends it. See
-[Platform sessions and Chrome mappings in your account](/docs/reference/platform-sessions/).
+can see it. Only the Chrome profiles you map are sent, with or without a
+sign-in in them. When your account cannot be reached, the mapping is still
+made, one `Blowhorn:` line says it was not sent, and the next change or
+sign-in sends it. See
+[Chrome profile mappings in your account](/docs/reference/chrome-profile-mappings/).
 
 A profile can have more than one Chrome profile on a computer, for example
 Work and Personal signed in to different accounts. Mapping another directory

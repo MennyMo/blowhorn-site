@@ -149,7 +149,7 @@ What each public command needs, and which engine answers it:
 | `auth status` | - | - | - | - | yes | - | rust | yes | ro | - | yes |
 | `auth switch-organization` | - | - | - | - | yes | - | rust | yes | destructive | - | yes |
 | `chrome active-tab` | - | - | - | - | yes | - | rust | no | ro | - | yes |
-| `chrome attach-chrome` | - | - | yes | - | yes | - | rust | no | destructive | - | yes |
+| `chrome attach-chrome` | - | - | - | - | - | - | rust | no | destructive | - | yes |
 | `chrome confirm` | - | - | yes | yes | yes | - | rust | no | destructive | - | yes |
 | `chrome create-profile` | - | - | yes | - | - | - | rust | no | write | - | yes |
 | `chrome discover` | - | - | - | yes | yes | - | rust | no | destructive | - | yes |

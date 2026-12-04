@@ -236,6 +236,18 @@ open it. It has three tabs:
 - **Accounts:** each connected account. One that needs you reads **Reconnect**.
 - **Browser:** the Google Chrome profiles on this computer. Turn each one on or
   off for Blowhorn, sign in to accounts, and set up YouTube.
+  On the Browser tab, a Bluesky switch says what turning it on allows: Blowhorn
+  can post, reply, follow and send direct messages as that account. If you are
+  signed in to bsky.app in that Chrome profile with the account's own
+  password, the switch makes the app password for you: the row reads "Making
+  an app password with Bluesky...", then shows the account signed in, and you
+  paste nothing. If Blowhorn can't do that, the switch goes back off and the
+  row says why in one line. Any other case opens the app password panel, which
+  starts with one line for its case: not signed in to bsky.app, signed in with
+  an app password, a sign-in that needs bsky.app opened once, or signed in as a
+  different account than the profile's. In Profiles, an app password you paste must
+  have "Allow access to your direct messages" turned on, or the check refuses it
+  and says so. In setup, the check only confirms Bluesky accepts the password.
 - **About:** the name, description and who the profile is for, and **Delete**.
 
 Profiles shows the profiles of the organization you are signed in to. When it
