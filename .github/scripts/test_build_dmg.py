@@ -413,6 +413,23 @@ class PublicLogAuditTest(unittest.TestCase):
             self.assertLess(select, names.index(later))
         self.assertRegex(steps[select]["env"]["XCODE_APP"], r"^/Applications/Xcode_\d+\.\d+(\.\d+)?\.app$")
 
+    def test_the_product_venv_for_the_onboarding_walk_is_built_before_the_build_and_holds_the_engine_requirements(self):
+        # Oracle: run 47305856423. The signed, notarized DMG passed every gate except the onboarding walk,
+        # whose chrome-profile step imports the engine package through <product>/venv/bin/python; the hosted
+        # image's Python has no PyYAML ("No module named 'yaml'").
+        action = yaml.safe_load((ROOT / ".github" / "actions" / "build-dmg-mac" / "action.yml").read_text())
+        steps = action["runs"]["steps"]
+        names = [step.get("name") for step in steps]
+        venv = names.index("Create the product venv for the onboarding walk")
+        self.assertLess(names.index("Set up Python 3.14"), venv)
+        self.assertLess(venv, names.index("Import the temporary signing keychain"))
+        self.assertLess(venv, names.index("Build, sign, notarize and verify (output withheld)"))
+        run = steps[venv]["run"]
+        self.assertIn("python3 -m venv venv", run)
+        self.assertIn("venv/bin/python -m pip install", run)
+        self.assertIn("-r engine/requirements.txt", run)
+        self.assertNotIn("secrets.", run)
+
     def test_the_xcode_select_step_exports_developer_dir_or_refuses_by_name(self):
         action = yaml.safe_load((ROOT / ".github" / "actions" / "build-dmg-mac" / "action.yml").read_text())
         step = next(s for s in action["runs"]["steps"] if s.get("name") == "Select the Xcode that compiles the app icon")
