@@ -115,6 +115,27 @@ runs:
           exit 1
         fi
 
+    # The onboarding walk's Chrome steps run tests/onboarding_chrome.py and tests/live/chrome_profiles.py,
+    # which import the engine package (PyYAML and the rest of engine/requirements.txt), through the
+    # product's own venv: desktop/scripts/e2e/engine.mjs takes <product>/venv/bin/python when it exists.
+    # The hosted image's Python has none of it, so the walk failed at chrome-profile (run 47305856423)
+    # after the DMG was signed, notarized and verified by every other gate. Runtime requirements only.
+    - name: Create the product venv for the onboarding walk
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p "$RUNNER_TEMP/build-dmg"
+        cd product
+        python3 -m venv venv
+        if ! python3 ../.github/scripts/build-dmg/timed_run.py \
+          --label "walk venv" \
+          --timeout-minutes 10 \
+          --log "$RUNNER_TEMP/build-dmg/venv.log" \
+          -- venv/bin/python -m pip install --disable-pip-version-check -r engine/requirements.txt; then
+          echo "pip install of engine/requirements.txt into product/venv failed. Run it in a local checkout of the same ref to see why."
+          exit 1
+        fi
+
     # blowhorn#4397 item 1: the hosted image's quarantined Chrome never starts through `open`, which
     # is how the engine starts it, so the onboarding walk timed out. See the script header.
     - name: Let LaunchServices start Chrome on the runner
