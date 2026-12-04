@@ -115,6 +115,12 @@ runs:
           exit 1
         fi
 
+    # blowhorn#4397 item 1: the hosted image's quarantined Chrome never starts through `open`, which
+    # is how the engine starts it, so the onboarding walk timed out. See the script header.
+    - name: Let LaunchServices start Chrome on the runner
+      shell: bash
+      run: bash .github/scripts/build-dmg/prepare_chrome.sh
+
     - name: Import the temporary signing keychain
       if: inputs.mode == 'developer-id'
       shell: bash
