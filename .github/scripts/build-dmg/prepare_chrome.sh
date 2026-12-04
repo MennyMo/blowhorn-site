@@ -27,13 +27,20 @@ if [[ ! -d "$app" ]]; then
   exit 0
 fi
 
-if xattr "$app" | grep -q '^com.apple.quarantine$'; then
+# A variable, not a pipe: grep -q may exit early and SIGPIPE xattr under pipefail.
+has_quarantine() {
+  local attrs
+  attrs="$(xattr "$app" 2>/dev/null || true)"
+  grep -q '^com.apple.quarantine$' <<<"$attrs"
+}
+
+if has_quarantine; then
   echo "prepare-chrome: quarantine attribute present before"
   xattr -dr com.apple.quarantine "$app"
 else
   echo "prepare-chrome: quarantine attribute absent before"
 fi
-if xattr "$app" | grep -q '^com.apple.quarantine$'; then
+if has_quarantine; then
   echo "prepare-chrome: quarantine attribute present after"
 else
   echo "prepare-chrome: quarantine attribute absent after"
