@@ -75,6 +75,15 @@ on:
         options:
           - adhoc
           - developer-id
+      effort:
+        description: "Release effort: 0 no DMG verification, 1 the verification, 2 it plus the app launches (default). Below 2 skips the Linux gates and the onboarding walk too."
+        required: false
+        type: choice
+        default: "2"
+        options:
+          - "2"
+          - "1"
+          - "0"
   repository_dispatch:
     types:
       - build-dmg
@@ -93,10 +102,15 @@ on:
         required: true
         type: string
       skip_all_checks:
-        description: "Skip the onboarding walk and packaged smoke (signing, notarization and the DMG integrity gates still run)"
+        description: "Skip the onboarding walk and packaged smoke (signing, notarization and the DMG integrity gates still run). Same as effort 1."
         required: false
         type: boolean
         default: false
+      effort:
+        description: "Release effort 0, 1 or 2 (empty is 2); see payload.py"
+        required: false
+        type: string
+        default: ""
     secrets:
       DMG_SOURCE_TOKEN:
         required: true
@@ -133,6 +147,7 @@ jobs:
       ref: ${{ steps.resolve.outputs.ref }}
       version: ${{ steps.resolve.outputs.version }}
       mode: ${{ steps.resolve.outputs.mode }}
+      effort: ${{ steps.resolve.outputs.effort }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -144,19 +159,25 @@ jobs:
           IN_REF: ${{ inputs.ref || github.event.client_payload.ref }}
           IN_VERSION: ${{ inputs.version || github.event.client_payload.version }}
           IN_MODE: ${{ inputs.mode || github.event.client_payload.mode }}
+          IN_EFFORT: ${{ inputs.effort || github.event.client_payload.effort }}
+          IN_SKIP_ALL_CHECKS: ${{ inputs.skip_all_checks }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
           import os, sys
           sys.path.insert(0, ".github/scripts/build-dmg")
           from payload import parse_inputs
-          parsed = parse_inputs(os.environ["IN_REF"], os.environ["IN_VERSION"], os.environ["IN_MODE"])
+          parsed = parse_inputs(
+              os.environ["IN_REF"], os.environ["IN_VERSION"], os.environ["IN_MODE"],
+              os.environ["IN_EFFORT"], os.environ["IN_SKIP_ALL_CHECKS"] == "true",
+          )
           payload = parsed["client_payload"]
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write(f"ref={payload['ref']}\n")
               out.write(f"version={payload['version']}\n")
               out.write(f"mode={payload['mode']}\n")
-          print(f"payload: ok {payload['mode']} {payload['version']}")
+              out.write(f"effort={payload['effort']}\n")
+          print(f"payload: ok {payload['mode']} {payload['version']} effort {payload['effort']}")
           PY
 
       - name: Require a product release ref for signed builds
@@ -200,7 +221,7 @@ jobs:
   linux-green:
     name: Linux gates
     needs: [validate, reuse-gates]
-    if: ${{ !cancelled() && needs.validate.result == 'success' && needs.reuse-gates.outputs.reuse != 'true' && !inputs.skip_all_checks }}
+    if: ${{ !cancelled() && needs.validate.result == 'success' && needs.reuse-gates.outputs.reuse != 'true' && needs.validate.outputs.effort == '2' }}
     uses: ./.github/workflows/product-ci.yml
     with:
       ref: ${{ needs.validate.outputs.ref }}
@@ -292,3 +313,4 @@ jobs:
           version: ${{ needs.validate.outputs.version }}
           mode: developer-id
           skip_all_checks: ${{ inputs.skip_all_checks }}
+          effort: ${{ needs.validate.outputs.effort }}

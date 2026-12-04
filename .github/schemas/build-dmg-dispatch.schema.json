@@ -22,7 +22,11 @@
           "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$",
           "description": "Desktop semver as in desktop/package.json, no leading v."
         },
-        "mode": { "enum": ["adhoc", "developer-id"] }
+        "mode": { "enum": ["adhoc", "developer-id"] },
+        "effort": {
+          "enum": [0, 1, 2],
+          "description": "Optional release effort the hosted job runs at: 0 no DMG verification, 1 the DMG verification, 2 (the default when absent) the verification plus the packaged smoke, the upgrade smoke and the onboarding walk. Levels 3 and 4 are source checks run where the release starts, never here."
+        }
       }
     }
   }

@@ -43,6 +43,17 @@ def child_env(src: dict[str, str] | None = None) -> dict[str, str]:
     return env
 
 
+def effort_args(effort: int | None, skip_all_checks: bool) -> list[str]:
+    """The release-mac.mjs flags for a hosted effort. 1 and 2 keep the older flag names, which every product ref
+    understands; only 0 needs --effort."""
+    level = 2 if effort is None else effort
+    if skip_all_checks:
+        level = min(level, 1)
+    if level == 0:
+        return ["--effort", "0"]
+    return ["--skip-all-checks"] if level == 1 else ["--skip-checks"]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--product", required=True, type=Path)
@@ -54,6 +65,13 @@ def main(argv: list[str] | None = None) -> int:
         "--skip-all-checks",
         action="store_true",
         help="pass --skip-all-checks to release-mac.mjs: no onboarding walk or packaged smoke; signing, notarization, stapling and the DMG integrity gates still run",
+    )
+    parser.add_argument(
+        "--effort",
+        type=int,
+        choices=(0, 1, 2),
+        default=None,
+        help="release effort: 0 passes --effort 0 (no DMG verification), 1 is --skip-all-checks, 2 is --skip-checks (the default)",
     )
     args = parser.parse_args(argv)
 
@@ -72,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
         "--build-dmg-only",
         "--version",
         args.version,
-        "--skip-all-checks" if args.skip_all_checks else "--skip-checks",
+        *effort_args(args.effort, args.skip_all_checks),
     ]
     print(f"build-dmg: starting ({args.mode})", flush=True)
     status, elapsed, timed_out = timed_run.run_logged(
