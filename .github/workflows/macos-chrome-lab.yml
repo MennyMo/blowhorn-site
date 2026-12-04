@@ -6,7 +6,7 @@ name: macOS Chrome cold-start lab
 # no Blowhorn build, no secrets, no private checkout, no website and no sign-in.
 #
 # It is NOT the engine's full argv. It starts installed Google Chrome on a fresh throwaway profile
-# in four variants and reports how long Local State takes for each:
+# in seven variants and reports how long Local State takes for each:
 #   1 launchservices-signin   open -g -W -na "Google Chrome" --args <tree> --no-first-run
 #                             --no-default-browser-check (the engine starts Chrome on macOS through
 #                             `open`, chrome-start/launch.rs; the two switches are SIGNIN_SWITCHES,
@@ -60,7 +60,7 @@ jobs:
           echo "gatekeeper:"; spctl -a -vv "$CHROME" 2>&1 || true
           echo "display:"; system_profiler SPDisplaysDataType 2>&1 | head -20 || true
 
-      - name: Start Chrome four ways on fresh profiles and time Local State
+      - name: Start Chrome seven ways on fresh profiles and time Local State
         env:
           WAIT: ${{ inputs.wait_seconds }}
         run: |
@@ -98,18 +98,22 @@ jobs:
             fi
             pid=$!
             result=timeout
-            ticks=0
-            while [ "$ticks" -lt $((WAIT * 10)) ]; do
+            start=$SECONDS
+            said10=no; said60=no
+            while [ $((SECONDS - start)) -lt "$WAIT" ]; do
               if [ -f "$tree/Local State" ]; then result=ok; break; fi
-              if ! kill -0 "$pid" 2>/dev/null; then result=exited; break; fi
-              sleep 0.1
-              ticks=$((ticks + 1))
-              if [ "$ticks" -eq 100 ] || [ "$ticks" -eq 600 ]; then
-                echo "lab: $name at $((ticks / 10)) s: open-or-chrome pid $pid alive=$(kill -0 "$pid" 2>/dev/null && echo yes || echo no)"
-                pgrep -fl "Google Chrome" | head -5 || true
+              # `open` without -W returns at once, so only the other modes watch the pid.
+              if [ "$mode" != open-plain ] && ! kill -0 "$pid" 2>/dev/null; then result=exited; break; fi
+              elapsed=$((SECONDS - start))
+              if { [ "$elapsed" -ge 10 ] && [ "$said10" = no ]; } || { [ "$elapsed" -ge 60 ] && [ "$said60" = no ]; }; then
+                if [ "$elapsed" -ge 60 ]; then said60=yes; fi
+                said10=yes
+                echo "lab: $name at ${elapsed} s: launcher pid $pid alive=$(kill -0 "$pid" 2>/dev/null && echo yes || echo no); Chrome processes on this tree:"
+                pgrep -fl -- "--user-data-dir=$tree" | head -5 || true
               fi
+              sleep 0.2
             done
-            echo "lab: variant=$name mode=$mode result=$result seconds=$((ticks / 10)).$((ticks % 10)) (poll ticks of 0.1 s)"
+            echo "lab: variant=$name mode=$mode result=$result wall_seconds=$((SECONDS - start)) (shell \$SECONDS clock)"
             find "$tree" -maxdepth 1 -print | head -20
             stop_tree "$tree"
             echo "--- $name.log"; head -30 "$LAB/$name.log"
