@@ -9,7 +9,7 @@ from pathlib import Path
 COMMIT_SHA = re.compile(r"^[0-9a-f]{40}$")
 SEMVER = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$")
 MODES = frozenset({"adhoc", "developer-id"})
-# What the hosted job can run: 0 no DMG verification, 1 the verification, 2 it plus the app launches. 3 and 4 are source
+# What the GitHub-hosted job can run: 0 no DMG verification, 1 the verification, 2 it plus the app launches. 3 and 4 are source
 # checks run where the release starts.
 EFFORTS = (0, 1, 2)
 DEFAULT_EFFORT = 2

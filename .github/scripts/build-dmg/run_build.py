@@ -44,7 +44,7 @@ def child_env(src: dict[str, str] | None = None) -> dict[str, str]:
 
 
 def effort_args(effort: int | None, skip_all_checks: bool) -> list[str]:
-    """The release-mac.mjs flags for a hosted effort. 1 and 2 keep the older flag names, which every product ref
+    """The release-mac.mjs flags for an effort run on the GitHub-hosted runner. 1 and 2 keep the older flag names, which every product ref
     understands; only 0 needs --effort."""
     level = 2 if effort is None else effort
     if skip_all_checks:

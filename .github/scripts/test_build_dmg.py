@@ -286,7 +286,7 @@ class RequireSignedRefTest(unittest.TestCase):
 
 
 class EffortTest(unittest.TestCase):
-    """The release effort reaches the hosted job (0 no DMG verify, 1 verify, 2 verify plus the app launches)."""
+    """The release effort reaches the GitHub-hosted job (0 no DMG verify, 1 verify, 2 verify plus the app launches)."""
 
     def test_the_payload_takes_an_optional_effort_of_0_1_or_2_and_defaults_to_2(self):
         self.assertEqual(payload_mod.parse_inputs(REF, "2.14.1", "developer-id")["client_payload"]["effort"], 2)
