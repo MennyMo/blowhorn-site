@@ -615,7 +615,7 @@ async function sendConfirmation(db, email, template, signup, knownRow) {
       year: String(new Date(nowMs).getUTCFullYear()),
     };
     const url = `${baseUrl}${emailConfig.cloud.messagesPath.replace('{orgId}', emailConfig.cloud.orgId)}`;
-    const body = confirmationRequestBody(slug, signup.email, variables, `${slug}:${row.id}`);
+    const body = confirmationRequestBody(slug, signup.email, variables, row.unsubscribed_at ? `${slug}:${row.id}:${row.unsubscribed_at}` : `${slug}:${row.id}`);
 
     let { res, cloudStatus } = await postConfirmation(email, url, body);
     if (res.status === 429) {
@@ -858,7 +858,7 @@ export function createHandler(db, options = {}) {
       if (existing) {
         if (existing.unsubscribed_at) {
           sendConfirmationFor = confirmationTemplate(kind, valid.topic);
-          knownRow = existing;
+          knownRow = { ...existing };
         }
         await db.updateSignup({
           email: valid.email,

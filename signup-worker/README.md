@@ -35,7 +35,7 @@ with `Authorization: Bearer <token>` and the body
 `{ messageId, status }` with status `sent`, `queued`, `suppressed` or
 `deduplicated`. Every field name lives in `CLOUD_EMAIL_CONTRACT` in
 `src/worker.js`, so a rename is a one-line change there (and a path change is
-`cloud.messagesPath` in the config). `to` goes only in the request body.
+`cloud.messagesPath` in the config). `to` goes only in the request body. The `idempotencyKey` is `<slug>:<row id>` for a new row and `<slug>:<row id>:<unsubscribed_at>` for a re-subscribe, so a re-subscribe is not deduplicated against the original signup while a retry of the same send is.
 
 - **Token:** the Worker secret `CLOUD_EMAIL_TOKEN`, set in `signup-worker/`
   with `wrangler secret put CLOUD_EMAIL_TOKEN`. Never commit it.

@@ -1807,7 +1807,8 @@ test('a repeat submit of an active row sends nothing, a re-subscribe sends one',
     await h.handle(post('/api/subscribe', { email: 'marcus@example.com' }));
     assert.equal(h.cloud.calls.length, 2, 're-subscribe mails once');
     assert.equal(h.cloud.calls[1].body.variables.unsubscribeUrl, `https://api.blowhorn.ai/api/unsubscribe?token=${row.token}`);
-    assert.equal(h.cloud.calls[1].body.idempotencyKey, `newsletter-confirm:${row.id}`);
+    assert.notEqual(h.cloud.calls[1].body.idempotencyKey, h.cloud.calls[0].body.idempotencyKey, 'a re-subscribe must not replay the signup key');
+    assert.ok(h.cloud.calls[1].body.idempotencyKey.startsWith(`newsletter-confirm:${row.id}:`));
     await h.handle(post('/api/subscribe', { email: 'marcus@example.com' }));
     assert.equal(h.cloud.calls.length, 2);
   });
