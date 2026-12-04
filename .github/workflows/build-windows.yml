@@ -105,7 +105,7 @@ jobs:
     needs: validate
     if: ${{ !cancelled() && needs.validate.result == 'success' }}
     runs-on: windows-latest
-    timeout-minutes: 120
+    timeout-minutes: 40
     environment: windows-preview-signing
     defaults:
       run:
@@ -142,7 +142,7 @@ jobs:
           cd product/desktop
           if ! python3 ../../.github/scripts/build-dmg/timed_run.py \
             --label "desktop install" \
-            --timeout-minutes 10 \
+            --timeout-minutes 5 \
             --log "$RUNNER_TEMP/build-windows/install.log" \
             -- pnpm install --frozen-lockfile --ignore-scripts; then
             echo "pnpm install in product/desktop failed. Run it in a local checkout of the same ref to see why."
@@ -177,7 +177,7 @@ jobs:
           fi
           if ! python3 ../../.github/scripts/build-dmg/timed_run.py \
             --label "package:win" \
-            --timeout-minutes 100 \
+            --timeout-minutes 25 \
             --log "$RUNNER_TEMP/build-windows/build.log" \
             -- pnpm package:win; then
             # package-win.mjs's own fixed lines ("package-win: <step> failed (exit N)"): labels and
