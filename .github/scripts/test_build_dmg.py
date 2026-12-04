@@ -427,7 +427,8 @@ class PublicLogAuditTest(unittest.TestCase):
         run = steps[venv]["run"]
         self.assertIn("python3 -m venv venv", run)
         self.assertIn("venv/bin/python -m pip install", run)
-        self.assertIn("-r engine/requirements.txt", run)
+        # Oracle: run 47340779494 (onboarding walk: "No module named 'jsonschema'"); requirements-dev.txt includes requirements.txt.
+        self.assertIn("-r engine/requirements-dev.txt", run)
         self.assertNotIn("secrets.", run)
 
     def test_the_xcode_select_step_exports_developer_dir_or_refuses_by_name(self):

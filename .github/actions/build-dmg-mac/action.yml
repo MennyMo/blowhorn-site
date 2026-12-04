@@ -119,7 +119,9 @@ runs:
     # which import the engine package (PyYAML and the rest of engine/requirements.txt), through the
     # product's own venv: desktop/scripts/e2e/engine.mjs takes <product>/venv/bin/python when it exists.
     # The hosted image's Python has none of it, so the walk failed at chrome-profile (run 47305856423)
-    # after the DMG was signed, notarized and verified by every other gate. Runtime requirements only.
+    # after the DMG was signed, notarized and verified by every other gate. The walk's harness also imports
+    # jsonschema and pytest (tests/e2e/chrome_lane.py; run 47340779494 failed with "No module named
+    # 'jsonschema'"), which only engine/requirements-dev.txt lists, so that file (it includes requirements.txt) is installed.
     - name: Create the product venv for the onboarding walk
       shell: bash
       run: |
@@ -131,8 +133,8 @@ runs:
           --label "walk venv" \
           --timeout-minutes 10 \
           --log "$RUNNER_TEMP/build-dmg/venv.log" \
-          -- venv/bin/python -m pip install --disable-pip-version-check -r engine/requirements.txt; then
-          echo "pip install of engine/requirements.txt into product/venv failed. Run it in a local checkout of the same ref to see why."
+          -- venv/bin/python -m pip install --disable-pip-version-check -r engine/requirements-dev.txt; then
+          echo "pip install of engine/requirements-dev.txt into product/venv failed. Run it in a local checkout of the same ref to see why."
           exit 1
         fi
 
