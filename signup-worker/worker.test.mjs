@@ -1657,6 +1657,34 @@ test('a 400 from Cloud is not retried and the signup still succeeds', async (t) 
   assert.deepEqual(confirmationLines(lines), [{ slug: 'newsletter-confirm', outcome: 'rejected', httpStatus: 400, cloudStatus: null, retryAfter: null }]);
 });
 
+test('a 201 with status sent is logged as sent', async (t) => {
+  const h = emailHarness([{ status: 201, body: { messageId: 'm1', status: 'sent' } }]);
+  let res;
+  const lines = await captureLogs(t, async () => { res = await h.handle(post('/api/subscribe', { email: 'priya@example.com' })); });
+  assert.equal(res.status, 200);
+  assert.equal(h.cloud.calls.length, 1);
+  assert.deepEqual(confirmationLines(lines), [{ slug: 'newsletter-confirm', outcome: 'sent', httpStatus: 201, cloudStatus: 'sent', retryAfter: null }]);
+});
+
+test('a 200 with status deduplicated is accepted and the signup still succeeds', async (t) => {
+  const h = emailHarness([{ status: 200, body: { messageId: 'm1', status: 'deduplicated' } }]);
+  let res;
+  const lines = await captureLogs(t, async () => { res = await h.handle(post('/api/subscribe', { email: 'priya@example.com' })); });
+  assert.equal(res.status, 200);
+  assert.equal(h.cloud.calls.length, 1);
+  assert.deepEqual(confirmationLines(lines), [{ slug: 'newsletter-confirm', outcome: 'sent', httpStatus: 200, cloudStatus: 'deduplicated', retryAfter: null }]);
+});
+
+test('a 412 from Cloud is not retried and the signup still succeeds', async (t) => {
+  const h = emailHarness([{ status: 412, body: { error: 'no verified domain' } }]);
+  let res;
+  const lines = await captureLogs(t, async () => { res = await h.handle(post('/api/subscribe', { email: 'priya@example.com' })); });
+  assert.equal(res.status, 200);
+  assert.equal(h.cloud.calls.length, 1);
+  assert.deepEqual(h.sleeps, []);
+  assert.deepEqual(confirmationLines(lines), [{ slug: 'newsletter-confirm', outcome: 'rejected', httpStatus: 412, cloudStatus: null, retryAfter: null }]);
+});
+
 test('a missing or blank token skips the send entirely and says so', async (t) => {
   for (const token of [undefined, '', '   ']) {
     const h = emailHarness(undefined, { token });
