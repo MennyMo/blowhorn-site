@@ -368,6 +368,8 @@ check-schemas:
 	npx --no-install ajv-cli validate --strict=false -s schemas/bookmarklet.schema.json -d data/bookmarklet.json
 	npx --no-install ajv-cli validate --strict=false -s schemas/platform_page.schema.json -d data/platform_pages.json
 	npx --no-install ajv-cli validate --strict=false -s schemas/download.schema.json -d data/download.json
+	npx --no-install ajv-cli compile --strict=false --spec=draft2020 -s schemas/defs/confirmation-email.schema.json
+	npx --no-install ajv-cli validate --strict=false --spec=draft2020 -s schemas/signup_email.schema.json -r schemas/defs/confirmation-email.schema.json -d signup-worker/email.config.json
 	python3 .github/scripts/check_action_examples.py
 	python3 .github/scripts/check_bookmarklet.py
 	python3 .github/scripts/check_action_matrix.py --source

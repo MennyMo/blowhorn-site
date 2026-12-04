@@ -40,8 +40,8 @@ Some video pages and comparison pages can play a short film hosted on YouTube. T
 The footer form signs you up for the Blowhorn newsletter. It is a plain HTML form with no script, and nothing leaves your browser until you press Subscribe.
 
 - What is sent: the email address you type, the page you signed up from, and an empty bot-trap field. Like any site your browser contacts, the service also receives your IP address and the usual request headers.
-- Who receives it: Layer5, which runs the signup service at `api.blowhorn.ai` (a Cloudflare Worker, not a third-party form service), which stores the signup in a Cloudflare D1 database. No other company receives the signup.
-- What it is for: the Blowhorn newsletter. Signing up does not create a Blowhorn account and adds nothing to your account.
+- Who receives it: Layer5, which runs the signup service at `api.blowhorn.ai` (a Cloudflare Worker, not a third-party form service), which stores the signup in a Cloudflare D1 database, and which sends you the emails. No other company receives the signup.
+- What it is for: the Blowhorn newsletter, and a confirmation email when you sign up. Signing up does not create a Blowhorn account and adds nothing to your account.
 - Where you go: submitting takes you to the thanks page on blowhorn.ai.
 - How long it is kept: until you unsubscribe. Unsubscribed rows are deleted after 90 days.
 - Leaving the list: every newsletter email has an unsubscribe link. To ask for deletion sooner, write to security@blowhorn.ai.
@@ -51,10 +51,10 @@ The footer form signs you up for the Blowhorn newsletter. It is a plain HTML for
 The coming-soon pages and the newsletter page use the same signup service as the footer form above. The only difference is what they ask for.
 
 - What is sent: the email address you type, and, on a coming-soon page, the optional remark about what you want from the feature. The forms also send the page you signed up from, so a ship email can name the feature.
-- Who receives it: Layer5, which runs the signup service. No other company receives the signup.
-- What it is for: one email when the feature you signed up for ships, or the Blowhorn newsletter. Signing up for one list never adds you to the other, and neither creates a Blowhorn account.
+- Who receives it: Layer5, which runs the signup service and sends these emails. No other company receives the signup.
+- What it is for: an email when the feature you signed up for ships, or the Blowhorn newsletter. The Windows notify list and the newsletter also send a confirmation email when you sign up. Signing up for one list never adds you to the other, and neither creates a Blowhorn account.
 - How long it is kept: until you unsubscribe. Unsubscribed rows are deleted after 90 days.
-- Leaving a list: every ship email and newsletter email carries an unsubscribe link. To ask for deletion sooner, write to security@blowhorn.ai.
+- Leaving a list: every email from a list, the confirmation included, carries an unsubscribe link. To ask for deletion sooner, write to security@blowhorn.ai.
 
 ### Support form
 

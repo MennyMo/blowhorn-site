@@ -1,0 +1,54 @@
+{
+  "$schema": "../schemas/signup_email.schema.json",
+  "cloud": {
+    "baseUrl": "https://cloud.blowhorn.ai",
+    "orgId": "ee19e922-5696-405b-b1e9-4df80fdd17f4",
+    "messagesPath": "/api/orgs/{orgId}/email/messages",
+    "timeoutMs": 10000,
+    "maxRetryAfterSeconds": 5
+  },
+  "unsubscribeUrlBase": "https://api.blowhorn.ai/api/unsubscribe",
+  "templates": {
+    "newsletter-confirm": {
+      "route": {
+        "kind": "newsletter"
+      },
+      "copy": {
+        "subject": "You're on the Blowhorn newsletter",
+        "preheader": "Thanks for subscribing. Here is where to start.",
+        "heading": "You're subscribed",
+        "intro": "Thanks for signing up for the Blowhorn newsletter. You're on the list, and news and tips from the Blowhorn team will arrive in this inbox.",
+        "reason": "You're getting this email because you signed up for the Blowhorn newsletter at blowhorn.ai.",
+        "fieldManualTitle": "The Field Manual",
+        "fieldManualBody": "What social feeds reward, and what gets you benched, in plain language. Every claim has a source.",
+        "fieldManualCta": "Read the Field Manual",
+        "fieldManualUrl": "https://blowhorn.ai/field-manual/",
+        "majorTitle": "Meet Major Blowhorn",
+        "majorBody": "Thirty years of basic training, one horn named Old Thunderlung, and zero patience for messages nobody hears.",
+        "majorCta": "Read the backstory",
+        "majorUrl": "https://blowhorn.ai/major/"
+      }
+    },
+    "waitlist-windows-confirm": {
+      "route": {
+        "kind": "waitlist",
+        "topic": "windows"
+      },
+      "copy": {
+        "subject": "You're on the list for Blowhorn for Windows",
+        "preheader": "We'll email you when it's available.",
+        "heading": "We'll let you know",
+        "intro": "Thanks for your interest in Blowhorn for Windows. We'll email this address when it's available.",
+        "reason": "You're getting this email because you asked to be notified when Blowhorn for Windows is available, at blowhorn.ai/download.",
+        "fieldManualTitle": "The Field Manual",
+        "fieldManualBody": "What social feeds reward, and what gets you benched, in plain language. Every claim has a source.",
+        "fieldManualCta": "Read the Field Manual",
+        "fieldManualUrl": "https://blowhorn.ai/field-manual/",
+        "tipTitle": "Review the week, not the post",
+        "tipBody": "Single posts are noise. A five-minute weekly review of your activities - success rate, posting times, failure reasons - is where the signal lives, and it is the habit behind every account that keeps improving.",
+        "tipCta": "Read the tip",
+        "tipUrl": "https://blowhorn.ai/resources/articles/tip-review-the-week/"
+      }
+    }
+  }
+}

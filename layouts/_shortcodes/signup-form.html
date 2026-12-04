@@ -11,7 +11,7 @@
 {{- $endpoint := cond (eq $kind "waitlist") "waitlist" "subscribe" -}}
 {{- $button := cond (eq $kind "waitlist") "Notify me" "Subscribe" -}}
 {{- $note := cond (eq $kind "waitlist")
-  "One email when this feature ships, nothing else. Your address is only used for that, and every email carries an unsubscribe link."
+  "We will email you when this feature ships. Your address is only used for that, and every email carries an unsubscribe link."
   "Your address is only used for the Blowhorn newsletter, and every email carries an unsubscribe link." -}}
 {{- $js := resources.Get "js/signup.js" | minify | fingerprint -}}
 <form id="signup-form" class="signup-form" method="post" action="https://api.blowhorn.ai/api/{{ $endpoint }}">
