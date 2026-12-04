@@ -89,8 +89,8 @@ A tells package stays on this computer. To hand the team evidence, build a
 support package instead: the desktop app's Debug area has a Support card
 that walks you through it (see [Use the desktop
 app](/docs/reference/use-the-desktop-app/#debug-area-and-support)), and
-`blowhorn diagnostics bundle` does the same from a terminal. You review
-the exact archive before anything is sent. See [Reviewed support
+`blowhorn diagnostics bundle` and `case-send` do the same from a terminal.
+You review the exact archive before anything is sent. See [Reviewed support
 packages](/docs/reference/support-packages/).
 
 ## Read the logs

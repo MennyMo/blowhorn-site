@@ -56,9 +56,13 @@ the release notes. You do not need to import it to install.
   `blowhorn chrome map` (which opens the connect page in that Chrome profile) and
   `blowhorn chrome unmap`. These are tested on a throwaway Chrome, not yet on
   your own signed-in Chrome.
-- Making a support package with `blowhorn diagnostics bundle`, to send when you
+- Making a support package with `blowhorn diagnostics bundle`, to keep when you
   ask for help. It is built and tested elsewhere and not yet tried on a real
-  Windows computer.
+  Windows computer. This build ships no support key, so `blowhorn diagnostics
+  case-send` cannot send it from Windows yet: it stops with `no-client-key`.
+  Write to support at
+  [support@blowhorn.ai](mailto:support@blowhorn.ai) or through the form at
+  [blowhorn.ai/support](https://blowhorn.ai/support/) instead.
 
 ## What does not work yet
 

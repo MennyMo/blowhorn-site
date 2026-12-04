@@ -5,9 +5,12 @@ weight: 232
 ---
 
 Support diagnostics are opt-in. Collect and preview locally before sending anything.
-The commands ship with the desktop 2.16.x releases. The same collector backs the desktop app's
-Support card in the Debug area, which walks the same steps on screen; see [Use the desktop
-app](/docs/reference/use-the-desktop-app/#debug-area-and-support).
+The commands ship with the 3.0 desktop app and its bundled `blowhorn` command. The same collector
+backs the desktop app's Support card in the Debug area, which walks the same steps on screen; see
+[Use the desktop app](/docs/reference/use-the-desktop-app/#debug-area-and-support). The app's **Contact support**
+buttons (on a failed store read, a stopped service or a fleet read error) open that same card, so
+every way of writing to support goes through the review and shows its thanks only once the case
+has gone out.
 
 ## Collect and inspect
 
@@ -96,8 +99,16 @@ creation proof and later upload token. Never paste, attach or commit that file.
 ## Send only after approval
 
 The Cloud support-case API and archive adapter must be deployed and configured before this step
-can succeed. A packaged client supplies its provisioned diagnostics client key. A source CLI with
-no key cannot create a case; it keeps the local package. No customer GitHub credential is required.
+can succeed. `case-send` needs the diagnostics client key, and finds it itself: first
+`BLOWHORN_DIAGNOSTICS_KEY` when you set it, then the `diagnostics-key.json` file the release
+build puts beside the app's `engine` folder (inside the app, next to the bundled `blowhorn`
+command), so the `blowhorn` command that ships inside the macOS app sends with nothing to
+configure. A source checkout and a build with neither cannot create a case: `case-send` stops with
+`no-client-key`, which no retry fixes, and the local package stays where it is. This build of the
+Windows preview ships no key file yet, so a terminal there cannot send; write to
+[support@blowhorn.ai](mailto:support@blowhorn.ai) or use the web form at
+[blowhorn.ai/support](https://blowhorn.ai/support/), and attach nothing you have not read. No
+customer GitHub credential is required.
 
 ```sh
 blowhorn diagnostics case-send --state-file ./support-review/case.json \
