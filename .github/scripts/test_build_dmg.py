@@ -1226,5 +1226,48 @@ else:
         self.assertLess(names.index(upload["name"]), names.index("Delete the temporary signing keychain"))
 
 
+class VerifyDmgWorkflowTest(unittest.TestCase):
+    """verify-dmg.yml verifies one released DMG and can do nothing else."""
+
+    def setUp(self):
+        self.text = (ROOT / ".github" / "workflows" / "verify-dmg.yml").read_text()
+        self.workflow = yaml.safe_load(self.text)
+
+    def test_it_is_dispatch_only_read_only_and_holds_no_signing_secret(self):
+        self.assertEqual(list(self.workflow[True]), ["workflow_dispatch"])
+        self.assertEqual(self.workflow["permissions"], {"contents": "read"})
+        job = self.workflow["jobs"]["verify"]
+        self.assertEqual(job["runs-on"], "macos-26")
+        self.assertNotIn("environment", job)
+        self.assertEqual(sorted(set(re.findall(r"secrets\.([A-Z_]+)", self.text))), ["DMG_SOURCE_TOKEN"])
+        for word in ("DEVELOPER_ID", "APPLE_API", "notarytool", "codesign --sign", "gh release", "publish-dmg", "repository_dispatch"):
+            self.assertNotIn(word, self.text, word)
+
+    def test_the_inputs_are_validated_before_anything_is_fetched(self):
+        steps = self.workflow["jobs"]["verify"]["steps"]
+        names = [step.get("name", step.get("uses", "")) for step in steps]
+        self.assertLess(names.index("Validate the inputs"), names.index("./.github/actions/checkout-product"))
+        self.assertLess(names.index("Validate the inputs"), names.index("Download the DMG and check its sha256"))
+        validate = steps[names.index("Validate the inputs")]["run"]
+        self.assertIn("releases/download", validate)
+        self.assertIn("{64}", validate)
+
+    def test_only_a_failed_run_uploads_and_only_ciphertext(self):
+        steps = self.workflow["jobs"]["verify"]["steps"]
+        uploads = [step for step in steps if "upload-artifact" in step.get("uses", "")]
+        self.assertEqual(len(uploads), 1)
+        self.assertEqual(uploads[0]["if"], "failure()")
+        self.assertEqual(uploads[0]["with"]["path"], "${{ runner.temp }}/build-dmg-encrypted/*.age")
+        self.assertEqual(uploads[0]["with"]["name"].replace("${{ github.run_attempt }}", "2"), encrypted_log.BUILD_DMG.artifact("adhoc", "2"))
+
+    def test_the_verify_runs_privately_and_prints_only_focus_and_timing_lines(self):
+        run = next(step["run"] for step in self.workflow["jobs"]["verify"]["steps"] if step.get("name") == "Verify the DMG (output withheld)")
+        self.assertIn("timed_run.py", run)
+        self.assertIn("--log", run)
+        self.assertIn("grep -E '^(focus:|verify-timing )'", run)
+        self.assertIn("BLOWHORN_TEST_WINDOWS=1", run)
+        self.assertIn("-u GITHUB_ACTIONS", run)
+
+
 if __name__ == "__main__":
     unittest.main()
