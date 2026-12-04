@@ -141,6 +141,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/build-windows"
           cd product/desktop
           if ! python3 ../../.github/scripts/build-dmg/timed_run.py \
+            --prefix build-windows \
             --label "desktop install" \
             --timeout-minutes 10 \
             --log "$RUNNER_TEMP/build-windows/install.log" \
@@ -176,6 +177,7 @@ jobs:
             echo "build-windows: signing appx with the Windows SDK signtool"
           fi
           if ! python3 ../../.github/scripts/build-dmg/timed_run.py \
+            --prefix build-windows \
             --label "package:win" \
             --timeout-minutes 100 \
             --log "$RUNNER_TEMP/build-windows/build.log" \
