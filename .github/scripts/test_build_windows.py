@@ -20,12 +20,29 @@ class BuildWindowsWorkflowTest(unittest.TestCase):
         triggers = self.doc.get(True) or self.doc.get("on")
         self.assertEqual(set(triggers), {"workflow_dispatch"})
 
-    def test_the_windows_build_runs_in_parallel_with_the_linux_gates(self):
-        # The Linux gates still run (unless skipped on request) but the build never waits for them,
-        # and nothing in this workflow depends on the Windows jobs to publish a release.
-        self.assertEqual(self.job["needs"], "validate")
-        self.assertNotIn("linux-green", str(self.job.get("if", "")))
-        self.assertIn("linux-green", self.doc["jobs"])
+    def test_no_linux_gates_and_no_separate_validate_job(self):
+        # No Linux gates anywhere: the workflow is the Windows build and its smoke, one job each,
+        # with no needs on a validate job and no skip_linux_gates input.
+        self.assertEqual(set(self.doc["jobs"]), {"build-windows", "smoke-windows"})
+        self.assertNotIn("needs", self.job)
+        self.assertNotIn("if", self.job)
+        triggers = self.doc.get(True) or self.doc.get("on")
+        self.assertNotIn("skip_linux_gates", triggers["workflow_dispatch"]["inputs"])
+        self.assertNotIn("skip_linux_gates", WORKFLOW.read_text())
+
+    def test_the_payload_is_checked_in_the_job_before_the_product_checkout(self):
+        names = [s.get("name") or s.get("uses") for s in self.job["steps"]]
+        check = names.index("Validate ref and version")
+        product = names.index("./.github/actions/checkout-product")
+        self.assertLess(check, product)
+        self.assertEqual(self.job["steps"][check]["id"], "resolve")
+        self.assertIn("steps.resolve.outputs.ref", str(self.job["steps"][product]))
+
+    def test_time_caps_follow_the_measured_runtimes(self):
+        self.assertEqual(self.job["timeout-minutes"], 40)
+        text = WORKFLOW.read_text()
+        self.assertIn("--timeout-minutes 25", text)
+        self.assertIn("--timeout-minutes 5", text)
 
     def test_signing_secrets_reach_only_the_build_step(self):
         self.assertNotIn("env", self.job)

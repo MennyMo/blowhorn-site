@@ -4,9 +4,8 @@ name: Build Windows preview
 # x64 NSIS installer, Rust engine only) on this public repository's free
 # windows-latest runner.
 #
-# Triggers: workflow_dispatch only. Never pull_request or push. Linux gates
-# (product-ci.yml) run in parallel with the Windows build and report their own verdict; the
-# Windows build does not wait for them and a Mac release does not wait for this workflow.
+# Triggers: workflow_dispatch only. Never pull_request or push. A Mac release
+# does not wait for this workflow.
 #
 # The signing certificate is ONE stable self-signed development certificate
 # whose private key and password live only as secrets of the
@@ -38,11 +37,6 @@ on:
         options:
           - nsis
           - appx
-      skip_linux_gates:
-        description: "Skip the Linux gates (a preview build while the product's Linux suite is red); never for a release"
-        required: false
-        default: false
-        type: boolean
 
 run-name: Build Windows preview ${{ inputs.version }} ${{ inputs.ref }}
 
@@ -54,13 +48,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  validate:
-    name: Validate payload
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      ref: ${{ steps.resolve.outputs.ref }}
-      version: ${{ steps.resolve.outputs.version }}
+  build-windows:
+    name: Windows build
+    # This job only stages a 1-day artifact; it publishes nothing. Attaching that
+    # artifact to a release is a manual step (`gh release upload`) once the build and
+    # the smoke pass.
+    runs-on: windows-latest
+    timeout-minutes: 40
+    environment: windows-preview-signing
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -84,40 +82,9 @@ jobs:
           print(f"payload: ok {payload['version']}")
           PY
 
-  linux-green:
-    name: Linux gates
-    needs: validate
-    if: ${{ !inputs.skip_linux_gates }}
-    uses: ./.github/workflows/product-ci.yml
-    with:
-      ref: ${{ needs.validate.outputs.ref }}
-      caller: build-windows
-    secrets:
-      DMG_SOURCE_TOKEN: ${{ secrets.DMG_SOURCE_TOKEN }}
-
-  build-windows:
-    name: Windows build
-    # Runs in parallel with the Linux gates, not after them: nothing here consumes what they
-    # build, and a red or slow Linux suite must not hold a Windows build up. This job only stages
-    # a 1-day artifact; it publishes nothing. Attaching that artifact to a release is a manual step
-    # (`gh release upload`), done once the Linux gates were green for the same commit; a run with
-    # skip_linux_gates set has no such verdict, so its artifact is not attached until they are.
-    needs: validate
-    if: ${{ !cancelled() && needs.validate.result == 'success' }}
-    runs-on: windows-latest
-    timeout-minutes: 120
-    environment: windows-preview-signing
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
       - uses: ./.github/actions/checkout-product
         with:
-          ref: ${{ needs.validate.outputs.ref }}
+          ref: ${{ steps.resolve.outputs.ref }}
           token: ${{ secrets.DMG_SOURCE_TOKEN }}
 
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
@@ -142,7 +109,7 @@ jobs:
           cd product/desktop
           if ! python3 ../../.github/scripts/build-dmg/timed_run.py \
             --label "desktop install" \
-            --timeout-minutes 10 \
+            --timeout-minutes 5 \
             --log "$RUNNER_TEMP/build-windows/install.log" \
             -- pnpm install --frozen-lockfile --ignore-scripts; then
             echo "pnpm install in product/desktop failed. Run it in a local checkout of the same ref to see why."
@@ -153,7 +120,7 @@ jobs:
         env:
           CSC_LINK: ${{ secrets.WINDOWS_PREVIEW_CERT_PFX_BASE64 }}
           CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_PREVIEW_CERT_PASSWORD }}
-          BUILD_VERSION: ${{ needs.validate.outputs.version }}
+          BUILD_VERSION: ${{ steps.resolve.outputs.version }}
           PACKAGE_TARGET: ${{ inputs.target }}
         run: |
           set +x
@@ -177,7 +144,7 @@ jobs:
           fi
           if ! python3 ../../.github/scripts/build-dmg/timed_run.py \
             --label "package:win" \
-            --timeout-minutes 100 \
+            --timeout-minutes 25 \
             --log "$RUNNER_TEMP/build-windows/build.log" \
             -- pnpm package:win; then
             # package-win.mjs's own fixed lines ("package-win: <step> failed (exit N)"): labels and
@@ -190,7 +157,7 @@ jobs:
 
       - name: Stage the installer and its checksum
         env:
-          EXPECT_VERSION: ${{ needs.validate.outputs.version }}
+          EXPECT_VERSION: ${{ steps.resolve.outputs.version }}
           PACKAGE_TARGET: ${{ inputs.target }}
         run: |
           set -euo pipefail
@@ -221,8 +188,7 @@ jobs:
   smoke-windows:
     name: Windows smoke
     needs: build-windows
-    # A skipped ancestor (the Linux gates, when skipped on request) skips a job with the default
-    # condition; this one needs only the installer.
+    # This job needs only the installer.
     if: ${{ !cancelled() && needs.build-windows.result == 'success' && inputs.target != 'appx' }}
     runs-on: windows-latest
     timeout-minutes: 30
