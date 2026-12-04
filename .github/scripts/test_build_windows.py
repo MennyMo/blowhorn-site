@@ -20,6 +20,13 @@ class BuildWindowsWorkflowTest(unittest.TestCase):
         triggers = self.doc.get(True) or self.doc.get("on")
         self.assertEqual(set(triggers), {"workflow_dispatch"})
 
+    def test_the_windows_build_runs_in_parallel_with_the_linux_gates(self):
+        # The Linux gates still run (unless skipped on request) but the build never waits for them,
+        # and nothing in this workflow depends on the Windows jobs to publish a release.
+        self.assertEqual(self.job["needs"], "validate")
+        self.assertNotIn("linux-green", str(self.job.get("if", "")))
+        self.assertIn("linux-green", self.doc["jobs"])
+
     def test_signing_secrets_reach_only_the_build_step(self):
         self.assertNotIn("env", self.job)
         carrying = [s["name"] for s in self.job["steps"] if "WINDOWS_PREVIEW" in str(s.get("env", {}))]
