@@ -93,7 +93,7 @@ class PublishDmgWorkflowTest(unittest.TestCase):
         self.assertEqual(docs["steps"][-1]["run"], "make dmg-sync-docs")
 
     def test_the_make_target_runs_the_windows_script(self):
-        planned = subprocess.run(["make", "-n", "-C", str(ROOT), "dmg-windows"], capture_output=True, text=True, check=True)
+        planned = subprocess.run(["make", "--no-print-directory", "-n", "-C", str(ROOT), "dmg-windows"], capture_output=True, text=True, check=True)
         self.assertEqual(planned.stdout.strip(), "python3 .github/scripts/publish-dmg/windows.py")
 
 
