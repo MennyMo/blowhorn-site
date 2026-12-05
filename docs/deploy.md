@@ -306,6 +306,8 @@ The public URLs are a contract, checked by `make site-check`:
   [DESIGN.md](../DESIGN.md), Cards), `/favicon.ico`, `/CNAME`.
 - The two brand kits on `/brand/`: `/brand/blowhorn-brand-kit.zip` (the full kit,
   the URL the kit has always had) and `/brand/blowhorn-logo-kit.zip`.
+- The Blowhorn pointers for Windows on `/download/`:
+  `/downloads/blowhorn-cursors-windows.zip` (from `static/downloads/`).
 - Generated: `/sitemap.xml`, `/robots.txt` (which names the sitemap),
   `/llms.txt`, `/llms-full.txt` and `/index.md`.
 
