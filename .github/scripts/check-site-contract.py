@@ -342,6 +342,7 @@ FILES = [
     "assets/brand/logo/blowhorn-apple-touch-icon-180.png",
     "brand/blowhorn-brand-kit.zip",
     "brand/blowhorn-logo-kit.zip",
+    "downloads/blowhorn-cursors-windows.zip",
 ]
 
 

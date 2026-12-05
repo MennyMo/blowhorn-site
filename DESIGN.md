@@ -84,7 +84,7 @@ Live specimen: /brand/#cards.
 - Every install link says "Download" and comes from `layouts/_partials/download-button.html` (kind primary, secondary or text). The header's is always secondary.
 - A view has one teal primary (`.button-primary`) in its main content. A free check is a text link; a second action is an outline button.
 - `make check-install-cta` (in `make check`) fails a second primary or an old label. Docs are skipped; the home page is pending its rebuild (#418).
-- `/download/`: the extension's "Add to browser" is the only primary. The Mac Download, the command and the bookmarklet are outline buttons. The Windows card follows `data/download.json`: with its `windows` field it lists the preview (a boxed "Preview" stamp label, an outline Download straight to the installer with its name and size, links to the install guide and the `.sha256`, then the outline "Notify me of the full release"); without it, it is the muted coming-soon card with only the notify button. Either way the waitlist form's submit is a form button, not a page call to action.
+- `/download/`: the extension's "Add to browser" is the only primary. The Mac Download, the command, the bookmarklet and the Windows pointers Download (the ZIP in `static/downloads/`) are outline buttons. The Windows app card follows `data/download.json`: with its `windows` field it lists the preview (a boxed "Preview" stamp label, an outline Download straight to the installer with its name and size, links to the install guide and the `.sha256`, then the outline "Notify me of the full release"); without it, it is the muted coming-soon card with only the notify button. Either way the waitlist form's submit is a form button, not a page call to action.
 
 ## Concision
 
