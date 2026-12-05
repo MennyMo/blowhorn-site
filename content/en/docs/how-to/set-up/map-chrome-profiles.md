@@ -65,8 +65,10 @@ is refused by name and nothing opens.
 ## Confirm troops in guided setup
 
 The first-muster setup's **Confirm troops** step does the whole job from what
-Chrome already knows. For each Chrome profile it shows the Google account
-and the platform accounts discovery found there, proposes the Blowhorn
+Chrome already knows. For each Chrome profile it shows the Google account,
+with the account photo Chrome shows for that profile (or its first letter
+when Chrome shows one of its own pictures), and the platform accounts
+discovery found there, proposes the Blowhorn
 profile each one becomes, and lets you mark each Chrome profile and each
 account in use or not in use. Confirming the ones in use creates the
 profiles that don't exist yet in your organization, each representing the

@@ -17,26 +17,34 @@ every browser sign-in below opens in the profile's mapped Chrome.
 
 ## Blowhorn checks who is signed in before it acts
 
-Before a profile's activity does anything on LinkedIn, X, Reddit, GitHub or
-Bluesky, Blowhorn checks that the account signed in (or the token or app
+Before a profile's activity does anything on LinkedIn, X, Reddit, Hacker News,
+GitHub or Bluesky, Blowhorn checks that the account signed in (or the token or app
 password) is the account your Blowhorn profile records for that platform. If
 it is someone else, Blowhorn stops and sends nothing. The run's result says
 which account is signed in and which account the profile records. Once
 Blowhorn has stored the platform's own user id for that account (in the
 connection's metadata, beside the account page), a renamed handle still
 counts as the same account.
+A Hacker News account page is `https://news.ycombinator.com/user?id=<name>`:
+the account is the `id`.
 
-It also stops when it cannot tell who is signed in (nobody is signed in, or
-the page names no single account), and when the profile records no account
-for the platform yet. To fix each:
+When nobody is signed in on LinkedIn, X, Reddit or Hacker News, Blowhorn
+signs in first, the way that platform's activities always have (with the
+login the profile stores, or by waiting for you when the run is not
+headless), and then makes the same check on whoever is signed in. It never
+acts before that check passes.
+
+It also stops when it cannot tell who is signed in (the sign-in did not
+take, a challenge is in the way, or the page names no single account), and
+when the profile records no account for the platform yet. To fix each:
 
 - **A different account is signed in.** Sign that Chrome profile in as the
   account your Blowhorn profile records. If the profile should now act as the
   new account, unmap the old one with
   `blowhorn profile accounts <profile> --unmap <id>`, sign in as the new
   account, and run `blowhorn profile status --check-sessions`, which records it.
-- **Nobody is signed in.** Sign in by hand in the profile's mapped Chrome
-  profile (below), then run the activity again.
+- **Nobody was signed in, and the sign-in did not take.** Sign in by hand in
+  the profile's mapped Chrome profile (below), then run the activity again.
 - **No account is recorded.** Run `blowhorn profile status --check-sessions`
   while signed in, which records the account name where none is stored. It
   never replaces an account that is already recorded. The first successful

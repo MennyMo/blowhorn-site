@@ -1010,7 +1010,12 @@ It reads only this allowlist, and nothing else in Chrome's directory:
 
 - `Local State` and each profile's `Preferences`: the profile's
   directory, display name and Google account identity fields (`name`,
-  `user_name`, `gaia_name`) - no other `account_info` field.
+  `user_name`, `gaia_name`) - no other `account_info` field. From
+  `Local State` alone it also reads which avatar Chrome shows
+  (`use_gaia_picture`, `is_using_default_avatar`,
+  `gaia_picture_file_name`) and the address Chrome downloaded the
+  Google account photo from (`last_downloaded_gaia_picture_url_with_size`);
+  it never opens the photo file itself.
 - Each profile's `Login Data` (read-only): the saved-login **username**
   for an allowlist of hosts only - LinkedIn, X, Reddit, Hacker News,
   GitHub, Bluesky and Slack. Never the password column, never form data.
@@ -1060,7 +1065,12 @@ only), `several` (with the candidates), `none` (with the refusal's
 sentence) or `no-email` - plus `proposed_slug` and `slug_state` (`free`,
 `own`, `taken`, `invalid`) for the profile a confirm would create,
 and `mapped_to` and `mapped_platforms`, the profile the Chrome profile
-is mapped to and the platforms that mapping is chosen for. On a mapped
+is mapped to and the platforms that mapping is chosen for. When Chrome
+shows the Google account photo as the profile's avatar, the profile
+carries `avatar_url`, that photo's `https` address on
+`googleusercontent.com` (any other address is dropped); a profile that
+shows one of Chrome's own pictures, or has no photo, has no
+`avatar_url`, and the desktop shows its initial instead. On a mapped
 Chrome profile, GitHub carries `token_saved` and Bluesky carries
 `app_password_saved`: whether that Blowhorn profile already stores what
 a run needs there (a token; a handle with its app password) for the
