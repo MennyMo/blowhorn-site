@@ -53,7 +53,7 @@ class Page(HTMLParser):
                 self.text[ident] += data
 
     def find(self, tag, **attrs):
-        return [a for t, a in self.elements if t == tag and all(a.get(k) == v for k, v in attrs.items())]
+        return [a for t, a in self.elements if t == tag and all((k in a) if v is None else a.get(k) == v for k, v in attrs.items())]
 
     def classes(self, name):
         return [a for _, a in self.elements if name in (a.get("class") or "").split()]

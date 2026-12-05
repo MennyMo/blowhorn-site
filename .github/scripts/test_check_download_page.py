@@ -39,6 +39,9 @@ class CheckDownloadPageTest(unittest.TestCase):
         ):
             self.assertTrue(check.problems(page("soon", part=part), False), part)
 
+    def test_a_toggle_that_is_not_hidden_by_default_fails(self):
+        self.assertTrue(check.problems(page("soon").replace(" hidden>", ">"), False))
+
     def test_a_commented_out_form_is_not_a_form(self):
         self.assertTrue(check.problems("<!-- " + page("soon") + " -->", False))
 
