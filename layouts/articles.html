@@ -1,9 +1,11 @@
 {{ define "main" }}
 <main id="main" class="page resources-page articles-page">
   <div class="wrap">
-    <p class="eyebrow">Resources</p>
-    <h1>{{ .Title }}</h1>
-    <p class="lead">{{ .Params.lead | default .Description }}</p>
+    <header>
+      <p class="label">Resources</p>
+      <h1 class="display">{{ .Title }}</h1>
+      <p class="body-lg muted lede">{{ .Params.lead | default .Description }}</p>
+    </header>
 
     <div class="collection-tools">
       <label class="collection-search">
