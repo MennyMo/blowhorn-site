@@ -61,6 +61,8 @@ jobs:
     # this run name, these job names and that artifact name.
     runs-on: windows-latest
     timeout-minutes: 40
+    # Holds the signing secrets. Restricted to master with no required
+    # reviewers, so the job runs unattended once dispatched on master.
     environment: windows-preview-signing
     defaults:
       run:

@@ -276,7 +276,7 @@ make build-dmg-log RUN=<run id> JOB=adhoc   # or JOB=signed; KEY=<identity file>
 gh workflow run build-windows.yml -f ref=<product commit sha> -f version=<X.Y.Z>
 ```
 
-- It runs no Linux gates (they left the workflow on December 4): the payload check runs inside the Windows job, after the `windows-preview-signing` approval. It checks the private product out sparsely with the read-only `DMG_SOURCE_TOKEN`, as the DMG build does.
+- It runs no Linux gates (they left the workflow on December 4): the payload check runs inside the Windows job. That job runs unattended under the `windows-preview-signing` environment, which is restricted to this repository's `master` branch (a custom branch policy) and has no required reviewers: a run dispatched on `master` starts without an approval, and a run from any other branch cannot reach the signing secrets. It checks the private product out sparsely with the read-only `DMG_SOURCE_TOKEN`, as the DMG build does.
 - The installer is signed with one self-signed development certificate. Its private key and password are the `WINDOWS_PREVIEW_CERT_PFX_BASE64` and `WINDOWS_PREVIEW_CERT_PASSWORD` secrets of the `windows-preview-signing` environment, passed to the build step alone. Only the public `.cer` is ever published. Testers see SmartScreen once and choose "More info", then "Run anyway".
 - Build output goes to a log under `RUNNER_TEMP` that is never printed, uploaded or cached. The build job's only artifact is `blowhorn-windows-preview`, the installer and its `.sha256`, kept 1 day; the smoke job keeps an app screenshot for 3 days.
 - A second job, `smoke-windows`, downloads that artifact on a fresh Windows runner and runs `.github/scripts/build-windows/smoke.py`: a silent install into a throwaway folder, the packaged engine answering `--version`, `config show` and `platforms capabilities --json` with every user folder pointed at throwaway ones, and the uninstaller. It also runs a real signed-out `schedule tick` in the throwaway folders, which must exit with its named cause and leave its heartbeat, and a `report --no-open` with no data, which must write its page, and a real pass against a loopback stand-in Cloud (`tick_stub.py`, 127.0.0.1 only, made-up ids, the contract suite's `{now_minus_...}` time placeholders filled as the suite fills them) with one due `report` row, which must claim it, run it as the engine's own child and release it, and the resident `service run` against the same stand-in, which must run that pass and write its state, and the sign-in task through install, `service stop` (which disables it, so it stays stopped), a status that reads stopped, and uninstall. It prints a label and ok or failed per check and never the product's output. It holds no secret. The Chrome lab (`chrome_lab.py`) is its own step on its own install and runs whatever the smoke said (`if: ${{ !cancelled() }}`), so each reports and the job fails if either does; it drives a throwaway Google Chrome over the DevTools pipe and also checks the engine's `chrome status`, `chrome profiles` and `chrome map` against it: status must read Chrome installed, versioned, running and its profiles readable, `profiles` and `map` run against a loopback stand-in Cloud (`ProfilesCloud`, `GET /api/profiles` only, one made-up profile), the pairing page `map` hands off must appear as a `chrome-extension://` target (never printed, it carries a token), and once Chrome stops, status must read it not running. Labels and ok or failed only.
@@ -299,14 +299,15 @@ published, so the release script runs these steps in this order:
    `version` = `X.Y.Z` and `target` = `nsis`. Its run is named
    "Build Windows preview X.Y.Z <sha>"; take its id from
    `gh run list --repo blowhorn-ai/blowhorn-site --workflow build-windows.yml`.
-3. A `windows-preview-signing` reviewer (leecalcote or hortison) approves the build job.
-   Signing stays on that GitHub-hosted job; nothing in the publish signs or sees a
-   signing secret.
+3. Nothing to approve: the build job runs unattended under the
+   `windows-preview-signing` environment, restricted to `master` with no required
+   reviewers. Signing stays on that GitHub-hosted job; nothing in the publish signs
+   or sees a signing secret.
 4. Wait for the run to complete. Both `Windows build` and `Windows smoke` must
    conclude `success` (a skipped smoke is not a verified installer).
 5. Within 1 day of that run (the artifact's retention), send the `publish-dmg`
    dispatch below with `windows_run_id` set. If the Windows build failed, is still
-   waiting, or is not wanted, send it without `windows_run_id`: the Mac release never
+   running, or is not wanted, send it without `windows_run_id`: the Mac release never
    waits for Windows unless the release script chooses to.
 
 **Dispatch payload** (`repository_dispatch`, `event_type` `publish-dmg`; the manual

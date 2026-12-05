@@ -15,7 +15,8 @@ name: Publish DMG release
 # draft with them next to the DMG; their digests are read back before it is
 # published, because a published release takes no later upload. Without it,
 # the release carries the Mac build only, as before. Signing stays in
-# build-windows.yml behind windows-preview-signing; nothing here signs.
+# build-windows.yml, under the windows-preview-signing environment (master
+# only, no required reviewers, so it runs unattended); nothing here signs.
 #
 # Every step that runs repository logic is a make target (dmg-resolve,
 # dmg-windows, dmg-download, dmg-package, dmg-release) backed by a script in
