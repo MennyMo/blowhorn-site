@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Validate the release inputs and write them to $GITHUB_OUTPUT.
-# Env: IN_VERSION, IN_URL, IN_ARCH, IN_DRAFT, optional IN_NOTES, GITHUB_OUTPUT.
+# Env: IN_VERSION, IN_URL, IN_ARCH, IN_DRAFT, optional IN_NOTES, optional
+# IN_WINDOWS_RUN_ID (a build-windows.yml run id; empty publishes the Mac build
+# only), GITHUB_OUTPUT.
 # Writes notes.md (the release notes) in the current directory.
 # Run through make (see the dmg-* targets); publish-dmg.yml calls the same targets.
 set -euo pipefail
@@ -18,11 +20,17 @@ prerelease=false
 [[ "$IN_VERSION" == *-* ]] && prerelease=true
 draft=true
 [[ "${IN_DRAFT,,}" == "false" ]] && draft=false
+windows_run_id="${IN_WINDOWS_RUN_ID:-}"
+if [[ -n "$windows_run_id" && ! "$windows_run_id" =~ ^[1-9][0-9]{0,19}$ ]]; then
+  echo "::error::windows_run_id must be a build-windows.yml run id (digits) or empty (got '$windows_run_id')"
+  exit 1
+fi
 {
   echo "version=$IN_VERSION"
   echo "arch=$arch"
   echo "prerelease=$prerelease"
   echo "draft=$draft"
+  echo "windows_run_id=$windows_run_id"
 } >>"$GITHUB_OUTPUT"
 printf '%s' "${IN_NOTES:-}" >notes.md
-echo "Publishing $IN_VERSION ($arch) draft=$draft prerelease=$prerelease"
+echo "Publishing $IN_VERSION ($arch) draft=$draft prerelease=$prerelease windows_run_id=${windows_run_id:-none}"

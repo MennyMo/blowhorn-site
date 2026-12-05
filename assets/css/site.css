@@ -1353,31 +1353,43 @@ html[data-hero-art="fan"] .platforms-fan { display: none; }
 .download-requirements-list span { color: var(--ink-muted); }
 .download-verify a { color: var(--ink-muted); }
 .download-verify a:hover { color: var(--link); }
-/* Windows is not out yet: a muted card with no link, a notify-me button and
-   form, and a red sign hung from a nail on the card's top edge. The sign sits beside the
-   icon, clear of the title, and swings once on load (never under reduced motion). */
+/* Windows has two states (layouts/download.html). With data/download.json's
+   windows field, the preview is listed: the stamp card's boxed "Preview" label,
+   a Download and the notify button under the links, so only the Download row
+   takes the card's spare height. Without it, Windows is not out yet: a muted card
+   with no link, a notify-me button and form, and a red sign hung from a nail on
+   the card's top edge. The sign sits beside the icon, clear of the title, and
+   swings once on load (never under reduced motion). The logo sits in the title's
+   line (img is display: block by default). */
+.download-card-windows .windows-notify-actions { margin-top: 0; }
 .download-card-soon { position: relative; cursor: default; }
 .download-card-soon .download-icon { filter: grayscale(1) drop-shadow(0 10px 18px rgba(30, 33, 23, 0.16)); opacity: 0.5; }
-.windows-logo { width: 24px; height: 24px; vertical-align: -4px; margin-right: 6px; }
+.windows-logo { display: inline-block; width: 24px; height: 24px; vertical-align: -4px; margin-inline-end: var(--space-2); }
 .download-card-soon .h3,
 .download-card-soon p { color: var(--ink-muted); }
 /* Windows notify: the toggle is hidden until download.js reveals it, so
    without JavaScript the form below is simply visible and posts on its
    own. The form reuses the newsletter input row; the card's own gap
-   separates it from the button, so it drops the newsletter's top margin.
-   After a signup download.js hides the input row and the note, and the
-   row's display: flex would otherwise keep it on screen. */
+   separates it from the button, so it drops the newsletter's top margin
+   (scoped to the card so it outranks .newsletter, which comes later). Its
+   row collapses while the toggle is hidden, so it leaves no empty gap above
+   the form. After a signup download.js hides the input row and the note,
+   and the row's display: flex would otherwise keep it on screen. */
 .windows-notify-toggle[hidden],
 .windows-notify [hidden] { display: none !important; }
-.windows-notify { margin-top: 0; }
+.windows-notify-actions:has(> .windows-notify-toggle[hidden]) { display: none; }
+.download-card .windows-notify { margin-top: 0; }
+.windows-notify .caption { margin-top: var(--space-2); }
 .windows-notify-status { margin-top: var(--space-2); color: var(--ink); }
 /* Focus lands here after a signup. It's a message, so no ring. */
 .windows-notify-status:focus { outline: none; }
+/* The sign keeps to the space beside the 72px icon (.download-icon), so on a
+   narrow card it shrinks rather than covering the icon. */
 .soon-sign {
   position: absolute;
   top: calc(-1 * var(--space-3));
   right: var(--card-pad);
-  width: 168px;
+  width: min(168px, calc(100% - 2 * var(--card-pad) - 72px - var(--space-4)));
   height: auto;
   overflow: visible;
   transform-origin: 50% 9%;

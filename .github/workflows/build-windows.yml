@@ -5,7 +5,9 @@ name: Build Windows preview
 # windows-latest runner.
 #
 # Triggers: workflow_dispatch only. Never pull_request or push. A Mac release
-# does not wait for this workflow.
+# does not wait for this workflow unless its release script passes this run's
+# id to publish-dmg.yml (windows_run_id), which then puts the installer on the
+# public vX.Y.Z release; see docs/distribution.md.
 #
 # The signing certificate is ONE stable self-signed development certificate
 # whose private key and password live only as secrets of the
@@ -16,7 +18,9 @@ name: Build Windows preview
 # Private source is checked out sparsely (same exclusions as build-dmg.yml).
 # Every command's output goes to a log under RUNNER_TEMP that is never printed,
 # uploaded or cached; step output is fixed labels, statuses and counts. The
-# only artifact is the installer plus its sha256, retained for 1 day.
+# build job's only artifact is the installer plus its sha256, retained for 1
+# day (publish-dmg.yml reads it by name, blowhorn-windows-preview); the smoke
+# job keeps an app screenshot for 3 days.
 
 on:
   workflow_dispatch:
@@ -51,8 +55,10 @@ jobs:
   build-windows:
     name: Windows build
     # This job only stages a 1-day artifact; it publishes nothing. Once the build
-    # and the smoke pass, the installer ships as its own windows-vX.Y.Z
-    # pre-release (immutable releases refuse an upload to a published release).
+    # and the smoke pass, publish-dmg.yml (given this run's id) verifies the run
+    # and attaches the installer to the draft vX.Y.Z release before publishing it
+    # (immutable releases refuse an upload to a published release). It requires
+    # this run name, these job names and that artifact name.
     runs-on: windows-latest
     timeout-minutes: 40
     environment: windows-preview-signing

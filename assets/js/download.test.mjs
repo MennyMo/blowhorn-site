@@ -5,13 +5,14 @@ import vm from "node:vm";
 
 // download.js is a classic script, so it runs in a fake page with only the
 // Windows card. Without #download-status the Mac release lookup does nothing.
+// The form's markup is checked on the built page by
+// .github/scripts/check_download_page.py (make check-download-page).
 const source = readFileSync(new URL("./download.js", import.meta.url), "utf8");
-const markup = readFileSync(new URL("../../layouts/download.html", import.meta.url), "utf8");
 
-const CONFIRMATION = "You are on the list! We will email you when Blowhorn for Windows is ready.";
+const CONFIRMATION = "You are on the list! We will email you when the full Windows release is ready.";
 const GENERIC_ERROR = "Something went wrong. Please try again.";
 
-function loadPage({ respond, withFetch = true } = {}) {
+function loadPage({ respond, withFetch = true, done = CONFIRMATION } = {}) {
   const page = { focused: null, posts: [] };
 
   function node(id, props = {}) {
@@ -45,7 +46,11 @@ function loadPage({ respond, withFetch = true } = {}) {
   const form = node("windows-notify-form", {
     action: "https://api.blowhorn.ai/api/waitlist",
     fields: { email: "major@example.com", topic: "windows", source_page: "/download/", website: "" },
+    attributes: done === null ? {} : { "data-done": done },
     resets: 0,
+    getAttribute(name) {
+      return name in this.attributes ? this.attributes[name] : null;
+    },
     reset() {
       this.resets += 1;
     },
@@ -125,6 +130,17 @@ test("a successful signup leaves only the confirmation and focuses it", async ()
   assert.equal(submit.disabled, true);
 });
 
+test("the confirmation is the card state's own wording, with a plain fallback", async () => {
+  const soon = "You are on the list! We will email you when Blowhorn for Windows is ready.";
+  for (const [done, expected] of [[soon, soon], [null, "You are on the list!"]]) {
+    const { toggle, form, status } = loadPage({ respond: reply(true, { ok: true }), done });
+    toggle.fire("click");
+    form.fire("submit", { preventDefault() {} });
+    await settle();
+    assert.equal(status.textContent, expected);
+  }
+});
+
 test("the submit button is disabled while the signup is in flight", () => {
   const { toggle, form, submit } = loadPage({ respond: () => new Promise(() => {}) });
   toggle.fire("click");
@@ -164,10 +180,4 @@ test("without fetch the button stays hidden and the form stays visible", () => {
   const { toggle, form } = loadPage({ withFetch: false });
   assert.equal(toggle.hidden, true);
   assert.equal(form.hidden, false);
-});
-
-test("the field keeps its accessible name and placeholder without a visible label", () => {
-  assert.match(markup, /<label class="visually-hidden" for="windows-notify-email">Email address<\/label>/);
-  assert.match(markup, /id="windows-notify-email"[^>]*placeholder="Email address"/);
-  assert.match(markup, /id="windows-notify-status"[^>]*role="status"[^>]*tabindex="-1"/);
 });

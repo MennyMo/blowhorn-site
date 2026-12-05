@@ -1,0 +1,29 @@
+{{- /* The Windows waitlist signup on the download page's Windows card, in
+  both of its states (layouts/download.html): a "notify me" button that
+  reveals an email form for the waitlist (topic "windows" on the signup
+  service, separate from the newsletter list). Without JavaScript the
+  button stays hidden and the form is visible and posts to the service,
+  which redirects to /coming-soon/thanks/; with JavaScript download.js
+  hides the form until the button is clicked, submits it in place and
+  shows data-done once the signup is saved. Only the wording changes
+  between the states. Context: dict
+    "toggle"  the button's label
+    "note"    the caption under the field
+    "done"    the confirmation download.js shows after a signup
+    "page"    the page, for source_page */ -}}
+<p class="actions windows-notify-actions"><button class="button button-secondary windows-notify-toggle" type="button" id="windows-notify-toggle" hidden>{{ .toggle }}</button></p>
+            <form id="windows-notify-form" class="newsletter windows-notify" method="post" action="https://api.blowhorn.ai/api/waitlist" data-done="{{ .done }}">
+              <label class="visually-hidden" for="windows-notify-email">Email address</label>
+              <div class="newsletter-row">
+                <input type="email" id="windows-notify-email" name="email" autocomplete="email" placeholder="Email address" required maxlength="254">
+                <button class="button button-primary" type="submit">Notify me</button>
+              </div>
+              <input type="hidden" name="topic" value="windows">
+              <input type="hidden" name="source_page" value="{{ .page.RelPermalink }}">
+              <p class="signup-honeypot" aria-hidden="true">
+                <label for="windows-notify-website">Website</label>
+                <input id="windows-notify-website" name="website" type="text" tabindex="-1" autocomplete="off">
+              </p>
+              <p class="caption muted">{{ .note }}</p>
+              <p id="windows-notify-status" class="windows-notify-status" role="status" tabindex="-1"></p>
+            </form>
