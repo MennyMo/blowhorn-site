@@ -5,11 +5,9 @@ import vm from "node:vm";
 
 // download.js is a classic script, so it runs in a fake page with only the
 // Windows card. Without #download-status the Mac release lookup does nothing.
-// The form itself is layouts/_partials/windows-notify.html; the download
-// layout renders it in both Windows card states with that state's wording.
+// The form's markup is checked on the built page by
+// .github/scripts/check_download_page.py (make check-download-page).
 const source = readFileSync(new URL("./download.js", import.meta.url), "utf8");
-const layout = readFileSync(new URL("../../layouts/download.html", import.meta.url), "utf8");
-const markup = readFileSync(new URL("../../layouts/_partials/windows-notify.html", import.meta.url), "utf8");
 
 const CONFIRMATION = "You are on the list! We will email you when the full Windows release is ready.";
 const GENERIC_ERROR = "Something went wrong. Please try again.";
@@ -143,27 +141,6 @@ test("the confirmation is the card state's own wording, with a plain fallback", 
   }
 });
 
-test("both Windows card states render the same form with their own wording", () => {
-  const calls = [...layout.matchAll(/partial "windows-notify\.html" \(dict([\s\S]*?)\) \}\}/g)].map((m) => m[1]);
-  assert.equal(calls.length, 2, "the preview card and the coming-soon card");
-  const [preview, soon] = calls;
-  assert.match(preview, /"toggle" "Notify me of the full release"/);
-  assert.match(preview, /"done" "You are on the list! We will email you when the full Windows release is ready\."/);
-  assert.match(soon, /"toggle" "Notify me when available"/);
-  for (const call of calls) {
-    assert.match(call, /"note" "[^"]+unsubscribe link\."/);
-    assert.match(call, /"page" \$/);
-  }
-  assert.ok(layout.indexOf("with site.Data.download.windows") < layout.indexOf("download-card-soon"), "the preview shows only with the windows field");
-});
-
-test("the form keeps its endpoint, topic, honeypot and no-JS post", () => {
-  assert.match(markup, /<form id="windows-notify-form"[^>]*method="post" action="https:\/\/api\.blowhorn\.ai\/api\/waitlist" data-done="\{\{ \.done \}\}">/);
-  assert.match(markup, /<input type="hidden" name="topic" value="windows">/);
-  assert.match(markup, /name="website" type="text" tabindex="-1"/);
-  assert.match(markup, /id="windows-notify-toggle" hidden>\{\{ \.toggle \}\}<\/button>/);
-});
-
 test("the submit button is disabled while the signup is in flight", () => {
   const { toggle, form, submit } = loadPage({ respond: () => new Promise(() => {}) });
   toggle.fire("click");
@@ -203,10 +180,4 @@ test("without fetch the button stays hidden and the form stays visible", () => {
   const { toggle, form } = loadPage({ withFetch: false });
   assert.equal(toggle.hidden, true);
   assert.equal(form.hidden, false);
-});
-
-test("the field keeps its accessible name and placeholder without a visible label", () => {
-  assert.match(markup, /<label class="visually-hidden" for="windows-notify-email">Email address<\/label>/);
-  assert.match(markup, /id="windows-notify-email"[^>]*placeholder="Email address"/);
-  assert.match(markup, /id="windows-notify-status"[^>]*role="status"[^>]*tabindex="-1"/);
 });

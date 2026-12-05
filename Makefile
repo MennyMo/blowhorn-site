@@ -393,11 +393,15 @@ check-platform-pages: site-build
 	python3 .github/scripts/check_platform_pages.py $(BUILD_DIR)
 
 ## Build for production once, then validate-html, check-links, check-third-party and check-urls, plus check-schemas (what site.yml runs).
-site-check: check-schemas validate-html check-docs-headings check-links check-third-party check-urls check-no-internal check-theme check-platform-docs check-naming check-action-matrix check-platform-pages check-download-links check-install-cta check-feeds check-brand-kits check-tells check-tips check-api-reference check-tokens check-og-image
+site-check: check-schemas validate-html check-docs-headings check-links check-third-party check-urls check-no-internal check-theme check-platform-docs check-naming check-action-matrix check-platform-pages check-download-links check-download-page check-install-cta check-feeds check-brand-kits check-tells check-tips check-api-reference check-tokens check-og-image
 
 ## Production build, then fail if any built page or script links to /releases/latest/download (an axi release can hold Latest; build download URLs from data/download.json).
 check-download-links: site-build
 	python3 .github/scripts/check_download_links.py $(BUILD_DIR)
+
+## Production build, then fail if the built /download/ page's Windows card (preview or coming soon, by data/download.json) or its waitlist form is wrong.
+check-download-page: site-build
+	python3 .github/scripts/check_download_page.py $(BUILD_DIR)
 
 ## Production build, then fail if a page shows more than one teal primary in its main content, or an old install label (issue #420), or if an "Enlist a computer" control is anything but the in-page button (issue #720). Docs are skipped; the home page is exempt from the single-primary limit (PRIMARY_EXEMPT), but not from old install labels or the Enlist rule.
 check-install-cta: site-build
@@ -711,6 +715,7 @@ clean:
 	check-brand-kits \
 	check-naming \
 	check-download-links \
+	check-download-page \
 	check-feeds \
 	check-tips \
 	check-tells \

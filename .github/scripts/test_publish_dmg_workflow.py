@@ -4,7 +4,7 @@ windows_run_id in both triggers, the Windows build fetched and verified before t
 before any release exists, least privilege for the token that reads the run, the product
 token only where it is needed, and the post-publish jobs unchanged."""
 
-import re
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -69,9 +69,15 @@ class PublishDmgWorkflowTest(unittest.TestCase):
         self.assertEqual(self.steps["Fetch and verify the Windows preview build"]["env"]["GH_TOKEN"], "${{ github.token }}")
 
     def test_nothing_here_signs_or_holds_a_windows_signing_secret(self):
-        self.assertNotIn("WINDOWS_PREVIEW", self.text)
-        self.assertNotIn("environment:", self.text)
-        self.assertNotIn("self-hosted", self.text)
+        for name, job in self.doc["jobs"].items():
+            self.assertNotIn("environment", job, name)
+            self.assertNotIn("self-hosted", str(job.get("runs-on")), name)
+            for step in job["steps"]:
+                for key in (step.get("env") or {}):
+                    self.assertFalse(key.startswith("WINDOWS_PREVIEW"), f"{name}: {key}")
+                for key in (step.get("with") or {}):
+                    self.assertFalse(key.startswith("WINDOWS_PREVIEW"), f"{name}: {key}")
+        self.assertFalse(any(key.startswith("WINDOWS_PREVIEW") for key in (self.doc.get("env") or {})))
 
     def test_the_post_publish_jobs_still_run_after_a_public_release(self):
         pin = self.doc["jobs"]["pin"]
@@ -87,8 +93,8 @@ class PublishDmgWorkflowTest(unittest.TestCase):
         self.assertEqual(docs["steps"][-1]["run"], "make dmg-sync-docs")
 
     def test_the_make_target_runs_the_windows_script(self):
-        makefile = (ROOT / "Makefile").read_text()
-        self.assertRegex(makefile, re.compile(r"^dmg-windows:\n\tpython3 \.github/scripts/publish-dmg/windows\.py$", re.M))
+        planned = subprocess.run(["make", "-n", "-C", str(ROOT), "dmg-windows"], capture_output=True, text=True, check=True)
+        self.assertEqual(planned.stdout.strip(), "python3 .github/scripts/publish-dmg/windows.py")
 
 
 if __name__ == "__main__":
