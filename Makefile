@@ -104,7 +104,7 @@ include .github/build/Makefile.show-help.mk
 #   check              site-check, test-scripts and workflow-check.
 #   ci                 setup-ci, then every check site.yml and workflow-checks.yml run.
 #   dmg-check          Sanity-check a disk image: make dmg-check DMG=path/to/file.dmg
-#   dmg-resolve, dmg-download, dmg-package, dmg-release,
+#   dmg-resolve, dmg-windows, dmg-download, dmg-package, dmg-release,
 #   dmg-pin-download, dmg-sync-docs
 #                      The steps of publish-dmg.yml (see docs/distribution.md).
 #   dmg-verify         Optional local macOS check of a packaged DMG's
@@ -480,7 +480,7 @@ test-support:
 	node --test signup-worker/worker.test.mjs assets/js/support-form.test.mjs
 
 ## The check-script tests that read a workflow file, so a workflow change can break them. They run in workflow-checks.yml, with the workflow lint. Any other test_*.py in .github/scripts is a site test and runs in site.yml (a new test defaults to the site).
-WORKFLOW_TESTS ?= test_build_dmg test_build_windows test_internal_catalog_mounts test_product_ci_run test_product_ci_tip test_release_desktop test_reuse_linux_gates test_site_preview test_sync_docs_workflow
+WORKFLOW_TESTS ?= test_build_dmg test_build_windows test_internal_catalog_mounts test_product_ci_run test_product_ci_tip test_publish_dmg_workflow test_release_desktop test_reuse_linux_gates test_site_preview test_sync_docs_workflow
 SITE_TESTS ?= $(filter-out $(WORKFLOW_TESTS),$(sort $(basename $(notdir $(wildcard .github/scripts/test_*.py)))))
 
 ## Unit tests for the check scripts that read a workflow file (WORKFLOW_TESTS). What workflow-checks.yml runs after the lint.
@@ -648,9 +648,13 @@ docs-sync-merge:
 # publish-dmg.yml steps. Each reads its inputs from the environment, as the
 # workflow sets them; see the script headers in .github/scripts/publish-dmg/.
 
-## publish-dmg step 1: validate IN_VERSION, IN_URL, IN_ARCH, IN_DRAFT, IN_NOTES into GITHUB_OUTPUT.
+## publish-dmg step 1: validate IN_VERSION, IN_URL, IN_ARCH, IN_DRAFT, IN_NOTES, IN_WINDOWS_RUN_ID into GITHUB_OUTPUT.
 dmg-resolve:
 	.github/scripts/publish-dmg/resolve.sh
+
+## publish-dmg step 1b: with WINDOWS_RUN_ID, verify that build-windows.yml run (version, desktop-v tag commit, build and smoke, sha256, signer) and stage its installer, .sha256 and Blowhorn-Preview.cer in dist/windows/; without it, do nothing.
+dmg-windows:
+	python3 .github/scripts/publish-dmg/windows.py
 
 ## publish-dmg step 2: download DMG_URL to dist/source.dmg over HTTPS (DMG_SOURCE_TOKEN only to GitHub hosts).
 dmg-download:
@@ -664,11 +668,11 @@ dmg-package:
 dmg-verify:
 	.github/scripts/publish-dmg/verify-macos.sh
 
-## publish-dmg step 4: create a draft GitHub Release VERSION from dist/ (never overwrites); when not staying a draft, wait for the CLI tarball then publish.
+## publish-dmg step 4: create a draft GitHub Release VERSION from dist/ (never overwrites), with dist/windows/ when staged and its digests read back; when not staying a draft, wait for the CLI tarball then publish.
 dmg-release:
 	.github/scripts/publish-dmg/release.sh
 
-## publish-dmg step 5: after a public release, pin data/download.json on master to VERSION and start site.yml (a draft, prerelease or older version changes nothing).
+## publish-dmg step 5: after a public release, pin data/download.json on master to VERSION (and its Windows installer when the release carries one) and start site.yml (a draft, prerelease or older version changes nothing).
 dmg-pin-download:
 	.github/scripts/publish-dmg/pin-download.sh
 
@@ -770,6 +774,7 @@ clean:
 	build-dmg-encrypt-log \
 	build-dmg-log \
 	dmg-resolve \
+	dmg-windows \
 	dmg-download \
 	dmg-package \
 	dmg-verify \

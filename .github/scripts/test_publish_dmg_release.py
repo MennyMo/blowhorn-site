@@ -3,12 +3,15 @@
 
 The script always creates a draft. A public stable release is published only
 after blowhorn-cli-X.Y.Z-macos-universal.tar.gz and its .sha256 exist on that
-draft. These tests drive the script with a stub `gh` on PATH and never talk
-to GitHub.
+draft. When dmg-windows staged dist/windows/, the Windows installer, its
+.sha256 and Blowhorn-Preview.cer go on the draft with the DMG, and the release
+is published only after their digests on the draft match the staged files.
+These tests drive the script with a stub `gh` on PATH and never talk to GitHub.
 """
 
 from __future__ import annotations
 
+import hashlib
 import os
 import stat
 import subprocess
@@ -23,6 +26,9 @@ VERSION = "v1.2.3"
 TARBALL = "blowhorn-cli-1.2.3-macos-universal.tar.gz"
 SHAFILE = f"{TARBALL}.sha256"
 DMG = "Blowhorn-1.2.3-mac-universal.dmg"
+EXE = "Blowhorn-1.2.3-x64-setup.exe"
+CER = "Blowhorn-Preview.cer"
+WINDOWS = (EXE, f"{EXE}.sha256", CER)
 
 
 STUB_GH = r"""#!/usr/bin/env bash
@@ -86,16 +92,19 @@ print(json.dumps({"isDraft": draft, "assets": assets}))
     mkdir -p "$STATE"
     echo true >"$STATE/draft"
     python3 -c '
-import json, os, sys
+import hashlib, json, os, sys
 from pathlib import Path
 state = Path(os.environ["GH_STUB_STATE"])
-skip = {"release", "create", "v1.2.3", "v1.2.3-beta.1"}
-names = []
+bad = os.environ.get("GH_STUB_BAD_DIGEST", "")
+assets = []
 for arg in sys.argv[1:]:
-    if arg.startswith("-") or arg in skip:
+    path = Path(arg)
+    if arg.startswith("-") or not arg.startswith("dist/") or not path.is_file():
         continue
-    names.append(Path(arg).name)
-state.joinpath("assets").write_text(json.dumps([{"name": n} for n in names]))
+    data = path.read_bytes()
+    digest = hashlib.sha256(data + (b"x" if path.name == bad else b"")).hexdigest()
+    assets.append({"name": path.name, "size": len(data), "digest": "sha256:" + digest})
+state.joinpath("assets").write_text(json.dumps(assets))
 ' -- "$@"
     echo created >"$STATE/created"
     exit 0
@@ -168,6 +177,27 @@ class ReleaseShTest(unittest.TestCase):
     def gh_log(self) -> str:
         return self.log.read_text()
 
+    def stage_windows(self, skip: str = ""):
+        folder = self.root / "dist" / "windows"
+        folder.mkdir()
+        exe = b"MZ fake installer"
+        for name, data in (
+            (EXE, exe),
+            (f"{EXE}.sha256", f"{hashlib.sha256(exe).hexdigest()}  {EXE}\n".encode()),
+            (CER, b"certificate"),
+        ):
+            if name != skip:
+                (folder / name).write_bytes(data)
+
+    def notes(self) -> str:
+        return (self.root / "release-notes.md").read_text()
+
+    def created_assets(self) -> list[str]:
+        import json
+
+        # The CLI tarball and its .sha256 join later, as the product repo uploads them.
+        return [a["name"] for a in json.loads((self.state / "assets").read_text()) if a["name"] not in (TARBALL, SHAFILE)]
+
     def test_a_requested_draft_is_created_and_not_published(self):
         result = self.run_script(DRAFT="true")
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -204,6 +234,59 @@ class ReleaseShTest(unittest.TestCase):
         self.assertNotIn("--draft=false", self.gh_log())
         self.assertFalse((self.state / "published").exists())
         self.assertEqual((self.state / "draft").read_text().strip(), "true")
+
+    def test_without_windows_the_release_is_the_mac_build_and_the_notes_say_so(self):
+        result = self.run_script(GH_STUB_TARBALL_AFTER_VIEWS="1")
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        self.assertEqual(self.created_assets(), [DMG, "SHA256SUMS.txt"])
+        self.assertIn("- Windows: no preview build in this release.", self.notes())
+        self.assertNotIn(".exe", self.gh_log())
+        self.assertTrue((self.state / "published").exists())
+
+    def test_a_staged_windows_build_goes_on_the_draft_and_is_checked_before_publishing(self):
+        self.stage_windows()
+        result = self.run_script(GH_STUB_TARBALL_AFTER_VIEWS="1")
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        self.assertEqual(self.created_assets(), [DMG, "SHA256SUMS.txt", *WINDOWS])
+        log = self.gh_log()
+        create_at = log.find("release create")
+        check_at = log.find("release view v1.2.3 --json assets\n")
+        publish_at = log.find("--draft=false")
+        self.assertGreater(check_at, create_at)
+        self.assertGreater(publish_at, check_at)
+        for name in WINDOWS:
+            self.assertIn(f"windows: {name} on the draft matches", result.stdout)
+        notes = self.notes()
+        self.assertIn(f"- Windows (preview, 64-bit Windows 10 or 11): `{EXE}`", notes)
+        self.assertIn(f"https://github.com/blowhorn-ai/blowhorn-site/releases/download/{VERSION}/{EXE}", notes)
+        self.assertIn("https://blowhorn.ai/docs/how-to/set-up/install-on-windows-preview/", notes)
+        self.assertIn(f"{hashlib.sha256(b'MZ fake installer').hexdigest()}  {EXE}", notes)
+        self.assertIn(f"{hashlib.sha256(b'certificate').hexdigest()}  {CER}", notes)
+        self.assertNotIn("no preview build", notes)
+        self.assertTrue((self.state / "published").exists())
+
+    def test_a_bad_windows_digest_on_the_draft_leaves_it_a_draft(self):
+        self.stage_windows()
+        result = self.run_script(GH_STUB_TARBALL_AFTER_VIEWS="0", GH_STUB_BAD_DIGEST=EXE)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(f"holds {EXE}", result.stdout + result.stderr)
+        self.assertIn("leaving it a draft", result.stdout + result.stderr)
+        self.assertNotIn("--draft=false", self.gh_log())
+        self.assertFalse((self.state / "published").exists())
+
+    def test_a_partial_windows_build_is_refused_before_anything_is_created(self):
+        self.stage_windows(skip=CER)
+        result = self.run_script()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(f"missing {CER}", result.stdout + result.stderr)
+        self.assertNotIn("release create", self.gh_log())
+
+    def test_a_requested_draft_still_checks_the_windows_digests(self):
+        self.stage_windows()
+        result = self.run_script(DRAFT="true")
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        self.assertIn("release view v1.2.3 --json assets\n", self.gh_log())
+        self.assertNotIn("--draft=false", self.gh_log())
 
     def test_an_existing_release_is_not_overwritten(self):
         (self.state / "created").write_text("yes")

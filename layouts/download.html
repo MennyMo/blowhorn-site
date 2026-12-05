@@ -12,12 +12,17 @@
   check_bookmarklet.py keeps the code equal to the docs page. Its how-to
   video (data/bookmarklet.json video) plays in the shared player dialog
   through assets/js/resources.js. The Windows
-  card hosts the Windows waitlist signup: a "Notify me when available"
-  button that reveals an email form for the waitlist (topic "windows" on
-  the signup service, separate from the newsletter list). Without
-  JavaScript the form is visible and posts to the service, which redirects
-  to /coming-soon/thanks/; with JavaScript download.js hides it until the
-  button is clicked and submits it in place. */ -}}
+  card has two states, chosen by data/download.json's optional windows
+  field, which publish-dmg's pin job writes only when release v<version>
+  carries the Windows preview installer (so the card never links a missing
+  asset). With it, the card lists the preview: a "Preview" stamp label, a
+  secondary Download straight to Blowhorn-<version>-x64-setup.exe on that
+  release with its name and size, and links to the Windows preview install
+  guide (which explains the self-signed certificate) and the installer's
+  .sha256; the Mac card above links the same release's notes. Without it, the card is the muted
+  "coming soon" card with the hanging sign. Both keep the Windows waitlist
+  signup (layouts/_partials/windows-notify.html, topic "windows"); with the
+  preview listed it asks to be told when the full release is available. */ -}}
 {{ define "sprite" }}
     {{ partial "sprite.html" . }}
 {{- end }}
@@ -26,6 +31,8 @@
     {{- $thanks := "download/thanks/" | relURL }}
     {{- $dmgName := printf "Blowhorn-%s-mac-universal.dmg" site.Data.download.version }}
     {{- $dmg := printf "https://github.com/blowhorn-ai/blowhorn-site/releases/download/v%s/%s" site.Data.download.version $dmgName }}
+    {{- $release := printf "https://github.com/blowhorn-ai/blowhorn-site/releases/tag/v%s" site.Data.download.version }}
+    {{- $windowsGuide := "docs/how-to/set-up/install-on-windows-preview/" | relURL }}
     <main id="main" class="page download-page">
       <div class="wrap">
         <header class="section-head download-head">
@@ -44,7 +51,7 @@
               <span class="caption muted">Blowhorn-{{ site.Data.download.version }}-mac-universal.dmg</span>
             </p>
             <p class="download-fallback caption muted">After you click Download, your download starts on the next page. If it doesn't, <a href="{{ $dmg }}">download Blowhorn Desktop manually</a>.</p>
-            <p class="meta caption"><span><a href="https://github.com/blowhorn-ai/blowhorn-site/releases/tag/v{{ site.Data.download.version }}">Release notes</a></span></p>
+            <p class="meta caption"><span><a href="{{ $release }}">Release notes</a></span></p>
           </div>
           <div class="download-card card-field">
             <img class="download-icon" src="{{ "assets/platforms/google-chrome-logo.svg" | relURL }}" alt="Google Chrome logo" width="72" height="72">
@@ -81,6 +88,27 @@
             </p>
             <p class="meta caption"><a href="{{ "docs/how-to/publish/manage-the-content-worksheet/#capture-a-page-from-the-browser" | relURL }}">How to add it</a></p>
           </div>
+          {{- with site.Data.download.windows }}
+          {{- $exeName := printf "Blowhorn-%s-x64-setup.exe" site.Data.download.version }}
+          {{- $exe := printf "https://github.com/blowhorn-ai/blowhorn-site/releases/download/v%s/%s" site.Data.download.version $exeName }}
+          <div class="download-card card-stamp download-card-windows" aria-labelledby="windows-title">
+            <img class="download-icon" src="{{ "assets/brand/logo/blowhorn-app-icon.svg" | relURL }}" alt="" width="72" height="72">
+            <p class="label" aria-hidden="true">Preview</p>
+            <h2 id="windows-title" class="h3"><img class="windows-logo" src="{{ "assets/platforms/windows.svg" | relURL }}" alt="" width="24" height="24"> Blowhorn for Windows<span class="visually-hidden">, preview</span></h2>
+            <p>An early build to try. It is signed with our own preview certificate, so Windows SmartScreen asks you to confirm once.</p>
+            <p class="download-req caption">Requires 64-bit Windows 10 or 11</p>
+            <p class="actions">
+              {{ partial "download-button.html" (dict "kind" "secondary" "href" $exe) }}
+              <span class="caption muted">{{ $exeName }} · {{ printf "%.0f" (math.Max 1 (math.Round (div (float .size) 1048576))) }}&nbsp;MB</span>
+            </p>
+            <p class="meta caption"><span><a href="{{ $windowsGuide }}">Install guide</a></span><span><a href="{{ $exe }}.sha256">SHA-256</a></span></p>
+            {{ partial "windows-notify.html" (dict
+              "toggle" "Notify me of the full release"
+              "note" "We will email you to confirm, and when the full Windows release ships. Your address is only used for that, and every email carries an unsubscribe link."
+              "done" "You are on the list! We will email you when the full Windows release is ready."
+              "page" $) }}
+          </div>
+          {{- else }}
           <div class="download-card card-stamp download-card-soon" aria-labelledby="windows-title">
             <svg class="soon-sign" viewBox="0 0 200 100" aria-hidden="true" focusable="false">
               <path class="soon-sign-string" d="M100 9 22 52M100 9l78 43" />
@@ -93,24 +121,14 @@
             </svg>
             <img class="download-icon" src="{{ "assets/brand/logo/blowhorn-app-icon.svg" | relURL }}" alt="" width="72" height="72">
             <h2 id="windows-title" class="h3"><img class="windows-logo" src="{{ "assets/platforms/windows.svg" | relURL }}" alt="" width="24" height="24"> Blowhorn for Windows<span class="visually-hidden">, coming soon</span></h2>
-            <p>We're working on it. <a href="{{ "docs/how-to/set-up/install-on-windows-preview/" | relURL }}">Really</a>.</p>
-            <p class="actions"><button class="button button-secondary windows-notify-toggle" type="button" id="windows-notify-toggle" hidden>Notify me when available</button></p>
-            <form id="windows-notify-form" class="newsletter windows-notify" method="post" action="https://api.blowhorn.ai/api/waitlist">
-              <label class="visually-hidden" for="windows-notify-email">Email address</label>
-              <div class="newsletter-row">
-                <input type="email" id="windows-notify-email" name="email" autocomplete="email" placeholder="Email address" required maxlength="254">
-                <button class="button button-primary" type="submit">Notify me</button>
-              </div>
-              <input type="hidden" name="topic" value="windows">
-              <input type="hidden" name="source_page" value="{{ .RelPermalink }}">
-              <p class="signup-honeypot" aria-hidden="true">
-                <label for="windows-notify-website">Website</label>
-                <input id="windows-notify-website" name="website" type="text" tabindex="-1" autocomplete="off">
-              </p>
-              <p class="caption muted">We will email you to confirm and when Windows support ships. Your address is only used for that, and every email carries an unsubscribe link.</p>
-              <p id="windows-notify-status" class="windows-notify-status" role="status" tabindex="-1"></p>
-            </form>
+            <p>We're working on it. <a href="{{ $windowsGuide }}">Really</a>.</p>
+            {{ partial "windows-notify.html" (dict
+              "toggle" "Notify me when available"
+              "note" "We will email you to confirm and when Windows support ships. Your address is only used for that, and every email carries an unsubscribe link."
+              "done" "You are on the list! We will email you when Blowhorn for Windows is ready."
+              "page" $) }}
           </div>
+          {{- end }}
         </div>
         <aside class="download-requirements" aria-labelledby="requirements-title">
           <div>

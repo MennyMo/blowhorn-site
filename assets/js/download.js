@@ -41,7 +41,7 @@
   }
 
   function megabytes(bytes) {
-    return Math.max(1, Math.round(bytes / 1048576)) + " MB";
+    return Math.max(1, Math.round(bytes / 1048576)) + "\u00a0MB";
   }
 
   function publishedOn(iso) {
@@ -140,11 +140,13 @@
     });
 })();
 
-// Windows notify signup on the coming-soon card: the button gives way to
-// the waitlist form (topic "windows", stored separately from the newsletter
-// list), and submitting it posts JSON to the signup service and shows an
-// inline result, mirroring assets/js/signup.js. After a successful signup
-// only the confirmation stays. Without JavaScript, or without fetch, the
+// Windows notify signup on the Windows card, in both of its states (the
+// preview listed, or coming soon; layouts/_partials/windows-notify.html):
+// the button gives way to the waitlist form (topic "windows", stored
+// separately from the newsletter list), and submitting it posts JSON to the
+// signup service and shows an inline result, mirroring assets/js/signup.js.
+// After a successful signup only the confirmation stays, worded by the
+// form's data-done for the card's state. Without JavaScript, or without fetch, the
 // toggle stays hidden and the form stays visible: it posts to the service,
 // which redirects to a thanks page. An invalid address is caught by the
 // browser's own validation, and a failed submission leaves the form and
@@ -160,6 +162,7 @@
   var status = document.getElementById("windows-notify-status");
   var email = document.getElementById("windows-notify-email");
   var submit = form.querySelector("[type=submit]");
+  var done = form.getAttribute("data-done") || "You are on the list!";
   toggle.hidden = false;
   form.hidden = true;
   toggle.addEventListener("click", function () {
@@ -201,7 +204,7 @@
           form.querySelectorAll(".newsletter-row, .caption").forEach(function (node) {
             node.hidden = true;
           });
-          status.textContent = "You are on the list! We will email you when Blowhorn for Windows is ready.";
+          status.textContent = done;
           status.focus();
         } else {
           showError((pair.body && pair.body.error) || "Something went wrong. Please try again.");
