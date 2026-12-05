@@ -1,0 +1,11 @@
+{{- /* A file's size in bytes as the download page shows it: whole megabytes
+  (MiB) from 1 MiB up, whole kilobytes (KiB) below that, at least 1, with a
+  no-break space before the unit. Megabytes round as megabytes() in
+  assets/js/download.js does for the Mac disk image, so every size on the
+  page reads alike. Context: the size in bytes. */ -}}
+{{- if lt (int .) 1048576 -}}
+{{- printf "%.0f" (math.Max 1 (math.Round (div (float .) 1024))) }}&nbsp;KB
+{{- else -}}
+{{- printf "%.0f" (math.Max 1 (math.Round (div (float .) 1048576))) }}&nbsp;MB
+{{- end -}}
+{{- /**/ -}}

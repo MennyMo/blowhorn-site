@@ -84,7 +84,19 @@ Live specimen: /brand/#cards.
 - Every install link says "Download" and comes from `layouts/_partials/download-button.html` (kind primary, secondary or text). The header's is always secondary.
 - A view has one teal primary (`.button-primary`) in its main content. A free check is a text link; a second action is an outline button.
 - `make check-install-cta` (in `make check`) fails a second primary or an old label. Docs are skipped; the home page is pending its rebuild (#418).
-- `/download/`: the extension's "Add to browser" is the only primary. The Mac Download, the command, the bookmarklet and the Windows pointers Download (the ZIP in `static/downloads/`) are outline buttons. The Windows app card follows `data/download.json`: with its `windows` field it lists the preview (a boxed "Preview" stamp label, an outline Download straight to the installer with its name and size, links to the install guide and the `.sha256`, then the outline "Notify me of the full release"); without it, it is the muted coming-soon card with only the notify button. Either way the waitlist form's submit is a form button, not a page call to action.
+- `/download/`: the extension's "Add to browser" (setup step 2) is the only primary. Every Download (step 1, the Mac and Windows cards, the Windows pointers ZIP in `static/downloads/`), the CLI and blowhorn-axi links and the bookmarklet are outline buttons. The Windows app card follows `data/download.json`: with its `windows` field it lists the preview (a boxed "Preview" badge, an outline Download straight to the installer with its name and size, links to the install guide and the `.sha256`, then the outline "Notify me of the full release"); without it, it is the muted coming-soon card with only the notify button. Either way the waitlist form's submit is a form button, not a page call to action. See "Download page" below.
+
+## Download page
+
+`/download/` (`layouts/download.html`) reads top to bottom as: get it, then everything else.
+
+1. **The hero** is the title, one line, and the two setup steps on one glass panel: step 1 the app, step 2 the browser extension (the page's one primary). Side by side from 820px, divided by a neutral column rule; stacked below that, with the icon above each step on a phone.
+2. **Step 1 is picked for the visitor's computer.** It shows the Mac (and does with no script); `download.js` shows the Windows preview instead to a Windows visitor, only when the page has one. Under the panel one line points to every platform, or, before the preview, to the Windows waitlist. Never guess a download the page does not carry.
+3. **Every platform** is one card per platform. A card is a head (icon, title, facts), one sentence, and a file row: the requirement and the file's facts on the left, its outline Download on the right, between two hairlines. Links (release notes, checksums, install guide) close the card, at its foot.
+4. **Tools** are the Blowhorn CLI and blowhorn-axi side by side, each with its eyebrow, its facts, one terminal card and its requirement, button and links at the foot. The bookmarklet and the Windows pointers each span a row below, in two halves: the copy, then the video or the file row.
+5. **What you need** closes the page with the exact requirement sentence.
+
+Facts (version, size, date) are one muted caption line joined by middle dots; a wrapped line ends on a dot, never starts with one, and a fact the script has not filled yet takes no space. Statuses such as "Preview" are a boxed mono badge, never a pill. Every card states its own minimum (`.download-req`). The page has no section navigation; the line under the hero is the only jump. `make check-download-page` checks the built structure.
 
 ## Concision
 
@@ -115,7 +127,7 @@ Rule (Lee, 12 Oct 2026): **anywhere the site shows a command a reader might run,
 1. **Every code block is a terminal code card:** title bar with three dots, a file or `terminal` label, a language pill and a Copy button, in a window that is light in light mode and near-black in dark mode (a window, not a card variant; see Cards). Docs fences get it through the render hook; layouts call the partial.
 2. **Declare the language.** Each card names the language of its actual content (`bash`, `markdown`, `json`, `toml`, `yaml`...) so Chroma highlights it with the brand token colours. Markdown front matter is highlighted as YAML.
 3. **Prompts and output are never copied.** Shell cards draw a `$` before each command line (not before comments, blank lines or continuation lines) as an unselectable element that copy drops. Untyped or `text` fences are sample output: labelled `output`, muted, no copy button.
-4. **Inline commands in prose** (`blowhorn ...` in backticks) get a small copy button after them. Commands with placeholders such as `<url>` are not copyable; show them in a card with the placeholder explained instead.
+4. **Inline commands in prose** (`blowhorn ...` in backticks) get a small copy button after them. A layout marks any other inline command with `data-copy` (`<code data-copy>npx blowhorn-axi</code>`), since the script cannot tell it from a name. Commands with placeholders such as `<url>` are not copyable; show them in a card with the placeholder explained instead.
 5. **Accessible:** the copy button is a real button with an `aria-label`, reachable by keyboard, and "Copied" is announced through an `aria-live` region. Code scrolls horizontally rather than wrapping; it must work at 320px.
 6. **No third-party scripts** for highlighting or copy: Hugo's built-in Chroma with class output, and a small local script.
 

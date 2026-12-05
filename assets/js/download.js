@@ -1,23 +1,70 @@
-// Fills the Download section from the newest desktop release on
-// blowhorn-ai/blowhorn-site. This repository also publishes blowhorn-axi
-// releases (tags axi-vX.Y.Z), and GitHub's "latest" release is whichever
-// stable release was created most recently, so /releases/latest points at
-// an axi release whenever one is newer, and its download URL 404s. The
-// desktop release is therefore picked by rule, the same rule the app's
-// update check uses: the newest non-draft, non-prerelease release whose
-// tag is exactly vX.Y.Z and which carries the fixed-name alias
-// (Blowhorn-mac.dmg). The newest 100 releases are read (not
-// /releases/latest), so "no desktop release yet" is an empty result rather
-// than a wrong one.
+// The download page (layouts/download.html). Three parts, each on its own:
+// the step for this computer's system, the release details, and the Windows
+// waitlist form. Without this file the page still works: the Mac step shows,
+// every Download goes to the pinned build, and the form posts on its own.
+
+// Step 1 of the hero for this computer's system. Each [data-os-switch] holds
+// one child per system ([data-os="mac"], [data-os="windows"]); the Mac child
+// shows by default. On Windows the switch shows its Windows child and hides
+// the rest. A switch with no child for the detected system is left alone, so
+// before the Windows preview ships a Windows visitor keeps the Mac step. Any
+// other system (Linux, a phone) keeps the default.
+(function () {
+  "use strict";
+
+  function detectOs(nav) {
+    var platform = (nav.userAgentData && nav.userAgentData.platform) || nav.platform || "";
+    var agent = nav.userAgent || "";
+    if (/^win/i.test(platform) || /Windows NT/.test(agent)) {
+      return "windows";
+    }
+    if (/^mac/i.test(platform) || /Macintosh/.test(agent)) {
+      return "mac";
+    }
+    return null;
+  }
+
+  var os = detectOs(window.navigator || {});
+  if (!os || !document.querySelectorAll) {
+    return;
+  }
+  document.querySelectorAll("[data-os-switch]").forEach(function (group) {
+    var options = Array.prototype.filter.call(group.children, function (child) {
+      return child.hasAttribute("data-os");
+    });
+    var match = options.some(function (child) {
+      return child.getAttribute("data-os") === os;
+    });
+    if (!match) {
+      return;
+    }
+    options.forEach(function (child) {
+      child.hidden = child.getAttribute("data-os") !== os;
+    });
+  });
+})();
+
+// Release details from blowhorn-ai/blowhorn-site's release list on GitHub's
+// API (the newest 100 releases, never /releases/latest: this repository
+// publishes desktop releases, tags vX.Y.Z, and blowhorn-axi releases, tags
+// axi-vX.Y.Z, and "latest" is whichever stable one was created most
+// recently).
 //
-// States, in order of preference:
-//   1. A desktop release carries the alias: the page's button (to
-//      /download/thanks/) stays; version, size, date, release notes and
-//      checksums are filled in.
-//   2. No desktop release yet: the static card stays.
-//   3. Any failure (rate limit, outage, offline): the static card stays,
-//      and its button still downloads the build pinned in
-//      data/download.json.
+// - The Mac disk image: the release tagged v<version>, the version pinned in
+//   data/download.json (#download-status data-version), which is the build
+//   every Download on the page fetches. It must be published, not a
+//   prerelease, and carry the fixed-name alias (data-asset). Its size fills
+//   [data-release="mac-size"] and its date [data-release="mac-date"]. A
+//   newer desktop release that is not pinned yet is ignored, so the page
+//   never describes a file it does not download.
+// - blowhorn-axi: the newest published, non-prerelease release tagged
+//   exactly axi-vX.Y.Z (not axi-v1.2.3-tarball). Its version fills
+//   [data-release="axi-version"] and its page [data-release="axi-notes"].
+//
+// Each filled element starts hidden (or with a static fallback, "On npm"),
+// so a failed lookup (rate limit, outage, offline) leaves the page as built:
+// the static parts already download the pinned build. Never claim "no
+// build" on an error.
 (function () {
   "use strict";
 
@@ -27,21 +74,12 @@
   }
   var repo = card.getAttribute("data-repo");
   var alias = card.getAttribute("data-asset");
-  var releasesUrl = "https://github.com/" + repo + "/releases";
-
-  function el(tag, text, attrs) {
-    var node = document.createElement(tag);
-    if (text) {
-      node.textContent = text;
-    }
-    Object.keys(attrs || {}).forEach(function (key) {
-      node.setAttribute(key, attrs[key]);
-    });
-    return node;
-  }
+  var version = card.getAttribute("data-version");
+  var AXI_TAG = /^axi-v(\d+\.\d+\.\d+)$/;
+  var RELEASE_PAGE = /^https:\/\/github\.com\//;
 
   function megabytes(bytes) {
-    return Math.max(1, Math.round(bytes / 1048576)) + "\u00a0MB";
+    return Math.max(1, Math.round(bytes / 1048576)) + " MB";
   }
 
   function publishedOn(iso) {
@@ -52,62 +90,58 @@
     return date.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
   }
 
-  function replaceCard(children) {
-    card.textContent = "";
-    children.forEach(function (child) {
-      card.appendChild(child);
+  function each(name, fn) {
+    document.querySelectorAll('[data-release="' + name + '"]').forEach(fn);
+  }
+
+  function fill(name, text) {
+    each(name, function (node) {
+      node.textContent = text;
+      node.hidden = false;
     });
   }
 
-  function showRelease(release) {
-    var assets = Array.isArray(release.assets) ? release.assets : [];
-    var version = release.tag_name || release.name || "";
-    var aliasAsset = assets.find(function (a) { return a.name === alias; });
-    // The file a visitor saves is named after the URL, so the page shows the
-    // versioned disk image (same bytes as the alias) and falls back to the alias.
-    var versioned = assets.find(function (a) {
-      return a.name === "Blowhorn-" + version.replace(/^v/, "") + "-mac-universal.dmg";
-    }) || aliasAsset;
-    var sums = assets.find(function (a) { return a.name === "SHA256SUMS.txt"; });
-    if (!aliasAsset) {
-      return;
-    }
-
-    // Keep the page's own button (it goes to the thanks page, which starts the
-    // download); only the label, file size and details below it change.
-    var icon = card.querySelector(".download-icon");
-    var requirement = card.querySelector(".download-req");
-    var actions = card.querySelector(".actions");
-    var fallback = card.querySelector(".download-fallback");
-    var size = actions && actions.querySelector(".caption");
-    if (size) {
-      size.textContent = versioned.name + " · " + megabytes(versioned.size);
-    }
-    var title = el("h2", "Blowhorn " + version + " for Mac", { class: "h3" });
-    var body = el("p", "The Mac app runs your activities and installs the Blowhorn command.");
-    var children = (icon ? [icon] : []).concat([title, body], requirement ? [requirement] : [], [actions], fallback ? [fallback] : []);
-
-    var meta = el("p", null, { class: "meta caption" });
-    var date = release.published_at ? publishedOn(release.published_at) : null;
-    if (date) {
-      meta.appendChild(el("span", "Published " + date));
-    }
-    var notes = el("span");
-    notes.appendChild(el("a", "Release notes", { href: release.html_url || releasesUrl }));
-    meta.appendChild(notes);
-    if (sums) {
-      var checksum = el("span");
-      checksum.appendChild(el("a", "SHA256SUMS.txt", { href: sums.browser_download_url }));
-      meta.appendChild(checksum);
-    }
-    children.push(meta);
-    replaceCard(children);
+  function link(name, href) {
+    each(name, function (node) {
+      var anchor = node.tagName === "A" ? node : node.querySelector("a");
+      if (anchor) {
+        anchor.setAttribute("href", href);
+      }
+      node.hidden = false;
+    });
   }
 
-  var api = "https://api.github.com/repos/" + repo + "/releases";
-  var headers = { Accept: "application/vnd.github+json" };
+  function assetsOf(release) {
+    return Array.isArray(release.assets) ? release.assets : [];
+  }
 
-  fetch(api + "?per_page=100", { headers: headers })
+  function showDesktop(release) {
+    var assets = assetsOf(release);
+    // The file a visitor saves is named after the URL, so the page sizes the
+    // versioned disk image (same bytes as the alias) and falls back to the alias.
+    var file = assets.find(function (a) {
+      return a.name === "Blowhorn-" + version + "-mac-universal.dmg";
+    }) || assets.find(function (a) { return a.name === alias; });
+    if (file && file.size > 0) {
+      fill("mac-size", megabytes(file.size));
+    }
+    var date = release.published_at ? publishedOn(release.published_at) : null;
+    if (date) {
+      // No-break spaces keep the date on one line when the facts wrap.
+      fill("mac-date", "Published " + date.replace(/ /g, "\u00a0"));
+    }
+  }
+
+  function showAxi(release) {
+    fill("axi-version", "Version " + AXI_TAG.exec(release.tag_name)[1]);
+    if (RELEASE_PAGE.test(release.html_url || "")) {
+      link("axi-notes", release.html_url);
+    }
+  }
+
+  fetch("https://api.github.com/repos/" + repo + "/releases?per_page=100", {
+    headers: { Accept: "application/vnd.github+json" },
+  })
     .then(function (res) {
       if (!res.ok) {
         throw new Error("GitHub answered " + res.status);
@@ -118,25 +152,24 @@
       if (!Array.isArray(releases)) {
         throw new Error("GitHub answered with something other than a release list");
       }
-      return releases.find(function (r) {
-        if (!r || r.draft || r.prerelease) {
-          return false;
-        }
-        if (!/^v\d+\.\d+\.\d+$/.test(r.tag_name || "")) {
-          return false;
-        }
-        var assets = Array.isArray(r.assets) ? r.assets : [];
-        return assets.some(function (a) { return a.name === alias; });
-      }) || null;
-    })
-    .then(function (stable) {
-      if (stable) {
-        showRelease(stable);
+      var published = releases.filter(function (r) {
+        return r && !r.draft && !r.prerelease && typeof r.tag_name === "string";
+      });
+      var desktop = published.find(function (r) {
+        return r.tag_name === "v" + version &&
+          assetsOf(r).some(function (a) { return a.name === alias; });
+      });
+      var axi = published.find(function (r) { return AXI_TAG.test(r.tag_name); });
+      if (desktop) {
+        showDesktop(desktop);
+      }
+      if (axi) {
+        showAxi(axi);
       }
     })
     .catch(function () {
-      // The static card already downloads the pinned build, so a failed
-      // lookup only means no version details. Never claim "no build" on an error.
+      // The static page already downloads the pinned build, so a failed
+      // lookup only means no size, date or blowhorn-axi version.
     });
 })();
 

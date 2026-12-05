@@ -120,8 +120,8 @@ regenerate them. Claims on every page come from the product repository's
   Download and install pages (`/download`, `/download/thanks`, `docs/reference/requirements`,
   `docs/how-to/set-up/`) state the exact requirement: "Requires macOS 13 or newer and Google
   Chrome 142 or newer" (142 is the engine's `MINIMUM_CHROME_MAJOR`), never "for now". On
-  `/download` each card also repeats its own minimum (`.download-req`; `download.js` keeps it
-  when it refills the Mac card), so a floor change touches the cards, the requirements block
+  `/download` each setup step and card also repeats its own minimum (`.download-req`), so a
+  floor change touches the steps, the cards, the requirements block
   and `/download/thanks`. Docs about
   using the app or CLI name Google Chrome and "Chrome profile", matching the app's labels ("Add to
   Chrome", "Show my Chrome profiles"). Competitor facts, Chrome Web Store, code, commands and URLs

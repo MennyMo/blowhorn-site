@@ -399,7 +399,7 @@ site-check: check-schemas validate-html check-docs-headings check-links check-th
 check-download-links: site-build
 	python3 .github/scripts/check_download_links.py $(BUILD_DIR)
 
-## Production build, then fail if the built /download/ page's Windows card (preview or coming soon, by data/download.json) or its waitlist form is wrong.
+## Production build, then fail if the built /download/ page's structure is wrong: setup step 1 (Mac, plus the Windows preview only with data/download.json windows), the Mac card's pinned version, the Windows card (preview or coming soon) and its waitlist form, the Blowhorn CLI and blowhorn-axi cards, or the Windows pointers card.
 check-download-page: site-build
 	python3 .github/scripts/check_download_page.py $(BUILD_DIR)
 
@@ -463,7 +463,7 @@ check-no-internal: site-build
 test-activity-feed:
 	node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test assets/js/activity-feed.test.mjs
 
-## Unit tests for the download page's Windows waitlist form.
+## Unit tests for the download page's script: the Windows waitlist form, the setup step for the visitor's system, and the release lookup.
 test-download:
 	node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test assets/js/download.test.mjs
 

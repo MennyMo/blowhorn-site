@@ -68,7 +68,7 @@ Every CI step that runs repository logic is a make target, and the workflow call
 | `workflow-check` | actionlint on every `.github/workflows/*.yml` and `*.yaml` file | `workflow-checks.yml` |
 | `test-activity-feed` | `node --test` for the hero activity card (`assets/js/activity-feed.test.mjs`) | `test-scripts` |
 | `test-support` | Worker intake/forwarding tests and progressive contact-field tests | `test-scripts` |
-| `test-download` | `node --test` for the download page's Windows waitlist form in both Windows card states (`assets/js/download.test.mjs`) | `test-scripts` |
+| `test-download` | `node --test` for the download page's script (`assets/js/download.test.mjs`): the Windows waitlist form in both Windows card states, the setup step picked for the visitor's system, and the release lookup (the pinned desktop release's size and date, the newest `axi-vX.Y.Z` version) | `test-scripts` |
 | `test-asset-catalog` | `node --test` for the asset catalog search and grid paging (`assets/js/asset-catalog.test.mjs`) | `test-scripts` |
 | `test-image-lightbox` | `node --test` for the internal site's image lightbox: an image inside a link to a page or download follows the link (`assets/js/image-lightbox.test.mjs`) | `test-scripts` |
 | `test-scripts` | unit tests for the check scripts in `.github/scripts/`, plus the activity-feed, download, asset-catalog, image-lightbox, platforms-clip and support tests | `site.yml` and `workflow-checks.yml` (`test-scripts-site`, `test-scripts-workflows`) |
@@ -85,7 +85,7 @@ Every CI step that runs repository logic is a make target, and the workflow call
 | `check-no-internal` | the public build holds nothing from `/internal/`, and its offline search index exists and lists no `/internal/` page | `site-check` |
 | `check-naming` | no page says Layer5 Cloud or Blowhorn Cloud, names Layer5 outside the footer and legal pages, says machines, says Macs in marketing copy, or says networks outside the docs (say platforms); the docs say Chrome profile and Chrome extension | `site-check` |
 | `check-download-links` | no page or script links to `/releases/latest/download` | `site-check` |
-| `check-download-page` | the built `/download/` page shows the Windows card for the pinned release (preview with `windows`, else coming soon) with its waitlist form intact | `site-check` |
+| `check-download-page` | the built `/download/` page keeps its structure: setup step 1 (Mac, plus the Windows preview only with `windows`), the Mac card's pinned version, the Windows card for the pinned release (preview with `windows`, else coming soon) with its waitlist form intact, separate Blowhorn CLI and blowhorn-axi cards, and the Windows pointers card's ZIP (`check_download_page.py`) | `site-check` |
 | `check-install-cta` | no page (docs excepted) has more than one teal primary button in its main content, and no link or button reads an old install label ("Download free", "Get Blowhorn", "Enlist a computer"); the home page is exempt until its rebuild (#418) | `site-check` |
 | `check-feeds` | the Resources RSS feeds validate | `site-check` |
 | `check-brand-kits` | the Brand page links only kit zips the build publishes, at their real sizes | `site-check` |

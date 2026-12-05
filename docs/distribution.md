@@ -51,20 +51,25 @@ Pages hosts only the marketing site and small static files.
   `/releases/latest`: this repository also publishes blowhorn-axi releases
   (`axi-vX.Y.Z`), GitHub resolves `latest`
   to whichever stable release was created most recently, and the always-latest
-  URL 404s whenever one of those is the newest. The site's Download section
-  (`assets/js/download.js`) reads the release list from GitHub's API in the
-  visitor's browser and fills in the newest desktop release by the same rule
-  the app's update check uses (the newest non-draft, non-prerelease release
-  whose tag is exactly `vX.Y.Z` and which carries `Blowhorn-mac.dmg`), so an
-  outage or rate limit only means the pinned version's details show, never a
-  dead link.
+  URL 404s whenever one of those is the newest. `/download/` is built from the
+  pinned version: its version, file names, release notes and `SHA256SUMS.txt`
+  links need no script. `assets/js/download.js` reads the release list from
+  GitHub's API in the visitor's browser and adds only what the build cannot
+  know: the disk image's size and publish date, from the pinned release
+  (`v<version>`, published and carrying `Blowhorn-mac.dmg`; a newer desktop
+  release that is not pinned yet is ignored, so the page never describes a
+  file its Download does not fetch), and blowhorn-axi's version and release
+  page, from the newest published release tagged exactly `axi-vX.Y.Z`. An
+  outage or rate limit only leaves those details out, never a dead link.
 
   The Windows card on `/download/` links
   `https://github.com/blowhorn-ai/blowhorn-site/releases/download/v<version>/Blowhorn-<version>-x64-setup.exe`
   only when `data/download.json` has its optional `windows` field (`sha256` and
-  `size`, `schemas/download.schema.json`). The `pin` job writes that field from the
+  `size`, `schemas/download.schema.json`); so does the hero's first setup step,
+  which offers that installer to a Windows visitor. The `pin` job writes that field from the
   published release itself, only when it carries the installer with a digest and
-  its `.sha256`; otherwise the field is absent and the card shows "coming soon".
+  its `.sha256`; otherwise the field is absent, the card shows "coming soon" and
+  the hero keeps the Mac step.
   `check_download_links.py` fails a built page that links any other installer URL.
   A hand pin of a release that carries the installer must copy the asset's digest
   (without `sha256:`) and size into that field, or leave it out.

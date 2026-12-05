@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 88" role="img" aria-label="Agent prompt">
+  <title>Agent prompt</title>
+  <rect x="7" y="7" width="86" height="74" rx="12" fill="#3C494F"/>
+  <path d="M24 30 L40 44 L24 58" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M68 22 C69.6 33.4 72.6 36.4 84 38 C72.6 39.6 69.6 42.6 68 54 C66.4 42.6 63.4 39.6 52 38 C63.4 36.4 66.4 33.4 68 22 Z" fill="#00D3A9"/>
+  <rect x="49" y="58" width="23" height="9" rx="4.5" fill="#ffffff"/>
+</svg>

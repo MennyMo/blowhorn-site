@@ -2,7 +2,10 @@
 // 1. Terminal code cards (layouts/_partials/code-card.html): copies the code
 //    only. "$" prompts (.term-ps) are dropped; sample-output cards have no
 //    button at all.
-// 2. Inline `blowhorn ...` commands in prose get a small copy button.
+// 2. Inline `blowhorn ...` commands in prose get a small copy button, and
+//    so does any inline command a layout marks with data-copy (such as
+//    `npx blowhorn-axi` on /download/), which this pattern cannot tell from
+//    a name.
 // Pattern after layer5io/docs click-to-copy.js (Apache-2.0).
 (function () {
   if (!navigator.clipboard) return;
@@ -53,7 +56,8 @@
     if (code.dataset.copyWired) return;
     code.dataset.copyWired = '1';
     var cmd = code.textContent.trim();
-    if (!/^blowhorn [a-z]/.test(cmd) || /[<>]|\.\.\./.test(cmd)) return;
+    var marked = code.hasAttribute('data-copy');
+    if ((!marked && !/^blowhorn [a-z]/.test(cmd)) || /[<>]|\.\.\./.test(cmd)) return;
     if (code.closest('a, h1, h2, h3, h4, h5, h6, button, summary, .term')) return;
     var btn = document.createElement('button');
     btn.type = 'button';
