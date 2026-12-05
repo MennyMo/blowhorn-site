@@ -6,7 +6,8 @@
   block below it. The extension is the page's only primary, per the
   platform-pages contract (the download page's extension card is the one
   install path the site offers); the Mac card, the command and the
-  bookmarklet are secondary. The bookmarklet card's draggable link
+  bookmarklet are secondary, as is the Windows pointers card, which links the
+  ZIP in static/downloads/. The bookmarklet card's draggable link
   writes data/bookmarklet.json as a safeHTMLAttr href, because Go templates
   rewrite javascript: URLs and percent-encode safeURL ones;
   check_bookmarklet.py keeps the code equal to the docs page. Its how-to
@@ -38,7 +39,7 @@
         <header class="section-head download-head">
           <p class="label">Download</p>
           <h1 id="download-title" class="display-xl">Blowhorn for Mac</h1>
-          <p class="body-lg muted">One macOS disk image for Apple silicon and Intel, plus a Chrome extension, the Blowhorn command and a capture bookmarklet. Setup takes about a minute.</p>
+          <p class="body-lg muted">One macOS disk image for Apple silicon and Intel, plus a Chrome extension, the Blowhorn command, a capture bookmarklet and Windows mouse pointers. Setup takes about a minute.</p>
         </header>
         <div class="download-grid section-body">
           <div id="download-status" class="download-card card-paper" data-repo="blowhorn-ai/blowhorn-site" data-asset="Blowhorn-mac.dmg" aria-live="polite">
@@ -129,6 +130,17 @@
               "page" $) }}
           </div>
           {{- end }}
+          <div class="download-card card-field">
+            <img class="download-icon" src="{{ "assets/icons/blowhorn-pointer.svg" | relURL }}" alt="Mouse pointer" width="72" height="72">
+            <h2 class="h3">Blowhorn pointers for Windows</h2>
+            <p>Mouse pointers in Blowhorn colors. Extract the ZIP, right-click install.inf, choose Install, then pick Blowhorn in your pointer settings.</p>
+            <p class="download-req caption">Requires Windows 11</p>
+            <p class="actions">
+              {{ partial "download-button.html" (dict "kind" "secondary" "href" ("downloads/blowhorn-cursors-windows.zip" | relURL)) }}
+              <span class="caption muted">ZIP, 170 KB</span>
+            </p>
+            <p class="meta caption">Removal steps are in the ZIP's README.txt</p>
+          </div>
         </div>
         <aside class="download-requirements" aria-labelledby="requirements-title">
           <div>
