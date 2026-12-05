@@ -50,9 +50,9 @@ concurrency:
 jobs:
   build-windows:
     name: Windows build
-    # This job only stages a 1-day artifact; it publishes nothing. Attaching that
-    # artifact to a release is a manual step (`gh release upload`) once the build and
-    # the smoke pass.
+    # This job only stages a 1-day artifact; it publishes nothing. Once the build
+    # and the smoke pass, the installer ships as its own windows-vX.Y.Z
+    # pre-release (immutable releases refuse an upload to a published release).
     runs-on: windows-latest
     timeout-minutes: 40
     environment: windows-preview-signing

@@ -37,6 +37,20 @@ class ParseReleaseTest(unittest.TestCase):
         self.assertEqual(result["decision"], "skip")
         self.assertNotIn("version", result)
 
+    def test_skips_a_windows_preview_release(self):
+        result = parse_release.classify_tag("windows-v3.0.3")
+        self.assertEqual(result["decision"], "skip")
+        self.assertNotIn("version", result)
+
+    def test_main_skips_a_windows_preview_release_without_a_version(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            status = parse_release.main(["--tag", "windows-v3.0.3", "--output", str(out)])
+            self.assertEqual(status, 0)
+            written = out.read_text()
+            self.assertIn("decision=skip", written)
+            self.assertNotIn("version=", written)
+
     def test_rejects_the_private_product_tag_and_a_short_version(self):
         with self.assertRaisesRegex(parse_release.ReleaseTagError, "desktop-vX.Y.Z is the private product tag"):
             parse_release.classify_tag("desktop-v2.15.0")

@@ -1116,7 +1116,8 @@ class EncryptFailedDmgTest(unittest.TestCase):
         self.upload = self.root / "build-dmg-encrypted-dmg"
         self.bin = self.root / "bin"
         self.bin.mkdir()
-        self.env = {"PATH": os.pathsep.join([str(self.bin), "/usr/bin", "/bin"])}
+        # Only the stubs: a host's own xcrun (any Mac's /usr/bin) would really run stapler.
+        self.env = {"PATH": str(self.bin)}
         self.run_env = mock.patch.dict(os.environ, {"GITHUB_RUN_ATTEMPT": "2"})
         self.run_env.start()
 
@@ -1163,11 +1164,25 @@ else:
         self.assertIn("not published by any workflow", out)
         self.assertNotIn("plain dmg", out)
 
+    def _xcrun(self, exit_code):
+        script = self.bin / "xcrun"
+        script.write_text(f"#!{sys.executable}\nimport sys\nsys.exit({exit_code})\n")
+        script.chmod(0o755)
+
     def test_the_public_line_says_the_ticket_state(self):
         (self.release / "Blowhorn-3.0.2-universal.dmg").write_bytes(self.DMG)
         self._age()
         _, out = self._run()
-        self.assertIn("stapled ticket not checked", out)
+        self.assertIn("stapled ticket not checked (xcrun is not on this runner)", out)
+
+    def test_the_public_line_says_whether_the_stapled_ticket_validates(self):
+        (self.release / "Blowhorn-3.0.2-universal.dmg").write_bytes(self.DMG)
+        self._age()
+        for exit_code, state in ((0, "stapled ticket valid."), (65, "stapled ticket not valid.")):
+            with self.subTest(exit_code=exit_code):
+                self._xcrun(exit_code)
+                _, out = self._run()
+                self.assertIn(state, out)
 
     def test_nothing_is_uploaded_without_a_dmg_age_or_a_clean_age_run(self):
         self._age()

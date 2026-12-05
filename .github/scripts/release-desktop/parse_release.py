@@ -1,8 +1,9 @@
 """Classify a published blowhorn-site release tag against the desktop-release schema.
 
 The public desktop tag is vX.Y.Z (optional prerelease suffix). axi-v* releases
-are ignored so an axi publish does not fail this workflow. Any other tag is
-rejected so a mistyped desktop tag is not silently skipped.
+(blowhorn-axi) and windows-v* pre-releases (the Windows preview installer) are
+ignored so those publishes do not fail this workflow or cut a desktop release.
+Any other tag is rejected so a mistyped desktop tag is not silently skipped.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 SCHEMA_PATH = HERE.parent.parent / "schemas" / "desktop-release-published.schema.json"
 # Other product lines published from this repository. Prefixes only; a typo
 # that merely looks similar still goes through the schema and is rejected.
-SKIP_PREFIXES = ("axi-v",)
+SKIP_PREFIXES = ("axi-v", "windows-v")
 # Captured from the schema so the regex and the schema file cannot drift:
 # tests compare this to the schema's tag_name.pattern.
 TAG_PATTERN = re.compile(r"^v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$")
