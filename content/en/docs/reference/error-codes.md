@@ -48,3 +48,4 @@ Every failure Blowhorn handles carries a stable error code. Each code below link
 | [blowhorn-engine-1024](/docs/reference/error-codes/blowhorn-engine-1024/) | ErrDutyReadFailed | warning | Which computers are paused could not be read. |
 | [blowhorn-engine-1025](/docs/reference/error-codes/blowhorn-engine-1025/) | ErrRunHistoryUnreadable | warning | The run-history ledger could not be read. |
 | [blowhorn-engine-1026](/docs/reference/error-codes/blowhorn-engine-1026/) | ErrRunHistoryTruncated | informational | Run history is longer than the window Blowhorn reads, so the oldest runs were not read. |
+| [blowhorn-engine-1027](/docs/reference/error-codes/blowhorn-engine-1027/) | ErrCredentialNoDirectMessages | error | This Bluesky app password can't reach direct messages. |

@@ -154,9 +154,20 @@ In a terminal it asks for both (the stored handle is the default; a blank
 app password keeps the stored one). Supply them without a prompt with
 `--handle` and `--app-password-stdin`. Otherwise the stored pair is logged
 in with and nothing is written. Make the app password in your Bluesky
-account settings; your main password never goes here. To have Blowhorn make
-the app password from your bsky.app sign-in in Chrome instead, see
-[Turn on Bluesky](/docs/how-to/set-up/turn-on-bluesky/).
+account settings with "Allow access to your direct messages" turned on; your
+main password never goes here. Blowhorn sends direct messages as the account,
+so a password without that access is refused, though Bluesky accepts it. An
+app password made before Blowhorn needed direct messages often lacks it: make
+a new one. To have Blowhorn make the app password from your bsky.app sign-in
+in Chrome instead, see [Turn on Bluesky](/docs/how-to/set-up/turn-on-bluesky/).
+
+Check an app password without storing it with `profile verify`. It answers
+`rejected` with the code `ErrCredentialNoDirectMessages` for one that signs in
+but can't reach direct messages:
+
+```bash
+printf '%s\n' "$APP_PASSWORD" | blowhorn profile verify --platform bluesky --handle ada.bsky.social --app-password-stdin --json
+```
 
 ## GitHub
 

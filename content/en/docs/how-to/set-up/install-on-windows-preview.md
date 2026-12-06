@@ -12,11 +12,13 @@ you want the full app today, use a Mac ([Install the app](/docs/how-to/set-up/in
 
 Requires 64-bit Windows 10 or 11 and Google Chrome 142 or newer.
 
-1. Download the installer (`Blowhorn-<version>-x64-setup.exe`) and its
-   `.sha256` file from the latest **Blowhorn for Windows (preview)** release
-   on the
+1. Download the installer (`Blowhorn-<version>-x64-setup.exe`) from the
+   Windows card on the [download page](https://blowhorn.ai/download/), which
+   also links its `.sha256` file. Both are on the latest Blowhorn release on
+   the
    [blowhorn-site releases](https://github.com/blowhorn-ai/blowhorn-site/releases)
-   page.
+   page too, next to the Mac disk image. (Up to version 3.0.4, each installer
+   was a separate **Blowhorn for Windows (preview)** release there.)
 2. To check the download first, in PowerShell, in the folder you saved them
    to:
 
@@ -32,22 +34,61 @@ Requires 64-bit Windows 10 or 11 and Google Chrome 142 or newer.
    **More info**, then **Run anyway**.
 4. Open **Blowhorn** from the Start menu.
 
+The app is installed in `%LOCALAPPDATA%\Programs\blowhorn-desktop` (for
+example `C:\Users\me\AppData\Local\Programs\blowhorn-desktop`).
+
 The release also carries `Blowhorn-Preview.cer`, the public half of the
 preview certificate, if you want to compare its fingerprint with the one in
 the release notes. You do not need to import it to install.
+
+## Run the `blowhorn` command
+
+The installer does not put `blowhorn` on your `PATH` yet, so a terminal does
+not know the command by its name. The program is in the app's own folder:
+
+```
+%LOCALAPPDATA%\Programs\blowhorn-desktop\resources\engine\bin\blowhorn.exe
+```
+
+Every `blowhorn ...` command on this page means that program. To run it by
+its short name in PowerShell, give it an alias first:
+
+```powershell
+Set-Alias blowhorn "$env:LOCALAPPDATA\Programs\blowhorn-desktop\resources\engine\bin\blowhorn.exe"
+blowhorn --version
+```
+
+The alias lasts until you close that PowerShell window. To have it in every
+new window, add the `Set-Alias` line to your PowerShell profile (`notepad
+$PROFILE` opens it, and offers to create it if there is none).
+
+In Command Prompt, or without the alias, run it by its full path:
+
+```
+"%LOCALAPPDATA%\Programs\blowhorn-desktop\resources\engine\bin\blowhorn.exe" --version
+```
 
 ## What works in the preview
 
 - Installing and removing the app, silently or with the wizard, with no
   administrator rights.
-- The app opening to its welcome screen with its account buttons, and the menu
-  bar hidden until you press Alt. The tray icon is drawn white on a dark
+- The app opening to its setup, and the menu bar hidden until you press Alt.
+  Setup checks Google Chrome before anything else: if Google Chrome is
+  missing, older than 142 or has never been opened, the first screen asks for
+  that (for example "Open Google Chrome once so it can set itself up"), and
+  carries on by itself once it is done. If its button does not open Google
+  Chrome, open it from the Start menu. The welcome screen and its sign-in
+  button come after. The tray icon is drawn white on a dark
   taskbar and black on a light one, so it can be seen.
 - The app registering its Chrome connection and its start-at-sign-in task for
   your user when it starts, with no extra step from you, and the uninstaller
   removing both.
-- The engine's own commands, with no Python on your computer: its version, its
-  settings, and what each platform can do.
+- The engine's own commands, with no Python on your computer: its version
+  (`blowhorn --version`), its settings (`blowhorn config show`), and what each
+  platform can do (`blowhorn platforms capabilities`).
+- `blowhorn --help` lists the commands this version answers on Windows, and
+  `blowhorn <command> --help` explains each one. A command that is not in
+  that list is not available on Windows yet.
 - Account, profile, schedule and content reads, as the native engine answers
   them. These are built and tested elsewhere and not yet tried against a real
   account on Windows.
@@ -57,17 +98,28 @@ the release notes. You do not need to import it to install.
   `blowhorn chrome unmap`. These are tested on a throwaway Chrome, not yet on
   your own signed-in Chrome.
 - Making a support package with `blowhorn diagnostics bundle`, to keep when you
-  ask for help. It is built and tested elsewhere and not yet tried on a real
-  Windows computer. This build ships no support key, so `blowhorn diagnostics
-  case-send` cannot send it from Windows yet: it stops with `no-client-key`.
-  Write to support at
+  ask for help. It needs two folders: `--log-dir`, the logs to read, and
+  `--output`, a new folder to create (it must not exist yet). In PowerShell,
+  with the alias above:
+
+  ```powershell
+  blowhorn diagnostics bundle --log-dir "$env:LOCALAPPDATA\Blowhorn\home\data\logs\machine" --output "$env:USERPROFILE\Desktop\blowhorn-support"
+  ```
+
+  It writes `support.tgz` into the new folder and uploads nothing. `machine`
+  is the logs folder before anyone is signed in; once you are signed in, use
+  the folder the app's Service tab names in its Logs row. Tried on one
+  Windows 11 computer, before sign-in. `blowhorn diagnostics case-send` is not
+  available on Windows yet, so the package cannot be sent from the command
+  line. Write to support at
   [support@blowhorn.ai](mailto:support@blowhorn.ai) or through the form at
   [blowhorn.ai/support](https://blowhorn.ai/support/) instead.
 
 ## What does not work yet
 
 - Posting to X, LinkedIn, Reddit, Hacker News and Bluesky. A command the
-  Windows engine does not answer says so plainly, and changes nothing.
+  Windows engine does not answer says so plainly, points you to
+  `blowhorn --help` for the ones it does, and changes nothing.
 - The background service that runs your schedule when you sign in to Windows:
   the app sets it up the first time it starts and it runs a pass, but the only
   scheduled command a Windows computer can run so far is `report`. A schedule
@@ -80,6 +132,8 @@ the release notes. You do not need to import it to install.
   acting on a page have not been tried on Windows yet.
 - The tray icon, notifications and every screen after sign-in: nobody has yet
   checked them on a real Windows computer. Tell us what you see.
+- `blowhorn` as a command on your `PATH`: the installer adds nothing to it
+  yet. See [Run the `blowhorn` command](#run-the-blowhorn-command).
 - Windows Store packaging and a publisher-signed installer.
 
 ## Stop the background service
@@ -97,8 +151,9 @@ back on. `blowhorn service uninstall` removes the task altogether.
 
 ## Update and remove
 
-To update, run the newer preview's installer over the old one; your data stays
-in your Blowhorn account. To remove Blowhorn, open **Settings, Apps,
+To update, download the newer installer from the
+[download page](https://blowhorn.ai/download/) and run it over the old one;
+your data stays in your Blowhorn account. To remove Blowhorn, open **Settings, Apps,
 Installed apps**, choose **Blowhorn** and **Uninstall**. The uninstaller
 removes the app, its Chrome connection and its start-at-sign-in task, and
 leaves your data folder alone.

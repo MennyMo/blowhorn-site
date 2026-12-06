@@ -109,10 +109,12 @@ checked; if Bluesky or GitHub can't be reached, choose **Check again**
 later, or turn that account off and add it from Profiles afterwards.
 If you are signed in to bsky.app in that Chrome profile with the account's
 own password, turning Bluesky on in Profiles makes the app password for you,
-with no pasting. Any other case opens the panel with one line saying why. In setup, a pasted app password is not checked for direct message access (the
-Check here only confirms Bluesky accepts it). Profiles does check it, and
-refuses one made without "Allow access to your direct messages" turned on;
-Bluesky's page calls it that when you add one.
+with no pasting. Any other case opens the panel with one line saying why. In
+setup and in Profiles, Check refuses an app password made without "Allow
+access to your direct messages" turned on, even though Bluesky accepts it;
+Bluesky's page calls it that when you add one. An app password you made
+before Blowhorn needed direct messages is often one of these: make a new one
+with the option on and paste that.
 **Cancel** closes the row without changing a token or app password already
 saved. In Profiles, the same Check runs before a token or app password is
 saved, and one the profile already has for the same account counts with

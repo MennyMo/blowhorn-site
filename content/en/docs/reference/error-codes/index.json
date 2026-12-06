@@ -1067,6 +1067,31 @@
         }
       ],
       "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1026/"
+    },
+    {
+      "code": "blowhorn-engine-1027",
+      "numericCode": "1027",
+      "moniker": "ErrCredentialNoDirectMessages",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "error",
+      "shortDescription": "This Bluesky app password can't reach direct messages.",
+      "longDescription": "Blowhorn checked the Bluesky app password without storing it. Bluesky accepted it for the expected account but refused to read the account's direct messages with it, so it was made without direct message access. Blowhorn sends direct messages as the account, so it only uses an app password that can reach them.",
+      "probableCauses": [
+        {
+          "id": "app-password-without-direct-messages",
+          "description": "The app password was made without \"Allow access to your direct messages\" turned on, as app passwords made before Blowhorn needed direct messages often were.",
+          "remediations": [
+            {
+              "id": "make-app-password-with-direct-messages",
+              "description": "Make a new app password on bsky.app with \"Allow access to your direct messages\" turned on, then paste it and check again."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1027/"
     }
   ]
 }
