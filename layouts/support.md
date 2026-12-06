@@ -3,8 +3,6 @@
 
 > {{ .Params.lead }}
 
-## Send us a message
-
 Use the HTML form to send feedback anonymously, or choose a response and leave your email. Name is optional. You can also email **{{ $support.email }}**. Include
 the exit code and the first words of the error; leave out credentials,
 session files and anything from your Google Chrome profile directories. A
