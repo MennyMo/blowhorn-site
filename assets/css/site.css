@@ -4257,3 +4257,62 @@ a.docs-card.platform-card[href$="/facebook/"]::before { background-image: url(".
   font-size: 0.9rem;
   opacity: 0.8;
 }
+
+/* ---------- Docs page header & Copy as Markdown button ---------- */
+.docs-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+.docs-page-header > .h1 {
+  margin-top: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.docs-page-actions {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  margin-top: var(--space-1);
+}
+.docs-copy-md {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.4rem 0.75rem;
+  font: 500 0.85rem/1.2 var(--font-sans);
+  color: var(--ink-muted);
+  background: var(--surface-raised);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+.docs-copy-md:hover {
+  border-color: var(--teal);
+  color: var(--ink);
+}
+.docs-copy-md:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.docs-copy-md-icon--check {
+  display: none;
+}
+.docs-copy-md[data-state="copied"] {
+  border-color: var(--teal);
+  color: var(--teal-text);
+  background: color-mix(in srgb, var(--teal-bright) 12%, var(--surface-raised));
+}
+.docs-copy-md[data-state="copied"] .docs-copy-md-icon--copy {
+  display: none;
+}
+.docs-copy-md[data-state="copied"] .docs-copy-md-icon--check {
+  display: inline-block;
+}
+.docs-copy-md[data-state="error"] {
+  border-color: var(--coral);
+  color: var(--coral);
+}
