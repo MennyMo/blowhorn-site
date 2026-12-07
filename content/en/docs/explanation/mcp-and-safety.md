@@ -21,9 +21,9 @@ in the [MCP server reference](/docs/reference/mcp-server/).
 The desktop app's process holds no Blowhorn logic of its own. When it
 runs a tool, it runs the matching `blowhorn` command on your computer
 and hands back what it printed. The hosted server does not do that:
-it serves nine tools from Cloud, seven reads and two writes that add
-or change content in your queue and never publish, approve, run or
-change a schedule. There is one
+it serves 23 tools from Cloud, 13 reads and 10 writes that add or
+change content and schedules and never publish, approve or run
+anything. There is one
 tool per command on the desktop process, built
 from the same command descriptions the CLI reference is built from,
 except a few that are hidden by default (see below). A new command
@@ -128,10 +128,16 @@ Clients connect to the hosted server at `https://mcp.blowhorn.ai`
 (Streamable HTTP). The steps are in [Connect an AI assistant over
 MCP](/docs/how-to/set-up/connect-mcp-client/). Sign-in is OAuth 2.1 with
 dynamic client registration and PKCE, or a Bearer Cloud API token.
-Cloud serves nine tools through it: seven reads, `listContentItems`,
-`getContentItem`, `getEvents`, `getConnections`, `listSchedules`,
-`getScheduleById` and `getPlatformSessions`, and two writes,
-`insertContentItem` and `updateContentItem`. The writes need the
+Cloud serves 23 tools through it at Cloud 1.0.415 and later. Thirteen
+reads: `listContentItems`, `getContentItem`, `getEvents`,
+`getConnections`, `getPlatformSessions`, `listSchedules`,
+`getScheduleById`, `getMediaAssetQuota`, `listMediaAssets`,
+`getMediaAsset`, `getChromeProfileMappings`, `getOrgSchedulePause` and
+`getOrgScheduleStop`. Ten writes: `insertContentItem`,
+`updateContentItem`, `updateContentItemFields`, `retractContentItem`,
+`createMediaAsset`, `completeMediaAsset`, `createSchedule`,
+`updateSchedule`, `updateOrgSchedulePause` and
+`updateOrgScheduleStop`. The writes need the
 `content:write` scope. Approval before publishing is a plan feature
 (see [Pricing](https://blowhorn.ai/pricing)), and no plan includes it
 yet. Your desktop app posts an item only when two gates agree: it is
@@ -139,15 +145,16 @@ marked ready, and your account does not hold it for approval. Until
 your plan includes approval, an AI app's write is never held, so an
 item it marks ready is posted on your own schedule and one it leaves
 unmarked waits as a draft for you: the app still does the posting, and
-the hosted server has no tool that publishes, approves, runs or changes
-a schedule. Once your plan includes approval, what an AI app writes is
+the hosted server has no tool that publishes, approves or runs anything.
+Its schedule tools can create or change schedules and pause or stop an
+organization's scheduled work. Once your plan includes approval, what an AI app writes is
 held until a person approves it, even when the app marked it ready.
 
 What holds the hosted writes is not an approval step. A token without
 `content:write` is refused with `403 insufficient_scope`. Each
 organization has a daily cap on items created by AI apps, and a create
-past it answers `429`. Send an `Idempotency-Key` on
-`insertContentItem` so a retry is safe. Send `expectedFingerprint`
+past it answers `429`. Send an `idempotencyKey`
+argument on `insertContentItem` so a retry is safe. Send `expectedFingerprint`
 from the latest read on `updateContentItem`; a stale value answers 409
 and changes nothing. Those hosted writes do not use the dry-run and
 confirm path above, so read a draft with the assistant before you let
