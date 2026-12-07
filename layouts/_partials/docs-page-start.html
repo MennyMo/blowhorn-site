@@ -4,6 +4,8 @@
   never printed twice. Context: the page. */ -}}
 {{- $lead := partial "docs-leading-h1.html" . -}}
 {{- $title := $lead.text | default (partial "docs-page-title.html" .) -}}
+{{- /* The Markdown output sits beside the HTML page, including on prefixed previews. */ -}}
+{{- $markdown := .OutputFormats.Get "md" -}}
 <div class="docs-page-header">
   <h1 class="h1">{{ $title }}</h1>
   {{- if .RawContent }}
@@ -12,6 +14,9 @@
       type="button"
       class="docs-copy-md"
       data-copy-markdown
+      {{- with $markdown }}
+      data-md-source="{{ path.Base .RelPermalink }}"
+      {{- end }}
       data-md-title="{{ $title }}"
       data-md-url="{{ .Permalink }}"
       data-llms-url="{{ "llms.txt" | absURL }}"
@@ -22,7 +27,9 @@
       <span data-copy-markdown-label>Copy as Markdown</span>
     </button>
     <span class="visually-hidden" role="status" aria-live="polite" data-copy-markdown-status></span>
+    {{- if not $markdown }}
     <script type="application/json" data-copy-markdown-source>{{ .RawContent | jsonify | safeJS }}</script>
+    {{- end }}
   </div>
   {{- end }}
 </div>
