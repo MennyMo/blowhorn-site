@@ -60,6 +60,8 @@ steps and expected/actual behavior must come from the person reporting the probl
 Limits: 30 seconds collection time, 5 MiB included data, 2 MiB compressed archive, bounded reads,
 fixed archive member names, no symlink traversal below the folder you name, and no archive extraction.
 Local output directories are owner-only (0700), files 0600. Collection never overwrites an earlier package.
+On Windows the folder and its files take the permissions of the folder you make them in, so keep
+the package and the case's state file under your own user folder.
 
 The folder you name (the log directory, or the folder holding a file you pass) may itself be a link,
 as `/tmp` and every temporary folder are on macOS. Below it, nothing is read through a link: a log
@@ -104,11 +106,17 @@ can succeed. `case-send` needs the diagnostics client key, and finds it itself: 
 build puts beside the app's `engine` folder (inside the app, next to the bundled `blowhorn`
 command), so the `blowhorn` command that ships inside the macOS app sends with nothing to
 configure. A source checkout and a build with neither cannot create a case: `case-send` stops with
-`no-client-key`, which no retry fixes, and the local package stays where it is. This build of the
-Windows preview ships no key file yet, so a terminal there cannot send; write to
-[support@blowhorn.ai](mailto:support@blowhorn.ai) or use the web form at
-[blowhorn.ai/support](https://blowhorn.ai/support/), and attach nothing you have not read. No
-customer GitHub credential is required.
+`no-client-key` before it sends anything, which no retry fixes, and the local package stays where
+it is. No customer GitHub credential is required.
+
+The Windows preview runs all four commands and reads the key from the same two places (the file
+is `resources\diagnostics-key.json` in the app's folder). Windows previews up to 3.0.5 make the
+package with `bundle` and answer that the other three commands are not available. A later Windows
+preview whose installer was built without the key file stops at `case-send` with `no-client-key`.
+In either case write to [support@blowhorn.ai](mailto:support@blowhorn.ai) or use the web form at
+[blowhorn.ai/support](https://blowhorn.ai/support/), and attach nothing you have not read. The
+steps in PowerShell are in
+[Install the Windows preview](/docs/how-to/set-up/install-on-windows-preview/#send-a-support-package).
 
 ```sh
 blowhorn diagnostics case-send --state-file ./support-review/case.json \

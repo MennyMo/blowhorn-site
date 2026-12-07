@@ -630,13 +630,17 @@ reads and writes are for attaching an image or video, as in
 [Upload images and video](#upload-images-and-video). The writes need
 the `content:write` scope. `insertContentItem` and `updateContentItem`
 add or change content items and do not publish, approve, run or change
-a schedule. Approval before publishing is a plan entitlement
+a schedule. The desktop app posts an item only when it passes two
+gates: it is marked ready (`data.approved` true, the `Approved?`
+column) and it is not held for approval (the item's `approved` is not
+false). Approval before publishing is a plan entitlement
 ([Pricing](https://blowhorn.ai/pricing)) that no plan includes yet:
-until the organization's plan includes it, an item they write lands
-approved with no pending approval request, and the desktop app posts
-it on your own schedule. Items already pending stay pending and
-can still be approved in the app. Once the plan includes it, those
-writes wait for a person again. Each organization has a daily cap on
+until the organization's plan includes it, an item they write is not
+held, so one written with `data.approved` true is posted on your own
+schedule and one written without it waits as a draft until a person
+marks it ready in the app. Once the plan includes it, those writes are
+held until a person approves them, whatever `data.approved` says, and
+read as `held` in the app and in `content list`. Each organization has a daily cap on
 items created by AI apps; a create past it answers `429`. Send an
 `Idempotency-Key` on `insertContentItem` so a retry is safe. Send `expectedFingerprint`
 from the latest read on `updateContentItem`; a stale value answers 409
@@ -684,10 +688,22 @@ The flow:
 5. `insertContentItem` or `updateContentItem` with `mediaAssetIds`: at
    most 20 distinct `ready` assets of the organization, or the write is
    `400` `meshery_cloud-3879`.
-6. The desktop app posts the item on your own schedule. There
+6. The desktop app posts the item on your own schedule once it is
+   marked ready (`data.approved` true) and not held for approval. There
    is no hosted approve, post, run or schedule tool. Until the
-   organization's plan includes approval before publishing, the item
-   lands approved and does not wait for a person.
+   organization's plan includes approval before publishing, the item is
+   not held, so `data.approved` alone decides.
+
+When the desktop app posts the item, it reads each asset again, downloads
+it and attaches it in place of the item's links: an item with
+`mediaAssetIds` posts those files, never its `image_url`, `video_url` or
+`gdrive_link`. One file per post on X, LinkedIn, Bluesky, Instagram,
+TikTok and YouTube; Reddit, Hacker News, Slack, GitHub and Facebook take
+none. An item whose assets cannot be posted (not completed, expired,
+deleted, too large or of a type the platform does not take) fails alone
+with a typed reason, such as `media_asset_not_ready`, stays queued and is
+never posted as text alone. The codes are in
+[Media assets on a post](/docs/reference/content-queue/#media-assets-on-a-post).
 
 `updateMediaAsset`, delete, download and the signed content relay are
 not hosted tools: changing retention can shorten it, which acts as a

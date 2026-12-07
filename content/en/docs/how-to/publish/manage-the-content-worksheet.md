@@ -38,13 +38,21 @@ rules that make an activity pending for a post run:
 - `pending`: a run will pick it up.
 - `scheduled`: `Promote On` is in the future.
 - `draft`: `Approved?` is not `yes`.
+- `held`: `Approved?` is `yes`, and your Blowhorn account holds the
+  activity for approval (for example, an AI app wrote it under a plan
+  that includes approval before publishing). No run picks it up until it
+  is approved there. In the app it reads **held for approval**, under
+  Drafts, with no approve control: marking it ready again changes nothing.
 - `done`: `Date Promoted` is set.
 - `unread`: the submit was clicked and nothing afterwards confirmed it
   (`Date Promoted` says `clicked, outcome not read`). The activity is not
   pending and not done, and no run posts it again. Check the platform,
   then clear `Date Promoted` to try it again.
 - `invalid`: a `Promote On` that will not parse. A post run skips it with
-  a warning.
+  a warning. When the stored time itself cannot be read, only that
+  activity is invalid: the list shows the stored text under `Promote On`
+  and, with `--json`, the reason in `problem`, and every other activity is
+  read and posted as usual.
 - `unsupported`: a `Platform` `blowhorn post` cannot publish to.
 
 ## Threads

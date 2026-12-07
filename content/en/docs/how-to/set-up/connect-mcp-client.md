@@ -355,6 +355,13 @@ to Google. Only the `gdrive` backend is served.
    hosted approve or post tool. Until your plan includes approval
    before publishing, the item does not wait for a person.
 
+The posted item carries the asset, not any link in `image_url`,
+`video_url` or `gdrive_link`. Name one asset per item: a post takes one
+file. An item whose asset is not ready, has expired or does not suit
+the platform fails alone with a reason and stays queued; it is never
+posted as text alone
+([codes](/docs/reference/content-queue/#media-assets-on-a-post)).
+
 Limits, error codes (`meshery_cloud-3870` to `meshery_cloud-3882`) and
 the optional `connectionId` rules are in the
 [MCP server reference](/docs/reference/mcp-server/#upload-images-and-video).

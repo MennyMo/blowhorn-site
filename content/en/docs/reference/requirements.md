@@ -155,18 +155,18 @@ What each public command needs, and which engine answers it:
 | `chrome discover` | - | - | - | yes | yes | - | rust | no | destructive | - | yes |
 | `chrome extension-enable` | - | - | yes | - | - | - | rust | no | write | - | yes |
 | `chrome extension-install` | - | - | yes | - | yes | - | rust | yes | destructive | - | yes |
-| `chrome extension-mode` | - | - | - | - | yes | - | rust | no | destructive | - | yes |
+| `chrome extension-mode` | - | - | - | - | yes | - | rust | yes | destructive | - | yes |
 | `chrome extension-status` | - | - | - | - | yes | - | rust | no | ro | - | yes |
 | `chrome map` | - | - | yes | - | - | - | rust | yes | destructive | - | yes |
-| `chrome open` | - | - | yes | - | - | - | rust | no | write | - | yes |
+| `chrome open` | - | - | yes | - | - | - | rust | yes | write | - | yes |
 | `chrome open-profile` | - | - | yes | - | - | - | rust | no | write | - | yes |
 | `chrome profiles` | - | - | - | - | - | - | rust | yes | ro | - | yes |
-| `chrome remember` | - | - | - | - | - | - | rust | no | write | - | yes |
+| `chrome remember` | - | - | - | - | - | - | rust | yes | write | - | yes |
 | `chrome spaces-setup` | - | - | yes | - | - | - | rust | no | write | - | yes |
 | `chrome status` | - | - | - | - | - | - | rust | yes | ro | - | yes |
-| `chrome suggest` | - | - | - | - | - | - | rust | no | ro | - | yes |
+| `chrome suggest` | - | - | - | - | - | - | rust | yes | ro | - | yes |
 | `chrome unmap` | - | - | - | - | - | - | rust | yes | destructive | - | yes |
-| `classify-url` | - | - | - | - | - | - | rust | no | ro | - | yes |
+| `classify-url` | - | - | - | - | - | - | rust | yes | ro | - | yes |
 | `comment` | >=142, branded | >=1.23.1 | yes | yes | yes | yes | rust, part | no | write | yes | - |
 | `config get` | - | - | - | - | - | - | rust | yes | ro | - | yes |
 | `config path` | - | - | - | - | - | - | rust | yes | ro | - | yes |
@@ -185,9 +185,9 @@ What each public command needs, and which engine answers it:
 | `desktop status` | - | - | - | - | - | - | rust | no | ro | - | yes |
 | `desktop update-channel` | - | - | - | - | - | - | rust | yes | write | - | yes |
 | `diagnostics bundle` | - | - | - | - | - | - | rust | yes | write | - | yes |
-| `diagnostics bundle-preview` | - | - | - | - | - | - | rust | no | ro | - | yes |
-| `diagnostics case-prepare` | - | - | - | - | yes | - | rust | no | write | - | yes |
-| `diagnostics case-send` | - | - | - | - | yes | - | rust | no | write | - | yes |
+| `diagnostics bundle-preview` | - | - | - | - | - | - | rust | yes | ro | - | yes |
+| `diagnostics case-prepare` | - | - | - | - | yes | - | rust | yes | write | - | yes |
+| `diagnostics case-send` | - | - | - | - | yes | - | rust | yes | write | - | yes |
 | `find` | - | - | - | yes | yes | yes | rust | no | write | - | - |
 | `follow` | >=142, branded | >=1.23.1 | yes | yes | yes | yes | rust, part | no | write | yes | - |
 | `github squatters` | - | - | - | - | yes | yes | rust | no | destructive | - | - |
@@ -203,17 +203,17 @@ What each public command needs, and which engine answers it:
 | `profile get` | - | - | - | yes | yes | - | rust | yes | ro | - | yes |
 | `profile list` | - | - | - | yes | yes | - | rust | yes | ro | - | yes |
 | `profile set` | - | - | - | yes | yes | - | rust | yes | destructive | - | yes |
-| `profile status` | >=142, branded | >=1.23.1 | - | yes | yes | - | rust, part | no | destructive | - | yes |
+| `profile status` | >=142, branded | >=1.23.1 | - | yes | yes | - | rust, part | part | destructive | - | yes |
 | `profile switch` | - | - | - | - | - | - | rust | yes | destructive | - | yes |
 | `profile update` | - | - | - | yes | yes | - | rust | yes | destructive | - | yes |
-| `profile verify` | - | - | - | - | yes | - | rust | no | hidden | - | yes |
+| `profile verify` | - | - | - | - | yes | - | rust | yes | hidden | - | yes |
 | `python -m blowhorn.axi` | - | - | - | - | - | - | rust | no | hidden | - | - |
 | `python -m blowhorn.cloud.preferences` | - | - | - | - | yes | - | rust | no | hidden | - | - |
 | `report` | - | - | - | yes | yes | - | rust | yes | ro | yes | yes |
 | `risk grid` | - | - | - | yes | yes | - | rust | yes | ro | - | yes |
 | `risk set` | - | - | - | yes | yes | - | rust | yes | destructive | - | yes |
 | `risk show` | - | - | - | yes | yes | - | rust | yes | ro | - | yes |
-| `schedule bootstrap` | - | - | yes | yes | yes | - | rust | no | destructive | - | yes |
+| `schedule bootstrap` | - | - | yes | yes | yes | - | rust | yes | destructive | - | yes |
 | `schedule delete` | - | - | yes | yes | yes | - | rust | yes | destructive | - | yes |
 | `schedule destinations` | - | - | yes | yes | yes | - | rust | yes | ro | - | yes |
 | `schedule duty` | - | - | yes | yes | yes | - | rust | yes | ro | - | yes |
@@ -249,10 +249,10 @@ What each public command needs, and which engine answers it:
 | `source` | >=142, branded | >=1.23.1 | yes | yes | yes | yes | rust, part | no | destructive | - | - |
 | `star` | - | - | - | yes | yes | yes | rust | no | write | - | - |
 | `stop` | - | - | yes | yes | yes | - | rust | no | destructive | - | yes |
-| `storage connect` | - | - | - | yes | yes | - | rust | no | write | - | yes |
-| `storage disconnect` | - | - | - | yes | yes | - | rust | no | destructive | - | yes |
-| `storage list` | - | - | - | yes | yes | - | rust | no | ro | - | yes |
-| `storage rename` | - | - | - | yes | yes | - | rust | no | destructive | - | yes |
+| `storage connect` | - | - | - | yes | yes | - | rust | yes | write | - | yes |
+| `storage disconnect` | - | - | - | yes | yes | - | rust | yes | destructive | - | yes |
+| `storage list` | - | - | - | yes | yes | - | rust | yes | ro | - | yes |
+| `storage rename` | - | - | - | yes | yes | - | rust | yes | destructive | - | yes |
 | `store` | - | - | - | - | yes | - | rust | yes | ro | - | yes |
 | `unfollow` | - | - | - | yes | yes | yes | rust | no | destructive | - | - |
 | `uninstall` | - | - | yes | yes | yes | - | rust | no | hidden | - | yes |

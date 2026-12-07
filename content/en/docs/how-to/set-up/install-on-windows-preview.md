@@ -68,6 +68,12 @@ In Command Prompt, or without the alias, run it by its full path:
 "%LOCALAPPDATA%\Programs\blowhorn-desktop\resources\engine\bin\blowhorn.exe" --version
 ```
 
+The command, the app and the background service share one folder for their
+settings (`.blowhorn.yaml`), this computer's pause and their logs:
+`%LOCALAPPDATA%\Blowhorn\home` (for example
+`C:\Users\me\AppData\Local\Blowhorn\home`). A setting you change in the app
+is the one the command and the service read, and the other way round.
+
 ## What works in the preview
 
 - Installing and removing the app, silently or with the wizard, with no
@@ -77,7 +83,8 @@ In Command Prompt, or without the alias, run it by its full path:
   missing, older than 142 or has never been opened, the first screen asks for
   that (for example "Open Google Chrome once so it can set itself up"), and
   carries on by itself once it is done. If its button does not open Google
-  Chrome, open it from the Start menu. The welcome screen and its sign-in
+  Chrome, the screen says so: open it from the Start menu, then come back to
+  Blowhorn. The welcome screen and its sign-in
   button come after. The tray icon is drawn white on a dark
   taskbar and black on a light one, so it can be seen.
 - The app registering its Chrome connection and its start-at-sign-in task for
@@ -97,6 +104,19 @@ In Command Prompt, or without the alias, run it by its full path:
   `blowhorn chrome map` (which opens the connect page in that Chrome profile) and
   `blowhorn chrome unmap`. These are tested on a throwaway Chrome, not yet on
   your own signed-in Chrome.
+- More of what the app's screens read and write, which earlier previews
+  refused with "not available on Windows yet": the suggested Chrome
+  connections (`blowhorn chrome suggest`), the extension mode
+  (`blowhorn chrome extension-mode`), the Chrome profiles you mark as not in use
+  (`blowhorn chrome remember`), what a dropped link is
+  (`blowhorn classify-url`), your Google Drive connections
+  (`blowhorn storage`), the Profiles screen's read (`blowhorn profile status`,
+  without `--check-sessions`), checking a Bluesky app password or GitHub token
+  (`blowhorn profile verify`), the starter schedule
+  (`blowhorn schedule bootstrap`), and the saved support packages and failure
+  reports (`blowhorn diagnostics opened`, `reports`, `report` and `spool`).
+  These were tried on one Windows 11 computer before sign-in; the ones that
+  read your account are not yet tried against a real account on Windows.
 - Making a support package with `blowhorn diagnostics bundle`, to keep when you
   ask for help. It needs two folders: `--log-dir`, the logs to read, and
   `--output`, a new folder to create (it must not exist yet). In PowerShell,
@@ -109,11 +129,8 @@ In Command Prompt, or without the alias, run it by its full path:
   It writes `support.tgz` into the new folder and uploads nothing. `machine`
   is the logs folder before anyone is signed in; once you are signed in, use
   the folder the app's Service tab names in its Logs row. Tried on one
-  Windows 11 computer, before sign-in. `blowhorn diagnostics case-send` is not
-  available on Windows yet, so the package cannot be sent from the command
-  line. Write to support at
-  [support@blowhorn.ai](mailto:support@blowhorn.ai) or through the form at
-  [blowhorn.ai/support](https://blowhorn.ai/support/) instead.
+  Windows 11 computer, before sign-in. To read the package back and send it,
+  see [Send a support package](#send-a-support-package).
 
 ## What does not work yet
 
@@ -129,12 +146,88 @@ In Command Prompt, or without the alias, run it by its full path:
 - The Chrome extension doing anything with the app. The app registers the
   connection for your user when it starts, Chrome starts it, and
   `blowhorn chrome map` opens the connect page, but finishing the pairing and
-  acting on a page have not been tried on Windows yet.
+  acting on a page have not been tried on Windows yet. The app cannot yet tell
+  whether the extension is connected (`blowhorn chrome extension-status` is
+  not available on Windows yet), so setup does not show it.
+- From the app on Windows, these are not available yet: the first-run setup
+  step (`blowhorn setup`), finding the accounts signed in to your Chrome
+  profiles and confirming them (`blowhorn chrome discover` and
+  `chrome confirm`), installing the extension in every Chrome profile and
+  turning it on in one (`chrome extension-install --all-profiles`,
+  `chrome extension-enable`), opening a profile's Chrome window
+  (`chrome open-profile`, `chrome create-profile`), the front tab
+  (`chrome active-tab`), stopping every computer (`blowhorn stop --all`),
+  checking sign-ins (`blowhorn profile status --check-sessions`), signing in
+  to a platform (`blowhorn profile auth`), collecting analytics, and a dry run
+  of a post (`blowhorn post --dry-run`).
 - The tray icon, notifications and every screen after sign-in: nobody has yet
   checked them on a real Windows computer. Tell us what you see.
 - `blowhorn` as a command on your `PATH`: the installer adds nothing to it
   yet. See [Run the `blowhorn` command](#run-the-blowhorn-command).
 - Windows Store packaging and a publisher-signed installer.
+
+## Send a support package
+
+A support package is read and approved by you before anything leaves your
+computer. [Reviewed support packages](/docs/reference/support-packages/)
+explains each step and what the package holds. Windows previews up to 3.0.5
+run only the first command below and answer that the others are not available;
+with one of those, make the package and write to
+[support@blowhorn.ai](mailto:support@blowhorn.ai) or use the form at
+[blowhorn.ai/support](https://blowhorn.ai/support/).
+
+In PowerShell, with the alias above:
+
+1. Make the package and read it back. Neither command uploads anything.
+
+   ```powershell
+   $review = "$env:USERPROFILE\Desktop\blowhorn-support"
+   blowhorn diagnostics bundle --log-dir "$env:LOCALAPPDATA\Blowhorn\home\data\logs\machine" --output $review --json
+   blowhorn diagnostics bundle-preview --file "$review\support.tgz" --json
+   ```
+
+   The preview prints every file in the package and the package's `sha256`.
+   Read all of it.
+
+2. Save what you want to tell us as `feedback.json` in that folder:
+
+   ```json
+   {
+     "reason": "issue",
+     "message": "Expected: ... Actual: ... Steps to reproduce: ...",
+     "contactPreference": "anonymous"
+   }
+   ```
+
+   Then prepare the case, with the `sha256` from the preview in place of
+   `ARCHIVE_SHA256`. This is still on your computer only:
+
+   ```powershell
+   blowhorn diagnostics case-prepare --file "$review\support.tgz" --feedback-file "$review\feedback.json" --state-file "$review\case.json" --approve-sha256 ARCHIVE_SHA256 --api-base https://cloud.blowhorn.ai --json
+   ```
+
+   It prints your feedback as it will be sent and a `requestSha256`. Keep
+   `case.json` to yourself: it is the private record a retry uses.
+
+3. Send it, with that `requestSha256` in place of `REQUEST_SHA256`. This is
+   the one step that uploads:
+
+   ```powershell
+   blowhorn diagnostics case-send --state-file "$review\case.json" --approve-sha256 ARCHIVE_SHA256 --approve-feedback-sha256 REQUEST_SHA256 --json
+   ```
+
+   An answer with a `packageReference` and `"state": "pending"` or
+   `"submitted"` means your package arrived. `"error": "no-client-key"` means
+   this build of the preview carries no support key: nothing was sent and
+   trying again will not help, so write to
+   [support@blowhorn.ai](mailto:support@blowhorn.ai) or use the form at
+   [blowhorn.ai/support](https://blowhorn.ai/support/) instead. Any other
+   error says whether trying again can help (`retryable`). To try again, run
+   the same `case-send` command; never run `case-prepare` a second time for
+   the same report.
+
+Tried on one Windows 11 computer: steps 1 and 2, and step 3 as far as
+`no-client-key`. A send that arrives has not been tried from Windows yet.
 
 ## Stop the background service
 
@@ -153,7 +246,21 @@ back on. `blowhorn service uninstall` removes the task altogether.
 
 To update, download the newer installer from the
 [download page](https://blowhorn.ai/download/) and run it over the old one;
-your data stays in your Blowhorn account. To remove Blowhorn, open **Settings, Apps,
+your data stays in your Blowhorn account. The app keeps its own settings on
+this computer in `%APPDATA%\Blowhorn` (for example
+`C:\Users\me\AppData\Roaming\Blowhorn`). Earlier previews kept them in
+`%APPDATA%\Blowhorn Dev`: the first time a newer preview opens, it copies them
+across, so you are not asked to set up again, and it leaves the old folder as
+it is.
+
+Earlier previews also kept the engine's settings and logs for the app in a
+`home` folder inside that app folder, apart from the ones the background
+service and the command used in `%LOCALAPPDATA%\Blowhorn\home`. The first
+time a newer preview opens, it copies whatever that `home` folder has and
+`%LOCALAPPDATA%\Blowhorn\home` lacks into `%LOCALAPPDATA%\Blowhorn\home`, once.
+It never replaces a file already there: where both had a `.blowhorn.yaml`, the
+one in `%LOCALAPPDATA%\Blowhorn\home` stays, and the app's earlier copy is left
+in `%APPDATA%\Blowhorn Dev\home` for you to compare. To remove Blowhorn, open **Settings, Apps,
 Installed apps**, choose **Blowhorn** and **Uninstall**. The uninstaller
 removes the app, its Chrome connection and its start-at-sign-in task, and
 leaves your data folder alone.

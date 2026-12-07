@@ -28,6 +28,9 @@ when a new version of Blowhorn needs something your earlier setup did not do.
 - **Sign in:** one screen does the welcoming and the signing in: Major
   Blowhorn says hello and asks for your papers. Sign in to your Blowhorn
   account, or choose **Create account**.
+  The first screen also has **Watch the intro**, a short video from the Blowhorn
+  YouTube channel. It does not play by itself, and the app asks YouTube for nothing
+  until you press it.
   Both open your browser and bring you straight back to the app. Create
   account opens the sign-up page, and once you confirm your email the
   app moves on by itself. Once you are signed in, setup goes straight on
@@ -50,7 +53,9 @@ when a new version of Blowhorn needs something your earlier setup did not do.
   A Google Chrome older than Blowhorn needs says to update it to that
   version or newer, then relaunch it. **How to update** opens Google's
   update steps. A Google Chrome that has never been opened says to open
-  it once so it can set itself up. **Open Google Chrome** opens it.
+  it once so it can set itself up. **Open Google Chrome** opens it. If
+  Google Chrome does not open, the screen says so: open it yourself, then
+  come back to Blowhorn and setup carries on.
   Google Chrome is found in your computer's Applications folder or in
   your own `~/Applications`. Each of these screens watches on its own,
   about every 15 seconds and again when you come back to Blowhorn's

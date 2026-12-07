@@ -134,13 +134,14 @@ Cloud serves nine tools through it: seven reads, `listContentItems`,
 `insertContentItem` and `updateContentItem`. The writes need the
 `content:write` scope. Approval before publishing is a plan feature
 (see [Pricing](https://blowhorn.ai/pricing)), and no plan includes it
-yet. Until yours does, an item the writes create or change lands
-approved, with no pending request, and your desktop app posts it on
-your own schedule: the app still does the posting, and the hosted
-server has no tool that publishes, approves, runs or changes a
-schedule. Items already pending stay pending, and you can still
-approve them in the app. Once your plan includes approval, what an AI
-app writes waits for a person again.
+yet. Your desktop app posts an item only when two gates agree: it is
+marked ready, and your account does not hold it for approval. Until
+your plan includes approval, an AI app's write is never held, so an
+item it marks ready is posted on your own schedule and one it leaves
+unmarked waits as a draft for you: the app still does the posting, and
+the hosted server has no tool that publishes, approves, runs or changes
+a schedule. Once your plan includes approval, what an AI app writes is
+held until a person approves it, even when the app marked it ready.
 
 What holds the hosted writes is not an approval step. A token without
 `content:write` is refused with `403 insufficient_scope`. Each

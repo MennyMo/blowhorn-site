@@ -16,6 +16,12 @@ Updates are conditional on the fingerprint the writer read: `content upsert --ac
 
 An item may carry its own rules of engagement, which can only tighten.
 
+## Media assets
+
+An item may name uploaded files in `mediaAssetIds`: at most 20 distinct ids of `ready` media assets of the organization, in posting order. Ids only, never addresses. The server checks each id when the item is written; the app checks each again when it posts the item, because an asset can expire or be deleted in between. How the app attaches them, and why a row can fail on them, is in [Media assets on a post](/docs/reference/content-queue/#media-assets-on-a-post).
+
+The app's own writes (`content upsert`, and the post run's write-back of `Date Promoted`) never send `mediaAssetIds`, so they keep the stored list.
+
 ## Threads
 
 A thread is one chain of content items under one root: the root, then its replies in order. Threads do not nest, and deleting an item leaves the references to it in place. A reply names its parent by item id, which no column holds: the thread identity sits beside the item's values, not in them.
@@ -34,7 +40,7 @@ Writing a chain:
 Reading a chain:
 
 - `content list`, `content get`, and `content posts` JSON carry a `thread` key beside `values` (`item_id`, `thread_id`, `reply_to_id`, `thread_index`; the last three are null on an item that carries no thread). The key is always there: an item stored without thread fields reads as a standalone item, `item_id` empty and the other three null. A job names no post, so `schedule list` is unchanged.
-- When the desktop reads items back, it checks only `id`, `profile`, `rowNumber`, `fingerprint`, and `data`, and allows every other field.
+- When the desktop reads items back, it checks only `id`, `profile`, `rowNumber`, `fingerprint`, `data`, `approved` and `mediaAssetIds`, and allows every other field.
 - The desktop Activity screen groups each thread under its root: an indented chain with a `thread · N` line, expand and collapse, and the whole chain in the open post's editor. A standalone item with no id keys its group by activity number, so empty ids never collapse rows into one group.
 
 ## The Cloud gate
