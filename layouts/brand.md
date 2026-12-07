@@ -53,19 +53,21 @@ The red cord and tassels are its uniform. The plain version is for small or busy
 
 Major Blowhorn does not work alone. These are the troops who carry each message out, the barnyard recruits who joined them, and the troublemakers they keep out.
 
+Every one of them is free to use. Each comes as a PNG with no background, so it sits on any ground, and as a WebP drawn on black. Use them whole, as drawn.
+
 ### The troops
 {{ range .Params.troops }}
-- {{ .name }}{{ with .note }} ({{ . }}){{ end }}: [WebP]({{ printf "assets/brand/troops/%s.webp" .file | absURL }})
+- {{ .name }}{{ with .note }} ({{ . }}){{ end }}: [PNG, no background]({{ printf "assets/brand/troops/%s-transparent.png" .file | absURL }}), [WebP]({{ printf "assets/brand/troops/%s.webp" .file | absURL }})
 {{- end }}
 
 ### Barnyard recruits
 {{ range .Params.recruits }}
-- {{ .name }}{{ with .note }} ({{ . }}){{ end }}: [WebP]({{ printf "assets/brand/troops/%s.webp" .file | absURL }})
+- {{ .name }}{{ with .note }} ({{ . }}){{ end }}: [PNG, no background]({{ printf "assets/brand/troops/%s-transparent.png" .file | absURL }}), [WebP]({{ printf "assets/brand/troops/%s.webp" .file | absURL }})
 {{- end }}
 
 ### Troublemakers
 {{ range .Params.troublemakers }}
-- {{ .name }}{{ with .note }} ({{ . }}){{ end }}: [WebP]({{ printf "assets/brand/troops/%s.webp" .file | absURL }})
+- {{ .name }}{{ with .note }} ({{ . }}){{ end }}: [PNG, no background]({{ printf "assets/brand/troops/%s-transparent.png" .file | absURL }}), [WebP]({{ printf "assets/brand/troops/%s.webp" .file | absURL }})
 {{- end }}
 
 ## Usage

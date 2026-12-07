@@ -3,7 +3,7 @@ title: Brand
 description: The Blowhorn logo, wordmark, colors, type, Major Blowhorn and Old Thunderlung, with the rules for using them and two kits to download.
 lead: The logo, the colors, the type and one opinionated rooster. Everything you need to show Blowhorn off without upsetting him.
 layout: brand
-lastmod: 2026-11-01
+lastmod: 2026-12-07
 sitemap:
   changefreq: monthly
   priority: 0.3
@@ -98,6 +98,21 @@ mascot:
     alt: Major Blowhorn in his campaign hat, pointing and shouting into his bullhorn, facing right
     w: 657
     h: 560
+  - name: Hat and feathers, facing left
+    file: locked-6/major-6-hat-feathers-left
+    alt: Major Blowhorn in his campaign hat and feathers, pointing and shouting into his bullhorn, facing left
+    w: 649
+    h: 560
+  - name: Hat and feathers, facing right
+    file: locked-6/major-6-hat-feathers-right
+    alt: Major Blowhorn in his campaign hat and feathers, pointing and shouting into his bullhorn, facing right
+    w: 649
+    h: 560
+  - name: Medals, facing left
+    file: locked-6/major-6-medals-left
+    alt: Major Blowhorn with his medals, shouting into his bullhorn, facing left
+    w: 660
+    h: 560
   - name: Medals
     file: locked-6/major-6-medals-right
     alt: Major Blowhorn with his medals, shouting into his bullhorn
@@ -106,6 +121,11 @@ mascot:
   - name: Plain
     file: locked-6/major-6-plain-left
     alt: Major Blowhorn without his hat, shouting into his bullhorn
+    w: 659
+    h: 560
+  - name: Plain, facing right
+    file: locked-6/major-6-plain-right
+    alt: Major Blowhorn without his hat, shouting into his bullhorn, facing right
     w: 659
     h: 560
 # Old Thunderlung tiles: PNG and WebP copies of the product repository's
@@ -131,8 +151,9 @@ thunderlung:
     alt: Old Thunderlung, a dented brass army bugle without its cord, tilted bell up
     w: 963
     h: 725
-# Cast tiles: WebP masters in static/assets/brand/troops/ (<file>.webp) with a 640 px
-# display copy (<file>-640.webp). w and h are the display copy size.
+# Cast tiles: WebP masters in static/assets/brand/troops/ (<file>.webp, on black) with a 640 px
+# display copy (<file>-640.webp), and a PNG with no background beside each one
+# (<file>-transparent.png). w and h are the display copy size.
 troops:
   - name: "Chief Drill Instructor"
     file: drill-instructor
