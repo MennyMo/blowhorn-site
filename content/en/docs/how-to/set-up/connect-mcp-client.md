@@ -8,8 +8,8 @@ Connect an MCP client to Blowhorn's hosted MCP server at
 `https://mcp.blowhorn.ai`. `https://mcp.blowhorn.ai/mcp` still works for
 setups saved before December 2026, with its own metadata at
 `https://mcp.blowhorn.ai/.well-known/oauth-protected-resource/mcp`. The
-server is Streamable HTTP. At Cloud
-1.0.415 and later it serves 23 tools. Thirteen reads: `listContentItems`,
+server is Streamable HTTP. Cloud
+1.0.415 serves 23 tools. Thirteen reads: `listContentItems`,
 `getContentItem`, `getEvents`, `getConnections`, `getPlatformSessions`,
 `listSchedules`, `getScheduleById`, `getMediaAssetQuota`,
 `listMediaAssets`, `getMediaAsset`, `getChromeProfileMappings`,
@@ -17,7 +17,11 @@ server is Streamable HTTP. At Cloud
 `insertContentItem`, `updateContentItem`, `updateContentItemFields`,
 `retractContentItem`, `createMediaAsset`, `completeMediaAsset`,
 `createSchedule`, `updateSchedule`, `updateOrgSchedulePause` and
-`updateOrgScheduleStop`. The writes need the `content:write` scope.
+`updateOrgScheduleStop`. Newer Cloud versions add more tools; `tools/list` shows the current set.
+The content and media writes need the `content:write` scope, the
+schedule writes `createSchedule` and `updateSchedule` need
+`schedule:write`, and `updateOrgSchedulePause` and
+`updateOrgScheduleStop` need `controls:write`.
 `insertContentItem`, `updateContentItem`, `updateContentItemFields` and
 `retractContentItem` add, change or withdraw content in your queue. An
 item the assistant writes stays a draft unless it marks the item ready
@@ -38,7 +42,7 @@ through your Google Drive, as in
 [Upload images and video](#upload-images-and-video). The server also
 serves one resource, `cloud://account/context` (your account,
 organizations, selected organization, plan and desktop check-ins), and
-one prompt, `draft-posts`. Where a tool needs an
+two prompts, `draft-posts` and `weekly-results`. Where a tool needs an
 organization, pass it as the `organizationId` argument.
 
 Sign in with OAuth when the client can. A client that supports MCP

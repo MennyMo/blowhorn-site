@@ -7,7 +7,7 @@
   "who": "your assistant",
   "mark": "MCP",
   "weight": 20,
-  "lead": "Connect any AI assistant to your Blowhorn workspace. The hosted Blowhorn MCP server serves 23 tools over Streamable HTTP, backed by OAuth 2.1 or Bearer authentication: 13 reads, and 10 writes that add or change content and schedules.",
+  "lead": "Connect any AI assistant to your Blowhorn workspace. The hosted Blowhorn MCP server serves 23 tools at Cloud 1.0.415 over Streamable HTTP, backed by OAuth 2.1 or Bearer authentication: 13 reads, and 10 writes that add or change content and schedules.",
   "hook": "One endpoint, 23 tools",
   "crumb_label": "AI native",
   "crumb_url": "/ai/",
@@ -45,7 +45,7 @@
   "commands_file": "assistant",
   "commands_lang": "text",
   "commands_prompt": false,
-  "commands": "# claude mcp list\nblowhorn: https://mcp.blowhorn.ai (HTTP) - Connected\n\n# the 23 tools served by the hosted MCP server\n# 13 reads\nlistContentItems, getContentItem, getEvents, getConnections,\ngetPlatformSessions, listSchedules, getScheduleById,\ngetMediaAssetQuota, listMediaAssets, getMediaAsset,\ngetChromeProfileMappings, getOrgSchedulePause, getOrgScheduleStop\n# 10 writes, each needs content:write\ninsertContentItem, updateContentItem, updateContentItemFields,\nretractContentItem, createMediaAsset, completeMediaAsset,\ncreateSchedule, updateSchedule, updateOrgSchedulePause,\nupdateOrgScheduleStop",
+  "commands": "# claude mcp list\nblowhorn: https://mcp.blowhorn.ai (HTTP) - Connected\n\n# the 23 tools served by the hosted MCP server\n# 13 reads\nlistContentItems, getContentItem, getEvents, getConnections,\ngetPlatformSessions, listSchedules, getScheduleById,\ngetMediaAssetQuota, listMediaAssets, getMediaAsset,\ngetChromeProfileMappings, getOrgSchedulePause, getOrgScheduleStop\n# 10 writes: content and media writes need content:write,\n# createSchedule and updateSchedule need schedule:write,\n# updateOrgSchedulePause and updateOrgScheduleStop need controls:write\ninsertContentItem, updateContentItem, updateContentItemFields,\nretractContentItem, createMediaAsset, completeMediaAsset,\ncreateSchedule, updateSchedule, updateOrgSchedulePause,\nupdateOrgScheduleStop",
   "uses": [
     {
       "t": "Release day",

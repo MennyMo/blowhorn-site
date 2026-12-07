@@ -7,8 +7,9 @@ weight: 225
 Clients connect to the hosted server at `https://mcp.blowhorn.ai`.
 The steps are in [Connect an AI assistant over
 MCP](/docs/how-to/set-up/connect-mcp-client/). That server reads your
-queue and writes content items and media, and never publishes,
-approves, runs or changes a schedule (see
+queue, writes content items and media, and can create or change
+schedules and pause or stop an organization's scheduled work. It never
+publishes, approves or runs anything (see
 [The hosted gateway](#the-hosted-gateway) below). The rest of this page
 describes the process the desktop app
 ships, which speaks stdio and is not a client configuration.
@@ -618,7 +619,7 @@ Blowhorn desktop app has no screen for creating one.
 as a Remote MCP and leaves the OAuth client fields empty so dynamic
 client registration can run.
 
-Cloud serves 23 tools through the gateway at Cloud 1.0.415 and later.
+Cloud 1.0.415 serves 23 tools through the gateway. Newer Cloud versions add more tools; `tools/list` shows the current set.
 Thirteen reads: `listContentItems`, `getContentItem`, `getEvents`,
 `getConnections`, `getPlatformSessions`, `listSchedules`,
 `getScheduleById`, `getMediaAssetQuota`, `listMediaAssets`,
@@ -630,13 +631,17 @@ Thirteen reads: `listContentItems`, `getContentItem`, `getEvents`,
 The reads let a client review your queue, a post, your activity, your
 connections, where your social accounts are signed in and your
 schedules. The media reads and writes are for attaching an image or
-video, as in [Upload images and video](#upload-images-and-video). The
-writes need the `content:write` scope. The content writes add, change
+video, as in [Upload images and video](#upload-images-and-video).
+The content and media writes need the `content:write` scope, the
+schedule writes `createSchedule` and `updateSchedule` need
+`schedule:write`, and `updateOrgSchedulePause` and
+`updateOrgScheduleStop` need `controls:write`. The content writes add, change
 or withdraw content items. No hosted tool publishes, approves or runs
 anything: the schedule tools can create or change schedules and pause
 or stop an organization's scheduled work, but the desktop app still
 does the posting from your computer. The hosted server also serves the
-resource `cloud://account/context` and the prompt `draft-posts`. The
+resource `cloud://account/context` and two prompts, `draft-posts` and
+`weekly-results`. The
 desktop app posts an item only when it passes two
 gates: it is marked ready (`data.approved` true, the `Approved?`
 column) and it is not held for approval (the item's `approved` is not
@@ -697,7 +702,7 @@ The flow:
    `400` `meshery_cloud-3879`.
 6. The desktop app posts the item on your own schedule once it is
    marked ready (`data.approved` true) and not held for approval. There
-   is no hosted approve, post, run or schedule tool. Until the
+   is no hosted approve, post or run tool. Until the
    organization's plan includes approval before publishing, the item is
    not held, so `data.approved` alone decides.
 
