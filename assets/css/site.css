@@ -140,6 +140,9 @@
 
   /* Layout */
   --measure: 1120px;
+  /* The docs shell (sidebar, content, contents rail) is three columns, so it
+     gets a wider frame than single-column pages; body.docs swaps it in. */
+  --measure-docs: 1440px;
   --gutter: var(--space-4);
   --header-h: 72px;
 }
@@ -241,8 +244,11 @@ code {
   background: var(--surface-raised);
   border-radius: var(--radius-sm);
   padding: 1px var(--space-1);
-  /* A long path or flag breaks inside itself rather than scrolling the page at 320px. */
-  overflow-wrap: anywhere;
+  /* A long path or flag breaks inside itself rather than scrolling the page
+     at 320px, but only when it cannot fit on a line of its own. break-word,
+     not anywhere: anywhere also shrinks the min-content width, so a table
+     or flex item squeezes its column and splits identifiers mid-word. */
+  overflow-wrap: break-word;
 }
 pre {
   margin: 0;
@@ -333,7 +339,9 @@ pre code { background: none; padding: 0; overflow-wrap: normal; }
   color: var(--ink-muted);
 }
 
-.prose { max-width: 62ch; }
+/* A long path or address in running text breaks only when it cannot fit on
+   a line of its own, so a page never scrolls sideways at 320px. */
+.prose { max-width: 62ch; overflow-wrap: break-word; }
 .prose > * + * { margin-top: var(--space-4); }
 .prose .h2 { margin-top: var(--space-8); }
 .prose .h3 { margin-top: var(--space-6); }
@@ -343,6 +351,9 @@ pre code { background: none; padding: 0; overflow-wrap: normal; }
 .prose.docs-page ol:not([class]) { list-style: decimal; padding-left: 1.5em; }
 
 /* ---------- Layout ---------- */
+/* Docs pages (layouts/docs/baseof.html) frame the header, the docs shell
+   and the footer in --measure-docs, so all three keep one edge. */
+body.docs { --measure: var(--measure-docs); }
 .wrap {
   width: 100%;
   max-width: var(--measure);
@@ -1737,9 +1748,99 @@ a.status-link:hover { color: var(--teal-bright); text-decoration: none; }
 .page-head { max-width: 40rem; }
 .page-head > * + * { margin-top: var(--space-3); }
 .page .prose { margin-top: var(--space-8); }
-.page table { border-collapse: collapse; width: 100%; max-width: 48rem; font-size: 14px; line-height: 20px; }
-.page th, .page td { text-align: left; vertical-align: top; padding: var(--space-3) var(--space-3) var(--space-3) 0; border-bottom: var(--stroke-hairline) solid var(--line); }
-.page th { font-weight: 600; color: var(--ink-wordmark); }
+
+/* ---------- Data tables (DESIGN.md, Tables) ----------
+   One look for Markdown tables on secondary pages and in the docs. The render
+   hook (layouts/_markup/render-table.html) wraps each table in .table-scroll,
+   which scrolls sideways inside itself, so a wide table never squeezes its
+   cells or scrolls the page. Code in a docs cell is an identifier (a tool
+   name, a scope, a flag) and never wraps: a table too wide for its column
+   scrolls instead of splitting a token. */
+:is(.page, .docs-page) table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px; }
+.page table { max-width: 48rem; }
+:is(.page, .docs-page) :is(th, td) { text-align: left; vertical-align: top; padding: var(--space-3) var(--space-3) var(--space-3) 0; border-bottom: var(--stroke-hairline) solid var(--line); }
+:is(.page, .docs-page) th { font-weight: 600; color: var(--ink-wordmark); }
+/* Docs tables span the content column (.prose-fluid), past the paragraph
+   measure. Separate borders keep each hairline on its own cell, so the
+   sticky first column below carries its rule when it slides. */
+.docs-page table { max-width: none; border-collapse: separate; border-spacing: 0; }
+.docs-page thead th { vertical-align: bottom; }
+/* Description columns (What it does, Side effects, Meaning) are tagged
+   .table-desc by the render hook. In a table of three or more columns, one
+   that has to scroll gives every column its narrowest width, so each
+   description keeps a readable floor rather than collapsing to one word a
+   line. */
+.docs-page table:not(.coverage):has(th:nth-child(3)) td.table-desc { min-width: 12rem; }
+/* The key column (the first: a tool, a flag, a field) is as wide as its
+   content and no wider, so a table's spare width goes to the columns after
+   it and the sticky key never covers the scroll box with empty space. The
+   column asks for 1%, the least it can have; each key sits in a .table-key
+   block (the render hook) as wide as its own content up to --table-key-cap,
+   so a long prose key wraps there instead of dominating a narrow screen. The
+   block is never narrower than its longest unbreakable run, so an
+   identifier (which never wraps) widens the key past the cap rather than
+   spilling into the next column. Headers are short labels and never wrap
+   (a "Plan-gated" header stays on one line); a description's may. */
+.docs-page table:not(.coverage) { --table-key-cap: 14rem; }
+.docs-page table:not(.coverage) :is(th, td):first-child { width: 1%; }
+.docs-page .table-key { display: block; width: max-content; max-width: var(--table-key-cap); min-width: min-content; }
+.docs-page table:not(.coverage) th:not(.table-desc) { white-space: nowrap; }
+.table-scroll { overflow-x: auto; max-width: 100%; overscroll-behavior-x: contain; }
+.table-scroll:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+/* The edge mask below would clip the focus ring, so a focused table drops it. */
+.table-scroll:focus-visible { -webkit-mask-image: none; mask-image: none; }
+/* Code in any table breaks only between words, never inside one. In a docs
+   table it is an identifier and never wraps at all (no break even at a
+   hyphen); a longer command elsewhere, as in the field manual, may still
+   wrap at its spaces. */
+.table-scroll :is(th, td) code { overflow-wrap: normal; }
+.docs-page .table-scroll :is(th, td) code { white-space: nowrap; }
+/* Scroll affordance: while a table has more to either side, that edge fades
+   out (a mask, so it works over any ground, the dark glow included). Driven
+   by the wrapper's own scroll position; a table that fits has no fade.
+   Browsers without scroll-driven animations scroll the same table, unfaded. */
+@property --table-fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --table-fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes table-scroll-edges {
+  0% { --table-fade-start: 0px; --table-fade-end: var(--space-12); }
+  8% { --table-fade-start: var(--space-12); }
+  92% { --table-fade-end: var(--space-12); }
+  100% { --table-fade-start: var(--space-12); --table-fade-end: 0px; }
+}
+@keyframes table-scroll-end {
+  0%, 92% { --table-fade-end: var(--space-12); }
+  100% { --table-fade-end: 0px; }
+}
+@keyframes table-sticky-edge {
+  from { background-color: transparent; box-shadow: none; }
+  to { background-color: var(--surface); box-shadow: inset calc(-1 * var(--stroke-hairline)) 0 0 var(--line-strong); }
+}
+@supports (animation-timeline: scroll()) {
+  .table-scroll {
+    scroll-timeline: --table-x inline;
+    animation: table-scroll-edges linear both;
+    animation-timeline: --table-x;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--table-fade-start), #000 calc(100% - var(--table-fade-end)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--table-fade-start), #000 calc(100% - var(--table-fade-end)), transparent);
+  }
+  /* From 640px a docs table's first column (the tool, flag or field each row
+     is about) stays put while the rest scrolls under it. It takes the page
+     surface and a neutral column rule only once the table has scrolled, so a
+     table that fits looks exactly as it would without it. The left fade
+     yields to it. On a phone the whole table scrolls, so the column never
+     eats the narrow viewport. */
+  @media (min-width: 640px) {
+    .docs-page .table-scroll { animation-name: table-scroll-end; }
+    .docs-page .table-scroll table:not(.coverage) :is(th, td):first-child {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      animation: table-sticky-edge linear both;
+      animation-timeline: --table-x;
+      animation-range: 0px var(--space-1);
+    }
+  }
+}
 /* A status the reader must see before the page, such as a draft: surface-tint is the brand's callout ground. */
 /* Trust Center (/legal/) */
 .page .section-body > .h2 + .grid { margin-top: var(--space-6); }
@@ -2427,8 +2528,6 @@ body { background: var(--surface); }
 /* Coverage matrix: a Markdown table tagged {.coverage}. layouts/_markup/render-table.html
    gives each legend cell a cov-* class; brand tokens only, and every fill is mixed into
    the surface so the same rules hold in light and dark. */
-.table-scroll { overflow-x: auto; max-width: 100%; }
-.table-scroll:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .page table.coverage { max-width: none; min-width: 56rem; border-collapse: separate; border-spacing: 3px; }
 .page .coverage th, .page .coverage td { padding: var(--space-2); border-bottom: 0; vertical-align: middle; }
 .page .coverage thead th { vertical-align: bottom; border-bottom: var(--stroke-hairline) solid var(--line); }
@@ -2984,6 +3083,12 @@ a.card.docs-card > * { margin-top: 0; }
 
 /* Line length. */
 .prose, .versus-belief p, .agent-cta p, .brand-note, .platform-note { max-width: var(--text-measure); }
+/* The measure bounds running text, not the column (DESIGN.md, Tables and
+   wide content). A .prose-fluid column takes its whole track: paragraphs,
+   lists, quotes and headings keep --text-measure, while tables, code cards,
+   figures and card grids use the full width. The docs pages use it. */
+.prose.prose-fluid { max-width: none; }
+.prose-fluid > :is(p, ul, ol, dl, blockquote, h2, h3, h4, h5, h6, .section-index) { max-width: var(--text-measure); }
 .agent-cta p { margin-inline: auto; }
 
 /* Inline copy for runnable `blowhorn ...` commands in prose (assets/js/code-card.js) */

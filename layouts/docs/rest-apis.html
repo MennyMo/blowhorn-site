@@ -11,7 +11,7 @@
 {{- end }}
 
 {{ define "main" -}}
-<div class="prose docs-page api-page">
+<div class="prose prose-fluid docs-page api-page">
   {{ partial "docs-page-start.html" . }}
   {{- $lead := partial "docs-leading-h1.html" . -}}
   {{ partial "docs-content.html" (dict "page" . "content" $lead.body) }}

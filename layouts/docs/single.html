@@ -1,7 +1,7 @@
 {{- /* Future leaf pages, which arrive through the docs sync from the product
   repository. Rendered with Blowhorn's shell, brand type, and prev/next. */ -}}
 {{ define "main" -}}
-<div class="prose docs-page">
+<div class="prose prose-fluid docs-page">
   {{ partial "docs-page-start.html" . }}
   {{- $lead := partial "docs-leading-h1.html" . -}}
   {{ partial "docs-content.html" (dict "page" . "content" $lead.body) }}
