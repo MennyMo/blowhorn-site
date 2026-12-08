@@ -15,7 +15,8 @@
 # Blowhorn-<version>-x64-setup.exe, with a sha256 digest, and its .sha256, so
 # the page never links an installer that is not there. A release without them
 # pins the version with no `windows` field, and the card shows "coming soon".
-# Re-pinning the version already pinned updates only that field.
+# If the pin is already correct, check whether the current master revision
+# has a successful or pending production site run before dispatching again.
 #
 # Run in a checkout of master that can push to origin.
 # Inputs (environment): VERSION (v1.2.3, as resolve.sh validated it), DRAFT and
@@ -68,7 +69,22 @@ for attempt in 1 2 3; do
   fi
   if jq -e --argjson want "$desired" '. == $want' "$file" >/dev/null; then
     echo "pin-download: $file already pins $want"
-    exit 0
+    commit=$(git rev-parse HEAD)
+    if ! runs=$(gh run list --workflow site.yml --branch master --commit "$commit" --json event,status,conclusion); then
+      echo "::error::pin-download: could not check site.yml runs for $commit" >&2
+      exit 1
+    fi
+    deploy_exists=$(jq 'any(.[];
+      (.event == "push" or .event == "workflow_dispatch") and
+      (.status == "queued" or .status == "in_progress" or .status == "requested" or
+       .status == "waiting" or .status == "pending" or
+       (.status == "completed" and .conclusion == "success")))' <<<"$runs")
+    if [ "$deploy_exists" = "true" ]; then
+      echo "pin-download: site.yml has a successful or pending run for $commit"
+      exit 0
+    fi
+    echo "pin-download: requesting site.yml for the existing pin on master ($commit)"
+    exec gh workflow run site.yml --ref master
   fi
   printf '%s' "$desired" >"$file"
   if jq -e '.windows' "$file" >/dev/null; then

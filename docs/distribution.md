@@ -46,10 +46,15 @@ Pages hosts only the marketing site and small static files.
 
   The version is pinned in `data/download.json`. `publish-dmg.yml` bumps it
   on master and redeploys the site after every public release (its `pin`
-  job, `make dmg-pin-download`); a draft published by hand later needs the
-  same `make dmg-pin-download` run, or a one-line PR. Never build a download link on
-  `/releases/latest`: this repository also publishes blowhorn-axi releases
-  (`axi-vX.Y.Z`), GitHub resolves `latest`
+  job, `make dmg-pin-download`). A draft published by hand later needs the
+  same `make dmg-pin-download` run, or a one-line PR. If the `pin` job pushes
+  the version and fails to start `site.yml`, use **Re-run failed jobs** on the
+  original **Publish DMG release** run. With the version already pinned, the
+  job checks `site.yml` runs for the current master commit and dispatches a
+  deployment if none has succeeded or is still pending.
+
+  Never build a download link on `/releases/latest`: this repository also
+  publishes blowhorn-axi releases (`axi-vX.Y.Z`). GitHub resolves `latest`
   to whichever stable release was created most recently, and the always-latest
   URL 404s whenever one of those is the newest. `/download/` is built from the
   pinned version: its version, file names, release notes and `SHA256SUMS.txt`
@@ -458,7 +463,7 @@ them, so a step can be rehearsed locally:
 | `dmg-package` | `VERSION`, `ARCH`, and the `notes.md` that `dmg-resolve` wrote | runs `check-dmg.sh`, names the versioned and `Blowhorn-mac.dmg` assets, writes `SHA256SUMS.txt`, moves `notes.md` into `dist/` |
 | `dmg-verify` | (macOS only, optional, not a publish-dmg.yml step) | `hdiutil verify`, `codesign`, `spctl` and `stapler validate` on each DMG in `dist/` |
 | `dmg-release` | `GH_TOKEN`, `GH_REPO`, `VERSION`, `PRERELEASE`, `DRAFT`, `GITHUB_SHA`, optional `GITHUB_STEP_SUMMARY`, optional `CLI_TARBALL_WAIT`, optional `CLI_TARBALL_POLL` | creates a draft with the DMG and SHA256SUMS, plus `dist/windows/` when staged, whose digests it reads back; when not staying a draft, a stable release waits for the CLI tarball and its .sha256, then publishes; refuses an existing tag |
-| `dmg-pin-download` | `VERSION`, `DRAFT`, `PRERELEASE`, `GH_TOKEN`, a master checkout that can push | after a public stable release, writes `data/download.json` (with `windows` when the published release carries the installer), pushes it and starts `site.yml` |
+| `dmg-pin-download` | `VERSION`, `DRAFT`, `PRERELEASE`, `GH_TOKEN`, a master checkout that can push | after a public stable release, pushes `data/download.json` (with `windows` when the release carries the installer) and starts `site.yml`. On retry, starts `site.yml` for an existing pin if master has no successful or pending run |
 | `dmg-sync-docs` | `VERSION`, `DRAFT`, `GH_TOKEN` | after a public release, starts `sync-docs.yml` at `desktop-VERSION` |
 
 ```bash
