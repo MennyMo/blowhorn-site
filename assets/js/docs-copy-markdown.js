@@ -1,6 +1,5 @@
-/* Copy docs page as clean Markdown for AI agents and developer workflows.
-   Handles Hugo shortcodes, resolves relative links to absolute URLs,
-   integrates llms.txt source metadata, and provides accessible copy feedback. */
+/* Copy Hugo's rendered Markdown, with source links and accessible copy feedback.
+   Pages without a Markdown output use the inline source. */
 
 (function (root) {
   function resolveRelativeLinks(md, pageUrl) {
@@ -68,20 +67,19 @@
     const pageUrl = (options.pageUrl || "").trim();
     const llmsUrl = (options.llmsUrl || "").trim();
 
-    let body = stripHugoShortcodes(String(raw || ""));
+    let body = String(raw || "").trim();
+    if (!options.rendered) body = stripHugoShortcodes(body);
     body = resolveRelativeLinks(body, pageUrl);
 
-    const hasLeadingH1 = /^#\s+\S/.test(body);
-    const headerLines = [];
-    if (title && !hasLeadingH1) {
-      headerLines.push("# " + title);
-    }
+    const heading = body.match(/^#[\t ]+\S[^\n]*/);
+    if (heading) body = body.slice(heading[0].length).trimStart();
     const metaLines = [];
     if (pageUrl) metaLines.push("> Source: " + pageUrl);
     if (llmsUrl) metaLines.push("> LLM docs index: " + llmsUrl);
 
     const parts = [];
-    if (headerLines.length) parts.push(headerLines.join("\n"));
+    if (heading) parts.push(heading[0].trimEnd());
+    else if (title) parts.push("# " + title);
     if (metaLines.length) parts.push(metaLines.join("\n"));
     if (body) parts.push(body);
     return parts.join("\n\n") + "\n";
@@ -115,53 +113,86 @@
     return fallbackCopy(text);
   }
 
+  async function loadMarkdown(url) {
+    const response = await fetch(url, { mode: "same-origin" });
+    if (!response.ok || /^text\/html\b/i.test(response.headers.get("Content-Type") || "")) {
+      throw new Error("Could not load the Markdown output");
+    }
+    const text = await response.text();
+    if (!text.trim()) throw new Error("The Markdown output is empty");
+    return text;
+  }
+
+  async function copyRenderedMarkdown(markdown) {
+    if (typeof ClipboardItem === "function" && navigator.clipboard?.write) {
+      // Start the write inside the click so browsers that require user activation
+      // can accept the content once the Markdown request finishes.
+      const data = markdown.then(text => new Blob([text], { type: "text/plain" }));
+      try {
+        await Promise.all([data, navigator.clipboard.write([new ClipboardItem({ "text/plain": data })])]);
+        return;
+      } catch (_) {
+        await data;
+      }
+    }
+    return copyText(await markdown);
+  }
+
   function initCopyMarkdown() {
     if (typeof document === "undefined") return;
     const btn = document.querySelector("[data-copy-markdown]");
+    if (!btn) return;
+    const sourceUrl = btn.getAttribute("data-md-source");
     const sourceEl = document.querySelector("[data-copy-markdown-source]");
-    if (!btn || !sourceEl) return;
+    if (!sourceUrl && !sourceEl) return;
 
     const labelEl = btn.querySelector("[data-copy-markdown-label]");
     const statusEl = document.querySelector("[data-copy-markdown-status]");
     const defaultLabel = labelEl ? labelEl.textContent : "Copy as Markdown";
     let resetTimer = null;
+    let copying = false;
+    let cachedMarkdown;
 
-    btn.addEventListener("click", function () {
-      let raw = "";
-      try {
-        raw = JSON.parse(sourceEl.textContent || '""');
-      } catch (_) {
-        raw = sourceEl.textContent || "";
-      }
-
-      const md = cleanMarkdown(raw, {
+    btn.addEventListener("click", async function () {
+      if (copying) return;
+      copying = true;
+      if (resetTimer) clearTimeout(resetTimer);
+      btn.removeAttribute("data-state");
+      if (labelEl) labelEl.textContent = "Copying...";
+      if (statusEl) statusEl.textContent = "";
+      const options = {
         title: btn.getAttribute("data-md-title") || "",
         pageUrl: btn.getAttribute("data-md-url") || window.location.href,
-        llmsUrl: btn.getAttribute("data-llms-url") || ""
-      });
-
-      if (resetTimer) clearTimeout(resetTimer);
-      copyText(md)
-        .then(function () {
-          btn.setAttribute("data-state", "copied");
-          if (labelEl) labelEl.textContent = "Copied!";
-          if (statusEl) statusEl.textContent = "Copied page as Markdown.";
-          resetTimer = setTimeout(function () {
-            btn.removeAttribute("data-state");
-            if (labelEl) labelEl.textContent = defaultLabel;
-            if (statusEl) statusEl.textContent = "";
-          }, 2000);
-        })
-        .catch(function () {
-          btn.setAttribute("data-state", "error");
-          if (labelEl) labelEl.textContent = "Copy failed";
-          if (statusEl) statusEl.textContent = "Could not copy Markdown to clipboard.";
-          resetTimer = setTimeout(function () {
-            btn.removeAttribute("data-state");
-            if (labelEl) labelEl.textContent = defaultLabel;
-            if (statusEl) statusEl.textContent = "";
-          }, 2000);
-        });
+        llmsUrl: btn.getAttribute("data-llms-url") || "",
+        rendered: Boolean(sourceUrl)
+      };
+      try {
+        if (cachedMarkdown) {
+          await copyText(cachedMarkdown);
+        } else if (sourceUrl) {
+          const markdown = loadMarkdown(sourceUrl).then(function (text) {
+            cachedMarkdown = cleanMarkdown(text, options);
+            return cachedMarkdown;
+          });
+          await copyRenderedMarkdown(markdown);
+        } else {
+          await copyText(cleanMarkdown(JSON.parse(sourceEl.textContent), options));
+        }
+        btn.setAttribute("data-state", "copied");
+        if (labelEl) labelEl.textContent = "Copied!";
+        if (statusEl) statusEl.textContent = "Copied page as Markdown.";
+      } catch (_) {
+        btn.setAttribute("data-state", "error");
+        if (labelEl) labelEl.textContent = "Copy failed";
+        if (statusEl) statusEl.textContent = "Could not load or copy the Markdown.";
+      } finally {
+        copying = false;
+        resetTimer = setTimeout(function () {
+          btn.removeAttribute("data-state");
+          if (labelEl) labelEl.textContent = defaultLabel;
+          if (statusEl) statusEl.textContent = "";
+        }, 2000);
+      }
     });
   }
 
