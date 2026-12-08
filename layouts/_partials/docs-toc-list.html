@@ -1,0 +1,13 @@
+{{- /* The page's table of contents as Hugo renders it (<nav id="TableOfContents">),
+  or "" when the page has none or sets notoc. One rule for the contents rail
+  (toc.html) and the inline disclosure (docs-toc-inline.html), so the two
+  never disagree about whether a page has contents. Context: the page. */ -}}
+{{- $toc := "" -}}
+{{- if not .Params.notoc -}}
+  {{- with .TableOfContents -}}
+    {{- if ne . `<nav id="TableOfContents"></nav>` -}}
+      {{- $toc = . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $toc -}}

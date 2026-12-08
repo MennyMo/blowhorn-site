@@ -453,7 +453,10 @@ so jump to a section with `window.scrollTo({top, behavior: 'instant'})`, not
 A docs change that touches tables, code or the column (DESIGN.md "Tables and
 wide content") also shoots the MCP server reference's tool tables at 1440,
 1024, 768 and 375 px; `make check-docs-layout` checks the same geometry on
-every docs page with a table.
+every docs page. A change to the docs sidebar or contents (DESIGN.md "Docs
+navigation on narrow screens") also shoots a docs page top at 768 and 375 px
+and the opened Docs menu at 375 px; the check opens and closes that menu on
+every docs page below 992px.
 
 ## Internal section (Hugo segments and module mounts)
 

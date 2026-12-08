@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """check_docs_layout.py: runs the real check in headless Chrome against small
-built pages, one that holds DESIGN.md "Tables and wide content" and one that
-breaks it the way the docs did before (a narrow shell, a squeezed table that
-splits identifiers, a page that scrolls sideways).
+built pages: one that holds DESIGN.md "Tables and wide content" and "Docs
+navigation on narrow screens", one that breaks the layout the way the docs did
+before (a narrow shell, a squeezed table that splits identifiers, a page that
+scrolls sideways, forty nav links above the title), and one whose Docs menu
+and contents disclosure misbehave.
 
 Needs Google Chrome or Chromium. CI's runner has it; without it the Chrome
 tests fail under CI and are skipped, with the reason, elsewhere. Run with
@@ -34,26 +36,66 @@ body { margin: 0; font: 16px/24px sans-serif; }
 .table-scroll { overflow-x: auto; }
 table { width: 100%; }
 .table-scroll td code { white-space: nowrap; }
+#td-section-nav { display: none; }
+#td-section-nav.show { display: block; max-height: 40vh; overflow-y: auto; }
+@media (min-width: 992px) { #td-section-nav { display: block; } .td-sidebar__toggle { display: none; } }
+.search-row { display: flex; gap: 8px; }
+.search-row input { flex: 1 1 auto; min-width: 0; }
+.docs-toc { display: none; }
+@media (min-width: 1280px) { .docs-toc { display: block; } .docs-toc-inline { display: none; } }
 </style></head><body>
 __HEADER__
-<div class="wrap docs-wrap"><aside>nav</aside><main class="docs-main">
+<div class="wrap docs-wrap"><aside class="docs-sidebar">
+<div class="search-row"><input class="td-search__input" type="search" aria-label="Search"><button class="td-sidebar__toggle" type="button" aria-controls="td-section-nav" aria-expanded="false">Docs menu</button></div>
+<nav id="td-section-nav" aria-label="Docs">__LINKS__<a class="td-sidebar-link active" href="#">Current page</a></nav>
+</aside><main class="docs-main">
 <div class="prose prose-fluid docs-page">
+<h1>Page title</h1>
+<details class="docs-toc-inline"><summary>On this page</summary><a href="#tools">Tools</a></details>
 <p>Each tool has one classification, and a long path like /etc/opt/chrome/policies/managed/blowhorn.json still fits.</p>
 <div class="table-scroll"><table><tr><th>Tool</th><th>Scope</th><th>What it does</th></tr>
 <tr><td><code>getDesktopConnectionsOfOrganization</code></td><td><code>content:read</code></td><td>Lists the content items in your queue.</td></tr></table></div>
-</div></main><aside>toc</aside></div></body></html>
-""".replace("__HEADER__", HEADER.format(wrap=""))
+</div></main><aside class="docs-toc"><nav id="TableOfContents"><a href="#tools">Tools</a></nav></aside></div>
+<script>
+const b = document.querySelector(".td-sidebar__toggle"), n = document.getElementById("td-section-nav");
+const set = (o) => {
+  n.classList.toggle("show", o);
+  b.setAttribute("aria-expanded", String(o));
+  const a = n.querySelector(".active");
+  if (o && a) n.scrollTop = a.offsetTop - n.offsetTop;
+};
+b.addEventListener("click", () => set(!n.classList.contains("show")));
+n.addEventListener("keydown", (e) => { if (e.key === "Escape") { set(false); b.focus(); } });
+</script></body></html>
+""".replace("__HEADER__", HEADER.format(wrap="")).replace(
+    "__LINKS__", "".join(f'<a class="td-sidebar-link" href="#">Page {i}</a><br>' for i in range(40))
+)
 
 # The defects the check exists for: the shell capped at a marketing measure
 # (column under 800px at 1440), table code allowed to break anywhere, a table
-# narrower than its column, a paragraph with no measure, and a fixed-width
-# box that makes the page scroll sideways on a phone.
+# narrower than its column, a paragraph with no measure, a fixed-width box
+# that makes the page scroll sideways on a phone, and the docs nav open on
+# load from 768px (Docsy's breakpoint) though the shell stacks until 992px,
+# so forty links push the title off the first screen.
 BAD = (
     GOOD.replace("max-width: 1440px", "max-width: 1120px")
     .replace(".table-scroll td code { white-space: nowrap; }", "code { overflow-wrap: anywhere; }")
     .replace(".table-scroll { overflow-x: auto; }", ".table-scroll { overflow-x: auto; width: 60%; }")
     .replace(".prose > p { max-width: 64ch;", ".prose > p { max-width: none;")
     .replace('<p>Each tool', '<div style="width: 400px">wide</div><p>Each tool')
+    .replace("@media (min-width: 992px) { #td-section-nav", "@media (min-width: 768px) { #td-section-nav")
+    .replace(" .docs-toc-inline { display: none; }", "")
+)
+
+# A Docs menu that opens into an unbounded wall of links with no current page,
+# ignores Escape, and sits under the search field instead of beside it; and a
+# page with contents but no inline "On this page" below the rail breakpoint.
+MENU_BAD = (
+    GOOD.replace("#td-section-nav.show { display: block; max-height: 40vh; overflow-y: auto; }", "#td-section-nav.show { display: block; }")
+    .replace(".search-row { display: flex; gap: 8px; }", ".search-row { display: block; } .search-row input { display: block; width: 100%; }")
+    .replace('class="td-sidebar-link active"', 'class="td-sidebar-link"')
+    .replace('n.addEventListener("keydown", (e) => { if (e.key === "Escape") { set(false); b.focus(); } });\n', "")
+    .replace('<details class="docs-toc-inline"><summary>On this page</summary><a href="#tools">Tools</a></details>\n', "")
 )
 
 
@@ -77,24 +119,41 @@ class CheckDocsLayoutTest(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.site = Path(self.tmp.name)
-        for name, html in (("good", GOOD), ("bad", BAD)):
+        for name, html in (("good", GOOD), ("bad", BAD), ("menu-bad", MENU_BAD)):
             page = self.site / "docs" / name / "index.html"
             page.parent.mkdir(parents=True)
             page.write_text(html, encoding="utf-8")
         plain = self.site / "docs" / "plain" / "index.html"
         plain.parent.mkdir(parents=True)
-        plain.write_text('<div class="prose docs-page"><p>No table here.</p></div>', encoding="utf-8")
+        plain.write_text('<main class="docs-main"><div class="prose docs-page"><h1>Plain</h1><p>No table here.</p></div></main>', encoding="utf-8")
+        stub = self.site / "docs" / "moved" / "index.html"
+        stub.parent.mkdir(parents=True)
+        stub.write_text('<meta http-equiv="refresh" content="0; url=/docs/plain/">', encoding="utf-8")
 
     def tearDown(self) -> None:
         self.tmp.cleanup()
 
-    def test_finds_only_docs_pages_with_tables(self) -> None:
-        self.assertEqual(layout.table_pages(self.site), ["/docs/bad/index.html", "/docs/good/index.html"])
+    def test_finds_every_docs_article_and_counts_tables(self) -> None:
+        pages, tables = layout.docs_pages(self.site)
+        self.assertEqual(
+            pages,
+            ["/docs/bad/index.html", "/docs/good/index.html", "/docs/menu-bad/index.html", "/docs/plain/index.html"],
+        )
+        self.assertEqual(tables, 3)
 
-    def test_no_table_page_is_an_error(self) -> None:
+    def test_no_docs_page_is_an_error(self) -> None:
         empty = self.site / "empty"
         (empty / "docs").mkdir(parents=True)
         code, err = run([str(empty)])
+        self.assertEqual(code, 2)
+        self.assertIn("no docs page in the build", err)
+
+    def test_no_table_page_is_an_error(self) -> None:
+        tableless = self.site / "tableless"
+        page = tableless / "docs" / "plain" / "index.html"
+        page.parent.mkdir(parents=True)
+        page.write_text((self.site / "docs" / "plain" / "index.html").read_text(encoding="utf-8"), encoding="utf-8")
+        code, err = run([str(tableless)])
         self.assertEqual(code, 2)
         self.assertIn("no docs page holds a table", err)
 
@@ -123,7 +182,22 @@ class CheckDocsLayoutTest(unittest.TestCase):
         self.assertIn("at 375px: page scrolls sideways", err)
         self.assertRegex(err, r"table is \d+px in a \d+px column")
         self.assertIn("paragraph has no measure", err)
+        self.assertIn("at 768px: docs nav is open on load below 992px", err)
+        self.assertIn("at 768px: no visible Docs menu button below 992px", err)
+        self.assertRegex(err, r"at 768px: article title starts at \d+px, below the top 50%")
+        self.assertIn("at 1440px: inline On this page shows beside the contents rail", err)
         self.assertNotIn("docs shell starts", err)
+
+    def test_docs_menu_and_contents_that_misbehave_fail(self) -> None:
+        chrome_or_skip(self)
+        code, err = run([str(self.site), "--page", "docs/menu-bad/index.html"])
+        self.assertEqual(code, 1, err)
+        self.assertRegex(err, r"at 320px: open Docs menu is \d+px, taller than 80% of a 568px screen")
+        self.assertIn("at 375px: open Docs menu marks no current page", err)
+        self.assertIn("at 375px: Escape does not close the Docs menu", err)
+        self.assertIn("at 768px: search and the Docs menu button do not share a row", err)
+        self.assertIn("at 1024px: no On this page disclosure below 1280px", err)
+        self.assertNotIn("docs nav is open on load", err)
 
 
 if __name__ == "__main__":

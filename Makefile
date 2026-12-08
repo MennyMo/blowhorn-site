@@ -407,7 +407,7 @@ check-download-page: site-build
 check-install-cta: site-build
 	python3 .github/scripts/check_install_cta.py $(BUILD_DIR)
 
-## Production build, then open every docs page that holds a table in headless Chrome at 1440, 1024, 768, 375 and 320px and fail if a page scrolls sideways, code in a table cell wraps, a table is narrower than the content column, a paragraph has no measure, or (at 1440px) the content column is under 800px or out of line with the header (DESIGN.md "Tables and wide content"). Needs Google Chrome or Chromium (CHROME_BIN to pick one).
+## Production build, then open every docs page in headless Chrome at real screen sizes from 1440x900 to 320x568 and fail if a page scrolls sideways, code in a table cell wraps, a table is narrower than the content column, a paragraph has no measure, or (at 1440px) the content column is under 800px or out of line with the header (DESIGN.md "Tables and wide content"); also if the article title starts below the top half of the first screen, the docs nav is open on load or has no "Docs menu" button below 992px, the inline "On this page" is missing below 1280px, or below 992px the opened menu is too tall, hides the current page or does not close on Escape (DESIGN.md "Docs navigation on narrow screens"). Needs Google Chrome or Chromium (CHROME_BIN to pick one).
 check-docs-layout: site-build
 	python3 .github/scripts/check_docs_layout.py $(BUILD_DIR)
 

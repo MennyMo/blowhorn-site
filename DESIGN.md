@@ -38,6 +38,16 @@ The measure bounds running text, not the column. Source: "Data tables" and "Line
 - **Scroll affordance.** While a table has more to one side, that edge fades out (a mask driven by the wrapper's scroll position, so it reads on light, dark and the dark glow). A table that fits shows no fade, and a focused table drops it so the focus ring shows whole. From 640px a docs table's first column is sticky: it takes the page surface and a neutral column rule only once the table has scrolled. On a phone the whole table scrolls. Browsers without scroll-driven animations get the same scrolling table without the fade or sticky column.
 - `make check-docs-layout` (in `make check`) measures every docs page with a table in headless Chrome at 1440, 1024, 768, 375 and 320px and fails a sideways page scroll, a wrapped identifier in a table, a table narrower than its column, a paragraph without a measure, or a 1440px column under 800px or out of line with the header.
 
+## Docs navigation on narrow screens
+
+A reader who lands on a docs page sees the page first. Source: "Docs menu" and "On this page, inline" in `assets/scss/_styles_project.scss`, `layouts/_partials/sidebar-tree.html`, `layouts/_partials/docs-toc-inline.html`, `assets/js/docs-toggle.js`.
+
+- **One breakpoint.** The docs shell stacks into one column below 992px, and the section nav follows that same breakpoint (Docsy's own is 768px, which put about forty links above the article at 768 to 991px).
+- **Docs menu.** Below 992px the sidebar is one row: the search field, always visible, and an outline "Docs menu" button with a chevron. The button's visible text is its name; it carries `aria-expanded` and `aria-controls`. Opened, the nav is a bounded panel (at most 70vh) under the row that scrolls on its own, with the current page scrolled into view; Escape closes it and returns focus to the button. From 992px the nav is always in the sidebar and the button is gone.
+- **On this page.** The contents rail shows from 1280px. Below that, the same list is a closed `<details>` disclosure under the page title and lead (a list, not a second nav landmark); following a link closes it. Article pages carry it; the docs landing, a hub of cards, does not.
+- Controls use the page's tokens: 40px minimum height, `--line-strong` edge, `--radius-md`, `--surface`, the focus ring (`--focus-ring`), the docs sidebar's 14/20 text size at weight 600, and the one docs chevron (the `docs-chevron` mixin, shared with the sidebar's section folds).
+- `make check-docs-layout` fails when the article title starts below the top half of the first screen at any width, when the nav is open on load or the button is missing or off the search row below 992px (or the reverse from 992px), when the inline contents are missing below 1280px or show beside the rail, and when, below 992px, the opened menu is taller than 80% of the screen, marks or shows no current page, or does not close on Escape with focus back on its button. It measures every docs page at real screen sizes (1440x900, 1024x768, 768x1024, 375x812, 320x568).
+
 ## Cards
 
 **Calm look (Lee, 19 Nov 2026).** `assets/css/calm.css` renders every dealt card (`.card`, `.proof-card`, `.machines-card` with a variant class) in one quiet look: the raised surface, a hairline edge, a 24px radius, more padding, and on hover a stronger edge and the soft glass shadow. The variant classes are still dealt by the rules below, so the deal and its checks keep working, but the art, icon and headline carry the emphasis, not the fill. The light page has no ambient gradient field; dark mode keeps one slow teal glow. The rules below describe the variant system calm.css sits on.
@@ -126,6 +136,7 @@ Say less, more clearly. Turn the verbosity dial down a notch from your first dra
 - [ ] Sections are clearly separated (whitespace, then divider or background shift if needed)
 - [ ] Paragraphs stay within `--text-measure`; cards use `--card-pad` and `--grid-gap`
 - [ ] Tables, code and figures use the full column (`.prose-fluid`); no identifier in a table wraps; wide tables scroll inside `.table-scroll`
+- [ ] Docs pages: the article title is on the first screen at 320 to 1440px; the Docs menu and On this page disclosures work by keyboard
 - [ ] No coloured stripe on one edge of a card, callout, quote, table row or panel, and no hard offset shadow; no two cards in a row, and no card and the one above it, share a card variant, at any width the grid shows
 - [ ] Checked at 1280, 390 and 320 px, light and dark
 - [ ] One teal primary per view; install links come from `download-button.html` and say "Download"

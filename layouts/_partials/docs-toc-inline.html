@@ -1,0 +1,12 @@
+{{- /* On this page, inline: the page's table of contents as a closed
+  disclosure under the title, shown below 1280px where the contents rail
+  (toc.html) is hidden (DESIGN.md, "Docs navigation on narrow screens").
+  It is a plain list, not a second nav landmark: the rail's nav already
+  carries the "On this page" name, and Hugo's wrapper id stays unique.
+  Context: the page. */ -}}
+{{- with partial "docs-toc-list.html" . -}}
+<details class="docs-toc-inline">
+  <summary>{{ i18n "toc_on_this_page" }}</summary>
+  {{ replace (replace . `<nav id="TableOfContents">` `<div class="docs-toc-inline__list">`) `</nav>` `</div>` | safeHTML }}
+</details>
+{{- end -}}

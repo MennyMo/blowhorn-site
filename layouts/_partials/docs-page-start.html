@@ -29,3 +29,4 @@
 {{ with .Description -}}
 <p class="body-lg docs-lead">{{ . | markdownify }}</p>
 {{ end -}}
+{{ partial "docs-toc-inline.html" . -}}
