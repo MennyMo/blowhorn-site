@@ -36,6 +36,9 @@ body { margin: 0; font: 16px/24px sans-serif; }
 .table-scroll { overflow-x: auto; }
 table { width: 100%; }
 .table-scroll td code { white-space: nowrap; }
+.table-scroll :is(th, td):first-child { width: 1%; }
+.table-key { display: block; width: max-content; max-width: 14rem; min-width: min-content; }
+th { white-space: nowrap; text-align: left; }
 #td-section-nav { display: none; }
 #td-section-nav.show { display: block; max-height: 40vh; overflow-y: auto; }
 @media (min-width: 992px) { #td-section-nav { display: block; } .td-sidebar__toggle { display: none; } }
@@ -55,6 +58,8 @@ __HEADER__
 <p>Each tool has one classification, and a long path like /etc/opt/chrome/policies/managed/blowhorn.json still fits.</p>
 <div class="table-scroll"><table><tr><th>Tool</th><th>Scope</th><th>What it does</th></tr>
 <tr><td><code>getDesktopConnectionsOfOrganization</code></td><td><code>content:read</code></td><td>Lists the content items in your queue.</td></tr></table></div>
+<div class="table-scroll"><table><tr><th><span class="table-key">Setting</span></th><th>Default</th><th>Meaning</th></tr>
+<tr><td><span class="table-key">Runs sharing a platform when the per-platform limit is unset</span></td><td>2</td><td>How many runs share one platform.</td></tr></table></div>
 </div></main><aside class="docs-toc"><nav id="TableOfContents"><a href="#tools">Tools</a></nav></aside></div>
 <script>
 const b = document.querySelector(".td-sidebar__toggle"), n = document.getElementById("td-section-nav");
@@ -87,7 +92,8 @@ BAD = (
     .replace(" .docs-toc-inline { display: none; }", "")
 )
 
-# A Docs menu that opens into an unbounded wall of links with no current page,
+# A key column that takes the table's spare width (wide and mostly empty);
+# a Docs menu that opens into an unbounded wall of links with no current page,
 # ignores Escape, and sits under the search field instead of beside it; and a
 # page with contents but no inline "On this page" below the rail breakpoint.
 MENU_BAD = (
@@ -95,6 +101,7 @@ MENU_BAD = (
     .replace(".search-row { display: flex; gap: 8px; }", ".search-row { display: block; } .search-row input { display: block; width: 100%; }")
     .replace('class="td-sidebar-link active"', 'class="td-sidebar-link"')
     .replace('n.addEventListener("keydown", (e) => { if (e.key === "Escape") { set(false); b.focus(); } });\n', "")
+    .replace(".table-scroll :is(th, td):first-child { width: 1%; }", "")
     .replace('<details class="docs-toc-inline"><summary>On this page</summary><a href="#tools">Tools</a></details>\n', "")
 )
 
@@ -197,6 +204,8 @@ class CheckDocsLayoutTest(unittest.TestCase):
         self.assertIn("at 375px: Escape does not close the Docs menu", err)
         self.assertIn("at 768px: search and the Docs menu button do not share a row", err)
         self.assertIn("at 1024px: no On this page disclosure below 1280px", err)
+        self.assertRegex(err, r'at 1440px: key column "Tool" is \d+px for \d+px of content')
+        self.assertRegex(err, r'at 768px: key column "Setting" is \d+px for \d+px of content')
         self.assertNotIn("docs nav is open on load", err)
 
 

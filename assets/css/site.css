@@ -1765,11 +1765,26 @@ a.status-link:hover { color: var(--teal-bright); text-decoration: none; }
    sticky first column below carries its rule when it slides. */
 .docs-page table { max-width: none; border-collapse: separate; border-spacing: 0; }
 .docs-page thead th { vertical-align: bottom; }
-/* A reference table of three or more columns ends in its description (What
-   it does, Meaning). A table that has to scroll gives every column its
-   narrowest width, so the description keeps a readable floor rather than
-   collapsing to one word a line. */
-.docs-page table:not(.coverage):has(th:nth-child(3)) td:last-child { min-width: 14rem; }
+/* Description columns (What it does, Side effects, Meaning) are tagged
+   .table-desc by the render hook. In a table of three or more columns, one
+   that has to scroll gives every column its narrowest width, so each
+   description keeps a readable floor rather than collapsing to one word a
+   line. */
+.docs-page table:not(.coverage):has(th:nth-child(3)) td.table-desc { min-width: 12rem; }
+/* The key column (the first: a tool, a flag, a field) is as wide as its
+   content and no wider, so a table's spare width goes to the columns after
+   it and the sticky key never covers the scroll box with empty space. The
+   column asks for 1%, the least it can have; each key sits in a .table-key
+   block (the render hook) as wide as its own content up to --table-key-cap,
+   so a long prose key wraps there instead of dominating a narrow screen. The
+   block is never narrower than its longest unbreakable run, so an
+   identifier (which never wraps) widens the key past the cap rather than
+   spilling into the next column. Headers are short labels and never wrap
+   (a "Plan-gated" header stays on one line); a description's may. */
+.docs-page table:not(.coverage) { --table-key-cap: 14rem; }
+.docs-page table:not(.coverage) :is(th, td):first-child { width: 1%; }
+.docs-page .table-key { display: block; width: max-content; max-width: var(--table-key-cap); min-width: min-content; }
+.docs-page table:not(.coverage) th:not(.table-desc) { white-space: nowrap; }
 .table-scroll { overflow-x: auto; max-width: 100%; overscroll-behavior-x: contain; }
 .table-scroll:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 /* The edge mask below would clip the focus ring, so a focused table drops it. */

@@ -12,6 +12,10 @@ geometry the browser computed. It fails when, at any width:
   line: identifiers never split, the table scrolls instead;
 - a table at the top level of the page is narrower than the content column
   (tables span the column; only running text keeps the measure);
+- a table's first (key) column is wider than its widest cell content plus
+  padding (a prose key counted at most KEY_CAP, an identifier in full), so
+  spare width went into the key instead of the columns after it, or a key
+  spills over its own column;
 - a paragraph at the top level of the page has no measure (max-width none);
 - the article title starts below the top half of the first screen;
 - below 992px the section nav is open on load or has no visible, labelled
@@ -68,6 +72,10 @@ SHELL_BREAKPOINT = 992
 # Below this width the contents rail is hidden and the inline "On this page"
 # disclosure takes its place.
 RAIL_BREAKPOINT = 1280
+# A prose key (the first column of a docs table, when it is not one
+# identifier) wraps at this width: --table-key-cap in assets/css/site.css,
+# 14rem at the 16px root size.
+KEY_CAP = 224
 # The opened Docs menu must fit in this fraction of the screen, so the row
 # that opened it stays in view (the panel itself is capped at 70vh).
 MENU_FRACTION = 0.8
@@ -184,6 +192,40 @@ async function menuBehaviour(doc, win) {
   if (doc.activeElement !== toggle) problems.push("Escape does not return focus to the Docs menu button");
   return problems;
 }
+function keyColumn(doc, win, table) {
+  // DESIGN.md "Tables and wide content": the first (key) column is as wide
+  // as its widest cell's content plus padding, where a cell's content is
+  // its unwrapped width capped at KEY_CAP but never under its longest
+  // unbreakable run (an identifier never wraps). So the table's spare width
+  // goes to the columns after it. Each cell is measured in a probe that
+  // copies its content, independent of the site's own key markup.
+  const problems = [];
+  if (table.rows.length < 2 || table.rows[0].cells.length < 2) return problems;
+  const cells = [...table.rows].map((row) => row.cells[0]).filter(Boolean);
+  let widest = 0;
+  for (const c of cells) {
+    const probe = doc.createElement("div");
+    probe.style.cssText = "position:absolute;visibility:hidden;width:max-content;max-width:__KEY_CAP__px;min-width:min-content";
+    probe.innerHTML = c.innerHTML;
+    for (const el of probe.querySelectorAll(".table-key")) el.style.cssText = "display:inline;max-width:none;min-width:0";
+    c.appendChild(probe);
+    const w = probe.getBoundingClientRect().width;
+    probe.remove();
+    const cs = win.getComputedStyle(c);
+    widest = Math.max(widest, w + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight));
+    for (const key of c.querySelectorAll(".table-key")) {
+      if (key.scrollWidth > key.clientWidth + 1) {
+        problems.push("key spills into the next column: " + JSON.stringify(key.textContent.trim().slice(0, 40)));
+      }
+    }
+  }
+  const column = cells[0].getBoundingClientRect().width;
+  if (column > widest + 2) {
+    const label = JSON.stringify(cells[0].textContent.trim().slice(0, 30));
+    problems.push("key column " + label + " is " + Math.round(column) + "px for " + Math.round(widest) + "px of content");
+  }
+  return problems;
+}
 function measure(doc, win, width) {
   const problems = navigation(doc, win, width);
   const root = doc.documentElement;
@@ -194,6 +236,9 @@ function measure(doc, win, width) {
     if (code.getClientRects().length > 1) {
       problems.push("table code wraps: " + JSON.stringify(code.textContent.slice(0, 60)));
     }
+  }
+  for (const table of doc.querySelectorAll(".docs-page .table-scroll table:not(.coverage)")) {
+    problems.push(...keyColumn(doc, win, table));
   }
   const page = doc.querySelector(".docs-page");
   if (!page) {
@@ -299,6 +344,7 @@ def harness_html(pages: list[str]) -> bytes:
         .replace("__SHELL_BREAKPOINT__", str(SHELL_BREAKPOINT))
         .replace("__RAIL_BREAKPOINT__", str(RAIL_BREAKPOINT))
         .replace("__MENU_FRACTION__", str(MENU_FRACTION))
+        .replace("__KEY_CAP__", str(KEY_CAP))
         .replace("__MENU_PERCENT__", str(round(MENU_FRACTION * 100)))
     )
     return html.encode("utf-8")
