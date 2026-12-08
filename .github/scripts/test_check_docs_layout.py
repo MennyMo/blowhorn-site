@@ -16,6 +16,7 @@ import io
 import os
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import check_docs_layout as layout
@@ -44,11 +45,14 @@ __HEADER__
 """.replace("__HEADER__", HEADER.format(wrap=""))
 
 # The defects the check exists for: the shell capped at a marketing measure
-# (column under 800px at 1440), table code allowed to break anywhere, and a
-# fixed-width box that makes the page scroll sideways on a phone.
+# (column under 800px at 1440), table code allowed to break anywhere, a table
+# narrower than its column, a paragraph with no measure, and a fixed-width
+# box that makes the page scroll sideways on a phone.
 BAD = (
     GOOD.replace("max-width: 1440px", "max-width: 1120px")
     .replace(".table-scroll td code { white-space: nowrap; }", "code { overflow-wrap: anywhere; }")
+    .replace(".table-scroll { overflow-x: auto; }", ".table-scroll { overflow-x: auto; width: 60%; }")
+    .replace(".prose > p { max-width: 64ch;", ".prose > p { max-width: none;")
     .replace('<p>Each tool', '<div style="width: 400px">wide</div><p>Each tool')
 )
 
@@ -87,21 +91,21 @@ class CheckDocsLayoutTest(unittest.TestCase):
     def test_finds_only_docs_pages_with_tables(self) -> None:
         self.assertEqual(layout.table_pages(self.site), ["/docs/bad/index.html", "/docs/good/index.html"])
 
+    def test_no_table_page_is_an_error(self) -> None:
+        empty = self.site / "empty"
+        (empty / "docs").mkdir(parents=True)
+        code, err = run([str(empty)])
+        self.assertEqual(code, 2)
+        self.assertIn("no docs page holds a table", err)
+
     def test_missing_build_is_an_error(self) -> None:
         code, err = run([str(self.site / "nowhere")])
         self.assertEqual(code, 2)
         self.assertIn("build the site first", err)
 
     def test_missing_chrome_is_an_error_not_a_pass(self) -> None:
-        old = os.environ.get("CHROME_BIN")
-        os.environ["CHROME_BIN"] = str(self.site / "no-chrome")
-        try:
+        with mock.patch.dict(os.environ, {"CHROME_BIN": str(self.site / "no-chrome")}):
             code, err = run([str(self.site), "--page", "docs/good/index.html"])
-        finally:
-            if old is None:
-                del os.environ["CHROME_BIN"]
-            else:
-                os.environ["CHROME_BIN"] = old
         self.assertEqual(code, 2)
         self.assertIn("CHROME_BIN", err)
 
@@ -117,6 +121,8 @@ class CheckDocsLayoutTest(unittest.TestCase):
         self.assertIn("table code wraps", err)
         self.assertIn("at 1440px, under 800px", err)
         self.assertIn("at 375px: page scrolls sideways", err)
+        self.assertRegex(err, r"table is \d+px in a \d+px column")
+        self.assertIn("paragraph has no measure", err)
         self.assertNotIn("docs shell starts", err)
 
 

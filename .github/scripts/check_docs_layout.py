@@ -20,6 +20,9 @@ Chrome comes from $CHROME_BIN, else the first of CHROME_NAMES on PATH, else
 the macOS app bundle. No Chrome is an error, never a pass.
 
 Usage: check_docs_layout.py [BUILD_DIR] [--page docs/path/index.html ...]
+
+Exit status: 0 when every page holds, 1 when a page breaks a rule, 2 when the
+check cannot run (no build, no table page, no Chrome, no harness result).
 """
 
 from __future__ import annotations
@@ -34,6 +37,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 from pathlib import Path
 
 WIDTHS = (1440, 1024, 768, 375, 320)
@@ -177,25 +181,12 @@ def harness_html(pages: list[str]) -> bytes:
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
-    """Serves the built site, the harness page, and takes the harness's one
-    result back as a POST."""
+    """Serves the built site and the harness page, and takes the harness's
+    one result back as a POST. measure() makes a subclass per run, so no
+    run state is shared between runs."""
 
     harness = b""
-    result: dict = {}
-    done = threading.Event()
-
-    def do_POST(self) -> None:  # noqa: N802 (http.server API)
-        if self.path != RESULT_PATH:
-            self.send_error(404)
-            return
-        body = self.rfile.read(int(self.headers.get("Content-Length", "0")))
-        try:
-            Handler.result = json.loads(body)
-        except json.JSONDecodeError as err:
-            Handler.result = {"error": f"unreadable harness result: {err}"}
-        self.send_response(204)
-        self.end_headers()
-        Handler.done.set()
+    run: "Run"
 
     def do_GET(self) -> None:  # noqa: N802 (http.server API)
         if self.path == HARNESS_PATH:
@@ -207,56 +198,93 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return
         super().do_GET()
 
+    def do_POST(self) -> None:  # noqa: N802 (http.server API)
+        if self.path != RESULT_PATH:
+            self.send_error(404)
+            return
+        body = self.rfile.read(int(self.headers.get("Content-Length", "0")))
+        try:
+            self.run.result = json.loads(body)
+        except json.JSONDecodeError as err:
+            self.run.result = {"error": f"unreadable harness result: {err}"}
+        self.send_response(204)
+        self.end_headers()
+        self.run.done.set()
+
     def log_message(self, *args) -> None:
         pass
 
 
+class Run:
+    """One harness run: the result the harness posts, and when it arrived."""
+
+    def __init__(self) -> None:
+        self.result: dict = {}
+        self.done = threading.Event()
+
+
+def chrome_command(chrome: str, profile: str, url: str) -> list[str]:
+    cmd = [
+        chrome,
+        "--headless=new",
+        "--disable-gpu",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--hide-scrollbars",
+        f"--user-data-dir={profile}",
+        f"--window-size={max(WIDTHS) + 40},{VIEWPORT_HEIGHT}",
+        url,
+    ]
+    if hasattr(os, "geteuid") and os.geteuid() == 0:
+        cmd.insert(1, "--no-sandbox")
+    return cmd
+
+
 def measure(build_dir: Path, pages: list[str], chrome: str) -> list[dict]:
-    handler = functools.partial(Handler, directory=str(build_dir))
-    Handler.harness = harness_html(pages)
-    Handler.result = {}
-    Handler.done = threading.Event()
+    run = Run()
+    handler_class = type("RunHandler", (Handler,), {"harness": harness_html(pages), "run": run})
+    handler = functools.partial(handler_class, directory=str(build_dir))
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
+    exited = None
+    stderr = ""
     try:
         url = f"http://127.0.0.1:{server.server_address[1]}{HARNESS_PATH}"
         with tempfile.TemporaryDirectory(prefix="docs-layout-chrome-") as profile:
-            cmd = [
-                chrome,
-                "--headless=new",
-                "--disable-gpu",
-                "--no-first-run",
-                "--no-default-browser-check",
-                "--hide-scrollbars",
-                "--remote-debugging-port=0",
-                f"--user-data-dir={profile}",
-                f"--window-size={max(WIDTHS) + 40},{VIEWPORT_HEIGHT}",
-                url,
-            ]
-            if hasattr(os, "geteuid") and os.geteuid() == 0:
-                cmd.insert(1, "--no-sandbox")
-            proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
-            try:
-                finished = Handler.done.wait(TIMEOUT_SECONDS)
-                exited = proc.poll()
-            finally:
-                proc.terminate()
+            log_path = Path(profile) / "chrome-stderr.log"
+            with open(log_path, "w", encoding="utf-8") as log:
+                # stderr goes to a file, never a pipe nobody reads: a chatty
+                # Chrome would otherwise block on a full pipe buffer.
+                proc = subprocess.Popen(chrome_command(chrome, profile, url), stdout=subprocess.DEVNULL, stderr=log)
                 try:
-                    _, stderr = proc.communicate(timeout=20)
-                except subprocess.TimeoutExpired:
-                    proc.kill()
-                    _, stderr = proc.communicate()
+                    deadline = time.monotonic() + TIMEOUT_SECONDS
+                    while not run.done.wait(1):
+                        exited = proc.poll()
+                        if exited is not None or time.monotonic() > deadline:
+                            break
+                finally:
+                    proc.terminate()
+                    try:
+                        proc.wait(timeout=20)
+                    except subprocess.TimeoutExpired:
+                        proc.kill()
+                        proc.wait()
+            if not run.done.is_set():
+                stderr = log_path.read_text(encoding="utf-8", errors="replace")
     finally:
         server.shutdown()
         server.server_close()
-    if not finished:
+    if not run.done.is_set():
         if exited is not None:
             raise RuntimeError(f"Chrome exited {exited} before the harness reported: {stderr.strip()[-400:]}")
         raise RuntimeError(f"the harness did not report within {TIMEOUT_SECONDS}s")
-    if "error" in Handler.result:
-        raise RuntimeError(f"the harness failed: {Handler.result['error']}")
-    return Handler.result["results"]
+    if "error" in run.result:
+        raise RuntimeError(f"the harness failed: {run.result['error']}")
+    results = run.result.get("results")
+    if not isinstance(results, list):
+        raise RuntimeError("the harness reported no results")
+    return results
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -269,7 +297,7 @@ def main(argv: list[str] | None = None) -> int:
         pages = ["/" + p.lstrip("/") for p in args.page] or table_pages(build_dir)
         if not pages:
             print("check-docs-layout: no docs page holds a table; nothing to measure", file=sys.stderr)
-            return 1
+            return 2
         results = measure(build_dir, pages, find_chrome())
     except (FileNotFoundError, RuntimeError) as err:
         print(f"check-docs-layout: {err}", file=sys.stderr)

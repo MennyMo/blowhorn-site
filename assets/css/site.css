@@ -1769,9 +1769,11 @@ a.status-link:hover { color: var(--teal-bright); text-decoration: none; }
    it does, Meaning). A table that has to scroll gives every column its
    narrowest width, so the description keeps a readable floor rather than
    collapsing to one word a line. */
-.docs-page table:has(th:nth-child(3)) td:last-child { min-width: 14rem; }
+.docs-page table:not(.coverage):has(th:nth-child(3)) td:last-child { min-width: 14rem; }
 .table-scroll { overflow-x: auto; max-width: 100%; overscroll-behavior-x: contain; }
 .table-scroll:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+/* The edge mask below would clip the focus ring, so a focused table drops it. */
+.table-scroll:focus-visible { -webkit-mask-image: none; mask-image: none; }
 /* Code in any table breaks only between words, never inside one. In a docs
    table it is an identifier and never wraps at all (no break even at a
    hyphen); a longer command elsewhere, as in the field manual, may still
@@ -1814,13 +1816,13 @@ a.status-link:hover { color: var(--teal-bright); text-decoration: none; }
      eats the narrow viewport. */
   @media (min-width: 640px) {
     .docs-page .table-scroll { animation-name: table-scroll-end; }
-    .docs-page .table-scroll :is(th, td):first-child {
+    .docs-page .table-scroll table:not(.coverage) :is(th, td):first-child {
       position: sticky;
       left: 0;
       z-index: 1;
       animation: table-sticky-edge linear both;
       animation-timeline: --table-x;
-      animation-range: 0px var(--space-4);
+      animation-range: 0px var(--space-1);
     }
   }
 }
