@@ -14,7 +14,7 @@ Whitespace separates ideas. A title never touches its content, and sections neve
 | `--grid-gap` | 24px | 32px | Card grid gutters |
 | `--stack-gap` | 16px | 16px | Stacked items (FAQ, lists) |
 | `--card-pad` | 28px | 36px | Card padding |
-| `--text-measure` | 64ch | 64ch | Paragraph line length |
+| `--text-measure` | 64ch | 64ch | Paragraph line length (running text only; see Tables and wide content) |
 
 Rules:
 
@@ -26,6 +26,17 @@ Rules:
 - Cards get `--card-pad` on every side and `--grid-gap` between them. Don't shrink either to fit more in; cut copy instead.
 - Never hard-code a margin or padding in px on a page template. Add or reuse a token.
 - Check 1280, 390 and 320 widths, light and dark, before merging.
+
+## Tables and wide content
+
+The measure bounds running text, not the column. Source: "Data tables" and "Line length" in `assets/css/site.css`, `layouts/_markup/render-table.html`.
+
+- **Docs frame.** Docs pages (`body.docs`) frame the header, the docs shell and the footer in `--measure-docs` (1440px) instead of `--measure` (1120px): the shell is three columns (sidebar, content, contents rail), so at 1440px the content column is about 850px, not 530px. Header, sidebar and footer share one left edge.
+- **Fluid prose.** A docs column is `.prose.prose-fluid`: it takes its whole grid track. Paragraphs, lists, quotes, headings and the section index keep `--text-measure`; tables, code cards, figures and card grids use the full column. Use `.prose-fluid` for any other column that mixes prose with wide content; never cap a whole column at the paragraph measure.
+- **Data tables.** Every Markdown table renders inside `.table-scroll` (a keyboard-focusable group) with one look: 14/20 type, semibold header in `--ink-wordmark`, a hairline under each row, first column flush with the text. Docs tables span the column. In a three-plus-column docs table the last column (the description) keeps a 14rem floor, so a table that must scroll never collapses it to a word a line.
+- **Identifiers never split.** Code in a docs table cell does not wrap; a table too wide for its column scrolls inside its wrapper. Code in other tables (the field manual's commands) breaks only at its spaces. Inline code and running text use `overflow-wrap: break-word`, never `anywhere`: they break inside a token only when it cannot fit on a line of its own, and they never shrink a table or flex column's minimum width.
+- **Scroll affordance.** While a table has more to one side, that edge fades out (a mask driven by the wrapper's scroll position, so it reads on light, dark and the dark glow). A table that fits shows no fade. From 640px a docs table's first column is sticky: it takes the page surface and a neutral column rule only once the table has scrolled. On a phone the whole table scrolls. Browsers without scroll-driven animations get the same scrolling table without the fade or sticky column.
+- `make check-docs-layout` (in `make check`) measures every docs page with a table in headless Chrome at 1440, 1024, 768, 375 and 320px and fails a sideways page scroll, a wrapped identifier in a table, a table narrower than its column, a paragraph without a measure, or a 1440px column under 800px or out of line with the header.
 
 ## Cards
 
@@ -114,6 +125,7 @@ Say less, more clearly. Turn the verbosity dial down a notch from your first dra
 - [ ] New sections use the shared section and `.section-head` classes, not page-specific spacing
 - [ ] Sections are clearly separated (whitespace, then divider or background shift if needed)
 - [ ] Paragraphs stay within `--text-measure`; cards use `--card-pad` and `--grid-gap`
+- [ ] Tables, code and figures use the full column (`.prose-fluid`); no identifier in a table wraps; wide tables scroll inside `.table-scroll`
 - [ ] No coloured stripe on one edge of a card, callout, quote, table row or panel, and no hard offset shadow; no two cards in a row, and no card and the one above it, share a card variant, at any width the grid shows
 - [ ] Checked at 1280, 390 and 320 px, light and dark
 - [ ] One teal primary per view; install links come from `download-button.html` and say "Download"

@@ -445,7 +445,15 @@ Two capture gotchas. Headless Chrome will not shrink a window below 500 px, so
 `innerWidth`. The ambient background is a `position: fixed` layer, so a
 `--full-page` shot taller than the viewport shows a hard seam where the layer
 ends; set the viewport height to `document.documentElement.scrollHeight`
-before shooting instead.
+before shooting instead. Third, `emulate` before the first `open` of a
+session does not stick: open a page, then emulate. Docs pages also smooth-scroll,
+so jump to a section with `window.scrollTo({top, behavior: 'instant'})`, not
+`scrollIntoView`, or the shot catches the page mid-scroll.
+
+A docs change that touches tables, code or the column (DESIGN.md "Tables and
+wide content") also shoots the MCP server reference's tool tables at 1440,
+1024, 768 and 375 px; `make check-docs-layout` checks the same geometry on
+every docs page with a table.
 
 ## Internal section (Hugo segments and module mounts)
 

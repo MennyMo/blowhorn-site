@@ -195,6 +195,9 @@ Check the built HTML in `public/`, not the source. Goldmark's typographer is off
 stay straight; HTML is not minified so html-validate can check what ships. For a visual
 change, follow the screenshot checklist in `docs/deploy.md` (390, 820 and 1440 px, light
 and dark, no horizontal scroll from 320 px).
+Docs columns are `.prose-fluid`: the measure bounds running text, tables span the column and
+scroll inside `.table-scroll`, and table code never wraps (DESIGN.md "Tables and wide content").
+`make check-docs-layout` measures it in headless Chrome, so it needs Chrome or `CHROME_BIN`.
 
 ## Worktrees and landing a change
 
