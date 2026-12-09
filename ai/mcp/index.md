@@ -145,7 +145,7 @@ Your own signed-in browser, through the Blowhorn extension, once you turn on You
 
 **Can the agent approve or publish on its own?** No. The write tools need the content:write scope. An item the assistant writes stays a draft unless it marks the item ready, and while no plan includes approval before publishing, a ready item is posted by the desktop app on your schedule. The assistant cannot approve, and the hosted server cannot post or publish on its own. [How the MCP server keeps you in control](/docs/explanation/mcp-and-safety/) has the whole picture.
 
-**Where is the MCP server source?** The public [blowhorn-mcp repo](https://github.com/blowhorn-ai/blowhorn-mcp) on GitHub holds the launcher, the Claude Code and Cursor plugin manifests, the Gemini CLI extension, the agent skill and the listing files.
+**Where is the MCP server source?** The public [blowhorn-mcp repo](https://github.com/blowhorn-ai/blowhorn-mcp) on GitHub holds the launcher, the Claude Code and Cursor plugin manifests, the Gemini CLI extension (also in the [Gemini CLI extensions gallery](https://geminicli.com/extensions/?name=blowhorn-aiblowhorn-mcp)), the agent skill and the listing files.
 
 **Is it listed in MCP catalogs?** Coming soon.
 

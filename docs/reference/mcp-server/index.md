@@ -846,7 +846,11 @@ connect to the hosted server.
 The server is listed in the
 [official MCP Registry](https://registry.modelcontextprotocol.io/) as
 `io.github.blowhorn-ai/blowhorn`, status `active`, and its launcher is on
-npm as [`blowhorn-mcp`](https://www.npmjs.com/package/blowhorn-mcp).
+npm as [`blowhorn-mcp`](https://www.npmjs.com/package/blowhorn-mcp). It is also
+in the [Gemini CLI extensions gallery](https://geminicli.com/extensions/?name=blowhorn-aiblowhorn-mcp)
+as `@blowhorn-ai/blowhorn-mcp`, built from the repository's
+`gemini-extension.json`; see
+[Gemini CLI](/docs/how-to/set-up/connect-mcp-client/#gemini-cli).
 The registry lists versions from 0.1.1 on, and npm from 0.1.0 on. As of
 2026-11-19 the latest on npm is 1.1.0, and the registry's latest row is
 1.1.0. That registry row still lists a stdio package beside the hosted
@@ -864,7 +868,7 @@ The listing input, `server.json`, lives in the public
 beside the source of the npm launcher. It carries the npm launcher's
 version, not the Blowhorn release's, and each registry publish pairs with
 an npm publish of the same version. Other public catalogs are not
-listed yet. Arcade does not list Blowhorn in its public catalog. An
+listed yet beyond the Gemini CLI gallery. Arcade does not list Blowhorn in its public catalog. An
 Arcade user adds the hosted URL as a Remote MCP; see
 [Arcade](/docs/how-to/set-up/connect-mcp-client/#arcade). A public Arcade
 partner or Registry listing has not been submitted.

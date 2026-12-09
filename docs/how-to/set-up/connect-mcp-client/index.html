@@ -40,7 +40,7 @@
     <link rel="apple-touch-icon" href="/assets/brand/logo/blowhorn-apple-touch-icon-180.png"><link rel="preload" href="/scss/main.min.e715879280df3cede55089f7b7a7aa87701103229b98b291d3f65e46a709848d.css" as="style" integrity="sha256-5xWHkoDfPO3lUIn3t6eqh3ARAyKbmLKR0/ZeRqcJhI0=" crossorigin="anonymous">
 <link href="/scss/main.min.e715879280df3cede55089f7b7a7aa87701103229b98b291d3f65e46a709848d.css" rel="stylesheet" integrity="sha256-5xWHkoDfPO3lUIn3t6eqh3ARAyKbmLKR0/ZeRqcJhI0=" crossorigin="anonymous">
 
-<link rel="stylesheet" href="/css/site.min.849c81ffaf3920e6096735a4ff278e561a71b015813ff591e106e9f4aaf3e64a.css">
+<link rel="stylesheet" href="/css/site.min.03ccf5de17c6ce14138ea8901c39fc3460d59f31f6d419eb968fefe503db0627.css">
 
     <script src="/js/vendor/jquery.min.fc9a93dd241f6b045cbff0481cf4e1901becd0e12fb45166a8f17f95823f0b1a.js"></script>
     <script src="/js/vendor/lunr.min.d802a4db88ab7be6be90d8c44a31a0f1697db28c254179baa75e704d51723068.js"></script>
@@ -240,7 +240,7 @@
   <form class="td-sidebar__search d-flex align-items-center">
     <div class="td-search td-search--offline">
       <div class="td-search__icon"></div>
-      <input type="search" name="q" class="td-search__input form-control" placeholder="Search this site…" aria-label="Search this site…" autocomplete="off" data-offline-search-index-json-src="/offline-search-index.96f87ce49baa26bcb6973676524e3611.json" data-offline-search-base-href="/" data-offline-search-max-results="10">
+      <input type="search" name="q" class="td-search__input form-control" placeholder="Search this site…" aria-label="Search this site…" autocomplete="off" data-offline-search-index-json-src="/offline-search-index.f60c2cb6f6629175b53a9b1782560876.json" data-offline-search-base-href="/" data-offline-search-max-results="10">
       <button type="submit" class="visually-hidden">Search this site…</button>
     </div>
     <button class="td-sidebar__toggle" type="button" aria-controls="td-section-nav" aria-expanded="false">Docs menu</button>
@@ -993,7 +993,24 @@ the workspace:</p>
 <h3 id="windsurf-devin-desktop">Windsurf (Devin Desktop)</h3><p>Add an MCP server with the URL <code>https://mcp.blowhorn.ai</code>. Use the
 same JSON entry as <a href="#the-server-url">The server URL</a>, including the
 Bearer header when Windsurf does not finish OAuth.</p>
-<h3 id="gemini-cli">Gemini CLI</h3><figure class="term term-prompt" data-lang="bash">
+<h3 id="gemini-cli">Gemini CLI</h3><p>Install the Blowhorn extension, which is
+<a href="https://geminicli.com/extensions/?name=blowhorn-aiblowhorn-mcp">listed in the Gemini CLI extensions gallery</a>:</p>
+<figure class="term term-prompt" data-lang="bash">
+  <figcaption class="term-bar">
+    <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="term-title">terminal</span>
+    <span class="term-lang" aria-hidden="true">Shell</span>
+    <button type="button" class="term-copy" aria-label="Copy terminal to clipboard" hidden>
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>
+      <span class="term-copy-text">Copy</span>
+    </button>
+  </figcaption>
+  <div class="term-body"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="term-ps" aria-hidden="true">$ </span>gemini extensions install https://github.com/blowhorn-ai/blowhorn-mcp</span></span></code></pre></div></div>
+  <span class="term-status visually-hidden" role="status" aria-live="polite"></span>
+</figure>
+<p>The extension points Gemini CLI at the hosted server. Or add the server
+directly, without the extension:</p>
+<figure class="term term-prompt" data-lang="bash">
   <figcaption class="term-bar">
     <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
     <span class="term-title">terminal</span>
@@ -1320,7 +1337,7 @@ CLI, for an assistant that runs shell commands instead of MCP</li>
   <footer class="docs-page-footer">
     <div class="docs-page-meta">
       <div class="td-page-meta__lastmod">
-  Last modified December 7, 2026
+  Last modified December 9, 2026
 </div>
 <a href="https://github.com/blowhorn-ai/blowhorn-site/edit/master/content/en/docs/how-to/set-up/connect-mcp-client.md" class="docs-page-edit-link" target="_blank" rel="noopener noreferrer">Edit this page</a></div>
   </footer>

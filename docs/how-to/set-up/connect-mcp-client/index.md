@@ -211,6 +211,16 @@ Bearer header when Windsurf does not finish OAuth.
 
 ### Gemini CLI
 
+Install the Blowhorn extension, which is
+[listed in the Gemini CLI extensions gallery](https://geminicli.com/extensions/?name=blowhorn-aiblowhorn-mcp):
+
+```bash
+gemini extensions install https://github.com/blowhorn-ai/blowhorn-mcp
+```
+
+The extension points Gemini CLI at the hosted server. Or add the server
+directly, without the extension:
+
 ```bash
 gemini mcp add --transport http blowhorn https://mcp.blowhorn.ai
 ```

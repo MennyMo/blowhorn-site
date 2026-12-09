@@ -40,7 +40,7 @@
     <link rel="apple-touch-icon" href="/assets/brand/logo/blowhorn-apple-touch-icon-180.png"><link rel="preload" href="/scss/main.min.e715879280df3cede55089f7b7a7aa87701103229b98b291d3f65e46a709848d.css" as="style" integrity="sha256-5xWHkoDfPO3lUIn3t6eqh3ARAyKbmLKR0/ZeRqcJhI0=" crossorigin="anonymous">
 <link href="/scss/main.min.e715879280df3cede55089f7b7a7aa87701103229b98b291d3f65e46a709848d.css" rel="stylesheet" integrity="sha256-5xWHkoDfPO3lUIn3t6eqh3ARAyKbmLKR0/ZeRqcJhI0=" crossorigin="anonymous">
 
-<link rel="stylesheet" href="/css/site.min.849c81ffaf3920e6096735a4ff278e561a71b015813ff591e106e9f4aaf3e64a.css">
+<link rel="stylesheet" href="/css/site.min.03ccf5de17c6ce14138ea8901c39fc3460d59f31f6d419eb968fefe503db0627.css">
 
     <script src="/js/vendor/jquery.min.fc9a93dd241f6b045cbff0481cf4e1901becd0e12fb45166a8f17f95823f0b1a.js"></script>
     <script src="/js/vendor/lunr.min.d802a4db88ab7be6be90d8c44a31a0f1697db28c254179baa75e704d51723068.js"></script>
@@ -240,7 +240,7 @@
   <form class="td-sidebar__search d-flex align-items-center">
     <div class="td-search td-search--offline">
       <div class="td-search__icon"></div>
-      <input type="search" name="q" class="td-search__input form-control" placeholder="Search this site…" aria-label="Search this site…" autocomplete="off" data-offline-search-index-json-src="/offline-search-index.96f87ce49baa26bcb6973676524e3611.json" data-offline-search-base-href="/" data-offline-search-max-results="10">
+      <input type="search" name="q" class="td-search__input form-control" placeholder="Search this site…" aria-label="Search this site…" autocomplete="off" data-offline-search-index-json-src="/offline-search-index.f60c2cb6f6629175b53a9b1782560876.json" data-offline-search-base-href="/" data-offline-search-max-results="10">
       <button type="submit" class="visually-hidden">Search this site…</button>
     </div>
     <button class="td-sidebar__toggle" type="button" aria-controls="td-section-nav" aria-expanded="false">Docs menu</button>
@@ -1854,7 +1854,11 @@ connect to the hosted server.</p>
 <h2 id="catalog-listings">Catalog listings</h2><p>The server is listed in the
 <a href="https://registry.modelcontextprotocol.io/">official MCP Registry</a> as
 <code>io.github.blowhorn-ai/blowhorn</code>, status <code>active</code>, and its launcher is on
-npm as <a href="https://www.npmjs.com/package/blowhorn-mcp"><code>blowhorn-mcp</code></a>.
+npm as <a href="https://www.npmjs.com/package/blowhorn-mcp"><code>blowhorn-mcp</code></a>. It is also
+in the <a href="https://geminicli.com/extensions/?name=blowhorn-aiblowhorn-mcp">Gemini CLI extensions gallery</a>
+as <code>@blowhorn-ai/blowhorn-mcp</code>, built from the repository's
+<code>gemini-extension.json</code>; see
+<a href="/docs/how-to/set-up/connect-mcp-client/#gemini-cli">Gemini CLI</a>.
 The registry lists versions from 0.1.1 on, and npm from 0.1.0 on. As of
 2026-11-19 the latest on npm is 1.1.0, and the registry's latest row is
 1.1.0. That registry row still lists a stdio package beside the hosted
@@ -1870,7 +1874,7 @@ changes the hosted endpoint's rate limiter. The launcher needs Node.js
 beside the source of the npm launcher. It carries the npm launcher's
 version, not the Blowhorn release's, and each registry publish pairs with
 an npm publish of the same version. Other public catalogs are not
-listed yet. Arcade does not list Blowhorn in its public catalog. An
+listed yet beyond the Gemini CLI gallery. Arcade does not list Blowhorn in its public catalog. An
 Arcade user adds the hosted URL as a Remote MCP; see
 <a href="/docs/how-to/set-up/connect-mcp-client/#arcade">Arcade</a>. A public Arcade
 partner or Registry listing has not been submitted.</p>
@@ -1903,7 +1907,7 @@ environment the server's subprocesses inherit.</p>
   <footer class="docs-page-footer">
     <div class="docs-page-meta">
       <div class="td-page-meta__lastmod">
-  Last modified December 7, 2026
+  Last modified December 9, 2026
 </div>
 <a href="https://github.com/blowhorn-ai/blowhorn-site/edit/master/content/en/docs/reference/mcp-server.md" class="docs-page-edit-link" target="_blank" rel="noopener noreferrer">Edit this page</a></div>
   </footer>
