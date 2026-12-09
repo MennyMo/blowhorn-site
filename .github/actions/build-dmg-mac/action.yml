@@ -7,6 +7,14 @@ inputs:
     required: true
   mode:
     required: true
+  skip_all_checks:
+    description: "true: release-mac.mjs --skip-all-checks (no onboarding walk or packaged smoke; signing, notarization and the DMG integrity gates still run)"
+    required: false
+    default: "false"
+  effort:
+    description: "0, 1 or 2: the release effort the build runs at (see .github/scripts/build-dmg/payload.py). Empty is 2."
+    required: false
+    default: ""
 runs:
   using: composite
   steps:
@@ -111,6 +119,35 @@ runs:
           exit 1
         fi
 
+    # The onboarding walk's Chrome steps run tests/onboarding_chrome.py and tests/live/chrome_profiles.py,
+    # which import the engine package (PyYAML and the rest of engine/requirements.txt), through the
+    # product's own venv: desktop/scripts/e2e/engine.mjs takes <product>/venv/bin/python when it exists.
+    # The hosted image's Python has none of it, so the walk failed at chrome-profile (run 47305856423)
+    # after the DMG was signed, notarized and verified by every other gate. The walk's harness also imports
+    # jsonschema and pytest (tests/e2e/chrome_lane.py; run 47340779494 failed with "No module named
+    # 'jsonschema'"), which only engine/requirements-dev.txt lists, so that file (it includes requirements.txt) is installed.
+    - name: Create the product venv for the onboarding walk
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p "$RUNNER_TEMP/build-dmg"
+        cd product
+        python3 -m venv venv
+        if ! python3 ../.github/scripts/build-dmg/timed_run.py \
+          --label "walk venv" \
+          --timeout-minutes 10 \
+          --log "$RUNNER_TEMP/build-dmg/venv.log" \
+          -- venv/bin/python -m pip install --disable-pip-version-check -r engine/requirements-dev.txt; then
+          echo "pip install of engine/requirements-dev.txt into product/venv failed. Run it in a local checkout of the same ref to see why."
+          exit 1
+        fi
+
+    # blowhorn#4397 item 1: the hosted image's quarantined Chrome never starts through `open`, which
+    # is how the engine starts it, so the onboarding walk timed out. See the script header.
+    - name: Let LaunchServices start Chrome on the runner
+      shell: bash
+      run: bash .github/scripts/build-dmg/prepare_chrome.sh
+
     - name: Import the temporary signing keychain
       if: inputs.mode == 'developer-id'
       shell: bash
@@ -161,6 +198,8 @@ runs:
         BLOWHORN_BUILD_CLEANUP: "1"
         BUILD_VERSION: ${{ inputs.version }}
         BUILD_MODE: ${{ inputs.mode }}
+        SKIP_ALL_CHECKS: ${{ inputs.skip_all_checks }}
+        BUILD_EFFORT: ${{ inputs.effort }}
       run: |
         set +x
         set -euo pipefail
@@ -187,11 +226,15 @@ runs:
         # 100 minutes leaves the 120-minute job room for setup, staging and
         # keychain teardown, so a hung build reports its last phase instead of
         # being cut off by the job timeout.
+        extra_args=()
+        if [[ "$SKIP_ALL_CHECKS" == "true" ]]; then extra_args+=(--skip-all-checks); fi
+        if [[ -n "$BUILD_EFFORT" ]]; then extra_args+=(--effort "$BUILD_EFFORT"); fi
         python3 .github/scripts/build-dmg/run_build.py \
           --product product \
           --log "$RUNNER_TEMP/build-dmg/build.log" \
           --version "$BUILD_VERSION" \
           --mode "$BUILD_MODE" \
+          ${extra_args[@]+"${extra_args[@]}"} \
           --timeout-minutes 100
 
     - name: Stage the DMG and the manifest
@@ -301,6 +344,31 @@ runs:
       with:
         name: build-dmg-${{ inputs.mode == 'developer-id' && 'signed' || 'adhoc' }}-log-attempt${{ github.run_attempt }}
         path: ${{ runner.temp }}/build-dmg-encrypted/*.age
+        retention-days: 3
+        if-no-files-found: ignore
+        compression-level: 0
+
+    # A verify failure (the quiet-run focus gate in run 47348767013) came after a signed, notarized
+    # DMG existed, and cost a full rebuild. On a failed signed build the DMG that is on disk leaves the
+    # runner only as age ciphertext, as its own artifact, never as blowhorn-desktop-dmg, so no workflow
+    # publishes it. The public line says whether its stapled ticket validates.
+    - name: Encrypt the failed build's DMG (ciphertext only)
+      if: failure() && inputs.mode == 'developer-id'
+      shell: bash
+      env:
+        BUILD_VERSION: ${{ inputs.version }}
+      run: |
+        python3 .github/scripts/build-dmg/encrypt_failed_dmg.py \
+          --release-dir product/desktop/release-prod \
+          --version "$BUILD_VERSION" \
+          --encrypted-dir "$RUNNER_TEMP/build-dmg-encrypted-dmg"
+
+    - name: Upload the failed build's encrypted DMG (failed signed build only)
+      if: failure() && inputs.mode == 'developer-id'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: build-dmg-signed-failed-dmg-attempt${{ github.run_attempt }}
+        path: ${{ runner.temp }}/build-dmg-encrypted-dmg/*.age
         retention-days: 3
         if-no-files-found: ignore
         compression-level: 0

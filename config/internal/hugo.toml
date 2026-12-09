@@ -152,6 +152,11 @@ renderSegments = ["internal"]
     [[module.imports.mounts]]
       source = "internal/engineering/hugo/engineering"
       target = "content/internal/engineering"
+    # The generated Browser quality page (blowhorn tests/live/browser_results.py),
+    # beside the generated Quality dashboard under build-release/.
+    [[module.imports.mounts]]
+      source = "internal/quality/hugo/browser-quality"
+      target = "content/internal/engineering/build-release/browser-quality"
     # The repository's own design documents, mounted as they are: each
     # area's hugo/ folder carries only the section scaffold (_index.md),
     # and the area folder itself mounts beside it with the scaffold's

@@ -327,7 +327,7 @@
       "title": "Blowhorn for team amplification",
       "weight": 40,
       "headline": "One post, every teammate, in the first hour.",
-      "lead": "Teammates and supporters add their own profiles to your account and join the wave, each posting as themselves. Schedule one post and every profile you add amplifies it at the moment you pick. No 100-seat minimum.",
+      "lead": "Teammates and supporters add their own profiles to your account and join the wave, each posting as themselves. Schedule one post and every profile you add amplifies it at the moment you pick, and on YouTube they can like the video in a run you start. No 100-seat minimum.",
       "description": "Get teammates and supporters behind every company post: each posts as themselves, in the first hour, from one coordinated queue, with no 100-seat minimum.",
       "art": {
         "src": "assets/brand/cast/recruit-chick-salute.webp",
@@ -410,7 +410,7 @@
       "title": "Blowhorn for agent publishing",
       "weight": 50,
       "headline": "Your agent drafts. You approve. Nothing posts itself.",
-      "lead": "Hand your coding agent the Blowhorn CLI and it drafts, dry-runs and schedules posts for you. Every action is scripted, every write is a dry run until you confirm, and only posts you approve go out.",
+      "lead": "Hand your coding agent the Blowhorn CLI and it drafts, dry-runs and schedules posts for you, YouTube uploads included. Every action is scripted, every write is a dry run until you confirm, and only posts you approve go out.",
       "description": "Let Claude Code, Codex, Cursor or your coding agent of choice draft, dry-run and schedule posts through the Blowhorn CLI, with you approving every post before it goes out.",
       "art": {
         "src": "assets/brand/cast/robo-recruit-base.webp",

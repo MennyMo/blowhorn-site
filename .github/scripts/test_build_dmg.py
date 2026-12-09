@@ -27,6 +27,7 @@ import manifest as manifest_mod  # noqa: E402
 import payload as payload_mod  # noqa: E402
 
 import timed_run  # noqa: E402
+import encrypt_failed_dmg  # noqa: E402
 import encrypt_logs  # noqa: E402
 import encrypted_log  # noqa: E402  (encrypt_logs put its folder on sys.path)
 from test_product_ci_run import _every_file, _fake_age  # noqa: E402
@@ -285,6 +286,52 @@ class RequireSignedRefTest(unittest.TestCase):
             require_signed_ref.require_signed_ref(self.REF, "2.14.1", "t", lookup=lookup)
 
 
+class EffortTest(unittest.TestCase):
+    """The release effort reaches the GitHub-hosted job (0 no DMG verify, 1 verify, 2 verify plus the app launches)."""
+
+    def test_the_payload_takes_an_optional_effort_of_0_1_or_2_and_defaults_to_2(self):
+        self.assertEqual(payload_mod.parse_inputs(REF, "2.14.1", "developer-id")["client_payload"]["effort"], 2)
+        for given, want in (("0", 0), ("1", 1), ("2", 2)):
+            self.assertEqual(payload_mod.parse_inputs(REF, "2.14.1", "developer-id", given)["client_payload"]["effort"], want)
+        for bad in ("3", "-1", "x", "2.0", "\u00b2"):
+            with self.assertRaises(payload_mod.PayloadError):
+                payload_mod.parse_inputs(REF, "2.14.1", "developer-id", bad)
+
+    def test_the_older_skip_all_checks_flag_caps_the_level_at_1_and_never_raises_it(self):
+        self.assertEqual(payload_mod.parse_inputs(REF, "2.14.1", "developer-id", "", True)["client_payload"]["effort"], 1)
+        self.assertEqual(payload_mod.parse_inputs(REF, "2.14.1", "developer-id", "2", True)["client_payload"]["effort"], 1)
+        self.assertEqual(payload_mod.parse_inputs(REF, "2.14.1", "developer-id", "0", True)["client_payload"]["effort"], 0)
+
+    def test_a_dispatch_body_may_carry_effort_but_only_0_1_or_2_as_a_number(self):
+        body = {"event_type": "build-dmg", "client_payload": {"ref": REF, "version": "2.14.1", "mode": "developer-id", "effort": 0}}
+        self.assertEqual(payload_mod.parse_payload(body)["client_payload"]["effort"], 0)
+        for bad in (3, "0", True, None):
+            with self.assertRaises(payload_mod.PayloadError):
+                payload_mod.parse_payload({**body, "client_payload": {**body["client_payload"], "effort": bad}})
+        with self.assertRaises(payload_mod.PayloadError):
+            payload_mod.parse_payload({**body, "client_payload": {**body["client_payload"], "other": 1}})
+
+    def test_the_schema_names_the_same_effort_values(self):
+        schema = json.loads((ROOT / ".github" / "schemas" / "build-dmg-dispatch.schema.json").read_text())
+        self.assertEqual(schema["properties"]["client_payload"]["properties"]["effort"]["enum"], list(payload_mod.EFFORTS))
+        self.assertNotIn("effort", schema["properties"]["client_payload"]["required"])
+
+    def test_the_runner_passes_the_flag_every_product_ref_knows_and_effort_0_only_when_asked(self):
+        import run_build
+        self.assertEqual(run_build.effort_args(None, False), ["--skip-checks"])
+        self.assertEqual(run_build.effort_args(2, False), ["--skip-checks"])
+        self.assertEqual(run_build.effort_args(1, False), ["--skip-all-checks"])
+        self.assertEqual(run_build.effort_args(2, True), ["--skip-all-checks"])
+        self.assertEqual(run_build.effort_args(0, False), ["--effort", "0"])
+
+    def test_the_workflow_gates_and_the_signed_build_follow_the_validated_effort(self):
+        text = (ROOT / ".github" / "workflows" / "build-dmg.yml").read_text()
+        self.assertIn("needs.validate.outputs.effort == '2'", text)
+        self.assertNotIn("&& !inputs.skip_all_checks", text)
+        self.assertIn("effort: ${{ needs.validate.outputs.effort }}", text)
+        self.assertIn("IN_EFFORT: ${{ inputs.effort || github.event.client_payload.effort }}", text)
+
+
 class SchemaSyncTest(unittest.TestCase):
     def test_schema_files_exist_and_name_the_same_required_fields(self):
         dispatch = json.loads((ROOT / ".github" / "schemas" / "build-dmg-dispatch.schema.json").read_text())
@@ -412,6 +459,24 @@ class PublicLogAuditTest(unittest.TestCase):
         for later in ("Install the product's pinned Rust toolchain and both macOS targets", "Install the desktop package", "Build, sign, notarize and verify (output withheld)"):
             self.assertLess(select, names.index(later))
         self.assertRegex(steps[select]["env"]["XCODE_APP"], r"^/Applications/Xcode_\d+\.\d+(\.\d+)?\.app$")
+
+    def test_the_product_venv_for_the_onboarding_walk_is_built_before_the_build_and_holds_the_engine_requirements(self):
+        # Oracle: run 47305856423. The signed, notarized DMG passed every gate except the onboarding walk,
+        # whose chrome-profile step imports the engine package through <product>/venv/bin/python; the hosted
+        # image's Python has no PyYAML ("No module named 'yaml'").
+        action = yaml.safe_load((ROOT / ".github" / "actions" / "build-dmg-mac" / "action.yml").read_text())
+        steps = action["runs"]["steps"]
+        names = [step.get("name") for step in steps]
+        venv = names.index("Create the product venv for the onboarding walk")
+        self.assertLess(names.index("Set up Python 3.14"), venv)
+        self.assertLess(venv, names.index("Import the temporary signing keychain"))
+        self.assertLess(venv, names.index("Build, sign, notarize and verify (output withheld)"))
+        run = steps[venv]["run"]
+        self.assertIn("python3 -m venv venv", run)
+        self.assertIn("venv/bin/python -m pip install", run)
+        # Oracle: run 47340779494 (onboarding walk: "No module named 'jsonschema'"); requirements-dev.txt includes requirements.txt.
+        self.assertIn("-r engine/requirements-dev.txt", run)
+        self.assertNotIn("secrets.", run)
 
     def test_the_xcode_select_step_exports_developer_dir_or_refuses_by_name(self):
         action = yaml.safe_load((ROOT / ".github" / "actions" / "build-dmg-mac" / "action.yml").read_text())
@@ -1037,6 +1102,187 @@ Path(args[args.index("--output") + 1]).write_text(Path(args[-1]).read_text().rep
         self.assertFalse(files[0].resolve().is_relative_to(ROOT))
         self.assertIn(f"Decrypted log: {files[0].resolve()}\n", out)
         self.assertNotIn("hunter2", out)
+
+class EncryptFailedDmgTest(unittest.TestCase):
+    """A failed signed build's DMG leaves the runner only as age ciphertext, in its own artifact."""
+
+    DMG = b"plain dmg bytes that must never be uploaded"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.release = self.root / "release-prod"
+        self.release.mkdir()
+        self.upload = self.root / "build-dmg-encrypted-dmg"
+        self.bin = self.root / "bin"
+        self.bin.mkdir()
+        # Only the stubs: a host's own xcrun (any Mac's /usr/bin) would really run stapler.
+        self.env = {"PATH": str(self.bin)}
+        self.run_env = mock.patch.dict(os.environ, {"GITHUB_RUN_ATTEMPT": "2"})
+        self.run_env.start()
+
+    def tearDown(self):
+        self.run_env.stop()
+        self.tmp.cleanup()
+
+    def _age(self, behaviour="encrypt"):
+        script = self.bin / "age"
+        script.write_text(f"""#!{sys.executable}
+import json, sys
+from pathlib import Path
+args = sys.argv[1:]
+Path({str(self.bin / "age-argv.json")!r}).write_text(json.dumps(args))
+output = Path(args[args.index("--output") + 1])
+plain = Path(args[-1]).read_bytes()
+if {behaviour!r} == "encrypt":
+    output.write_bytes(b"age-encryption.org/v1\\n-> X25519 opaque\\n" + bytes(reversed(plain)))
+elif {behaviour!r} == "copy":
+    output.write_bytes(plain)
+else:
+    output.write_bytes(b"age-encryption.org/v1\\n")
+    sys.exit(1)
+""")
+        script.chmod(0o755)
+
+    def _run(self, version="3.0.2", upload=None):
+        out = io.StringIO()
+        ok = encrypt_failed_dmg.encrypt_dmg(self.release, version, upload or self.upload, self.env, out=out)
+        return ok, out.getvalue()
+
+    def test_only_the_ciphertext_is_staged_and_the_plaintext_is_never_uploaded(self):
+        (self.release / "Blowhorn-3.0.2-universal.dmg").write_bytes(self.DMG)
+        self._age()
+        ok, out = self._run()
+        self.assertTrue(ok)
+        files = _every_file(self.upload)
+        self.assertEqual([f.name for f in files], ["Blowhorn-3.0.2-universal.dmg.age"])
+        self.assertTrue(files[0].read_bytes().startswith(encrypted_log.AGE_HEADER))
+        self.assertNotIn(self.DMG, files[0].read_bytes())
+        argv = json.loads((self.bin / "age-argv.json").read_text())
+        self.assertEqual(argv[argv.index("--recipient") + 1], encrypted_log.LOG_RECIPIENT)
+        self.assertIn("build-dmg-signed-failed-dmg-attempt2", out)
+        self.assertIn("not published by any workflow", out)
+        self.assertNotIn("plain dmg", out)
+
+    def _xcrun(self, exit_code):
+        script = self.bin / "xcrun"
+        script.write_text(f"#!{sys.executable}\nimport sys\nsys.exit({exit_code})\n")
+        script.chmod(0o755)
+
+    def test_the_public_line_says_the_ticket_state(self):
+        (self.release / "Blowhorn-3.0.2-universal.dmg").write_bytes(self.DMG)
+        self._age()
+        _, out = self._run()
+        self.assertIn("stapled ticket not checked (xcrun is not on this runner)", out)
+
+    def test_the_public_line_says_whether_the_stapled_ticket_validates(self):
+        (self.release / "Blowhorn-3.0.2-universal.dmg").write_bytes(self.DMG)
+        self._age()
+        for exit_code, state in ((0, "stapled ticket valid."), (65, "stapled ticket not valid.")):
+            with self.subTest(exit_code=exit_code):
+                self._xcrun(exit_code)
+                _, out = self._run()
+                self.assertIn(state, out)
+
+    def test_nothing_is_uploaded_without_a_dmg_age_or_a_clean_age_run(self):
+        self._age()
+        ok, out = self._run()
+        self.assertFalse(ok)
+        self.assertIn("no DMG was built", out)
+        self.assertEqual(_every_file(self.upload), [])
+        (self.release / "Blowhorn-3.0.2-universal.dmg").write_bytes(self.DMG)
+        for behaviour in ("copy", "fail"):
+            self._age(behaviour)
+            ok, out = self._run()
+            self.assertFalse(ok, behaviour)
+            self.assertEqual(_every_file(self.upload), [], behaviour)
+        (self.bin / "age").unlink()
+        ok, out = self._run()
+        self.assertFalse(ok)
+        self.assertIn("age is not installed", out)
+
+    def test_a_bad_version_or_an_upload_dir_inside_the_release_dir_is_refused(self):
+        (self.release / "Blowhorn-3.0.2-universal.dmg").write_bytes(self.DMG)
+        self._age()
+        ok, out = self._run(version="../x")
+        self.assertFalse(ok)
+        ok, out = self._run(upload=self.release / "out")
+        self.assertFalse(ok)
+        self.assertEqual(_every_file(self.release / "out"), [])
+
+    def test_a_dmg_symlink_is_not_followed(self):
+        (self.root / "secret.dmg").write_bytes(b"other")
+        (self.release / "Blowhorn-3.0.2-universal.dmg").symlink_to(self.root / "secret.dmg")
+        self._age()
+        ok, _ = self._run()
+        self.assertFalse(ok)
+
+    def test_the_action_uploads_it_only_for_a_failed_signed_build_and_never_as_the_verified_artifact(self):
+        action = yaml.safe_load((ROOT / ".github" / "actions" / "build-dmg-mac" / "action.yml").read_text())
+        steps = action["runs"]["steps"]
+        names = [step.get("name", "") for step in steps]
+        encrypt = steps[names.index("Encrypt the failed build's DMG (ciphertext only)")]
+        upload = steps[names.index("Upload the failed build's encrypted DMG (failed signed build only)")]
+        self.assertEqual(encrypt["if"], "failure() && inputs.mode == 'developer-id'")
+        self.assertEqual(upload["if"], "failure() && inputs.mode == 'developer-id'")
+        self.assertEqual(upload["with"], {
+            "name": "build-dmg-signed-failed-dmg-attempt${{ github.run_attempt }}",
+            "path": "${{ runner.temp }}/build-dmg-encrypted-dmg/*.age",
+            "retention-days": 3,
+            "if-no-files-found": "ignore",
+            "compression-level": 0,
+        })
+        self.assertEqual(upload["with"]["name"].replace("${{ github.run_attempt }}", "2"), encrypt_failed_dmg.artifact_name("2"))
+        self.assertNotEqual(upload["with"]["name"], "blowhorn-desktop-dmg")
+        verified = steps[names.index("Upload the DMG artifact")]
+        self.assertEqual(verified["with"]["name"], "blowhorn-desktop-dmg")
+        self.assertNotIn("if", verified)
+        self.assertLess(names.index("Upload the encrypted log (failed build only)"), names.index(encrypt["name"]))
+        self.assertLess(names.index(upload["name"]), names.index("Delete the temporary signing keychain"))
+
+
+class VerifyDmgWorkflowTest(unittest.TestCase):
+    """verify-dmg.yml verifies one released DMG and can do nothing else."""
+
+    def setUp(self):
+        self.text = (ROOT / ".github" / "workflows" / "verify-dmg.yml").read_text()
+        self.workflow = yaml.safe_load(self.text)
+
+    def test_it_is_dispatch_only_read_only_and_holds_no_signing_secret(self):
+        self.assertEqual(list(self.workflow[True]), ["workflow_dispatch"])
+        self.assertEqual(self.workflow["permissions"], {"contents": "read"})
+        job = self.workflow["jobs"]["verify"]
+        self.assertEqual(job["runs-on"], "macos-26")
+        self.assertNotIn("environment", job)
+        self.assertEqual(sorted(set(re.findall(r"secrets\.([A-Z_]+)", self.text))), ["DMG_SOURCE_TOKEN"])
+        for word in ("DEVELOPER_ID", "APPLE_API", "notarytool", "codesign --sign", "gh release", "publish-dmg", "repository_dispatch"):
+            self.assertNotIn(word, self.text, word)
+
+    def test_the_inputs_are_validated_before_anything_is_fetched(self):
+        steps = self.workflow["jobs"]["verify"]["steps"]
+        names = [step.get("name", step.get("uses", "")) for step in steps]
+        self.assertLess(names.index("Validate the inputs"), names.index("./.github/actions/checkout-product"))
+        self.assertLess(names.index("Validate the inputs"), names.index("Download the DMG and check its sha256"))
+        validate = steps[names.index("Validate the inputs")]["run"]
+        self.assertIn("releases/download", validate)
+        self.assertIn("{64}", validate)
+
+    def test_only_a_failed_run_uploads_and_only_ciphertext(self):
+        steps = self.workflow["jobs"]["verify"]["steps"]
+        uploads = [step for step in steps if "upload-artifact" in step.get("uses", "")]
+        self.assertEqual(len(uploads), 1)
+        self.assertEqual(uploads[0]["if"], "failure()")
+        self.assertEqual(uploads[0]["with"]["path"], "${{ runner.temp }}/build-dmg-encrypted/*.age")
+        self.assertEqual(uploads[0]["with"]["name"].replace("${{ github.run_attempt }}", "2"), encrypted_log.BUILD_DMG.artifact("adhoc", "2"))
+
+    def test_the_verify_runs_privately_and_prints_only_focus_and_timing_lines(self):
+        run = next(step["run"] for step in self.workflow["jobs"]["verify"]["steps"] if step.get("name") == "Verify the DMG (output withheld)")
+        self.assertIn("timed_run.py", run)
+        self.assertIn("--log", run)
+        self.assertIn("grep -E '^(focus:|verify-timing )'", run)
+        self.assertIn("BLOWHORN_TEST_WINDOWS=1", run)
+        self.assertIn("-u GITHUB_ACTIONS", run)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,16 +1,79 @@
 name: Site
 
-# Builds and checks blowhorn.ai on every pull request and push to master, and
-# deploys it to gh-pages (Settings > Pages > Source: gh-pages / root) on
+# Builds and checks blowhorn.ai when a pull request or push to master changes what
+# the site build reads (the paths below), and deploys it to gh-pages (Settings > Pages > Source: gh-pages / root) on
 # master. The toolchain is pinned in the repository: Go by go.mod (Hugo
 # modules), Node.js by .nvmrc, and Hugo extended by package.json
 # (hugo-extended). See docs/deploy.md.
+#
+# Workflow lint and the tests of the scripts that read a workflow file live in
+# workflow-checks.yml. The path list is build-site-preview.yml's plus the inputs of
+# the site script tests (internal-worker, signup-worker, tests). Keep the shared part
+# in step with build-site-preview.yml.
 
 on:
   pull_request:
+    paths:
+      - 'content/**'
+      - 'assets/**'
+      - 'layouts/**'
+      - 'data/**'
+      - 'static/**'
+      - 'config/**'
+      - 'i18n/**'
+      - 'archetypes/**'
+      - 'themes/**'
+      - 'api/**'
+      - 'schemas/**'
+      - 'hugo.*'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'npm-shrinkwrap.json'
+      - '.htmlvalidate.json'
+      - '.npmrc'
+      - '.nvmrc'
+      - 'go.mod'
+      - 'go.sum'
+      - 'postcss.config.*'
+      - 'Makefile'
+      - '.github/build/**'
+      - '.github/scripts/**'
+      - 'internal-worker/**'
+      - 'signup-worker/**'
+      - 'tests/**'
+      - '.github/workflows/site.yml'
   push:
     branches:
       - master
+    paths:
+      - 'content/**'
+      - 'assets/**'
+      - 'layouts/**'
+      - 'data/**'
+      - 'static/**'
+      - 'config/**'
+      - 'i18n/**'
+      - 'archetypes/**'
+      - 'themes/**'
+      - 'api/**'
+      - 'schemas/**'
+      - 'hugo.*'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'npm-shrinkwrap.json'
+      - '.htmlvalidate.json'
+      - '.npmrc'
+      - '.nvmrc'
+      - 'go.mod'
+      - 'go.sum'
+      - 'postcss.config.*'
+      - 'Makefile'
+      - '.github/build/**'
+      - '.github/scripts/**'
+      - 'internal-worker/**'
+      - 'signup-worker/**'
+      - 'tests/**'
+      - '.github/workflows/site.yml'
   workflow_dispatch:
 
 permissions:
@@ -18,7 +81,7 @@ permissions:
 
 concurrency:
   group: site-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
   run:
@@ -26,7 +89,7 @@ defaults:
 
 jobs:
   check:
-    name: Lint, build and check
+    name: Build and check
     runs-on: ubuntu-24.04
     steps:
       # Hugo module fetching reaches proxy.golang.org and sum.golang.org, and
@@ -56,13 +119,10 @@ jobs:
       - name: Install dependencies
         run: make setup-ci
 
-      - name: Lint workflows
-        run: make workflow-check
+      - name: Test the site scripts
+        run: make test-scripts-site
 
-      - name: Test check scripts
-        run: make test-scripts
-
-      # Every step below is a make target; `make ci` runs the same sequence locally.
+      # Every step below is a make target; `make ci` runs these and the workflow checks locally.
       # site-check: check-schemas, then one production build into public/, then
       # validate-html, check-links, check-third-party, check-urls, check-no-internal,
       # check-theme, check-platform-docs and check-action-matrix.

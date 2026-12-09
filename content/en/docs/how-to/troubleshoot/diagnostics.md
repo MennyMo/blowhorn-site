@@ -74,8 +74,10 @@ blowhorn diagnostics reports --json
 blowhorn diagnostics report --id <id> --json
 ```
 
-Packages live on this computer only, under
-`data/cache/diagnostics/tells` (or `BLOWHORN_DIAGNOSTICS_DIR` when set).
+Packages live on this computer only, in your account's folder:
+`data/accounts/<user id>/cache/diagnostics/tells`, or
+`data/machine/cache/diagnostics/tells` when signed out (or
+`BLOWHORN_DIAGNOSTICS_DIR` when set).
 Nothing is uploaded. Each package names the Blowhorn and Chrome
 versions, the mode and its driver, the profile and whether it was
 anonymous, and the report exactly as the page produced it -- or why the
@@ -87,8 +89,8 @@ A tells package stays on this computer. To hand the team evidence, build a
 support package instead: the desktop app's Debug area has a Support card
 that walks you through it (see [Use the desktop
 app](/docs/reference/use-the-desktop-app/#debug-area-and-support)), and
-`blowhorn diagnostics bundle` does the same from a terminal. You review
-the exact archive before anything is sent. See [Reviewed support
+`blowhorn diagnostics bundle` and `case-send` do the same from a terminal.
+You review the exact archive before anything is sent. See [Reviewed support
 packages](/docs/reference/support-packages/).
 
 ## Read the logs
@@ -100,9 +102,11 @@ tail, and refresh to re-read it. Nothing here is uploaded.
 ## The fleet's last read errors
 
 When the Dashboard's Fleet card says it can't tell whether the fleet is
-off duty, the list read behind it failed. The card shows the error itself,
-with Retry and Report: Retry re-reads the list, and Report opens support
-with the error pre-filled.
+off duty, the duty read behind it (`blowhorn schedule duty`) failed. That
+read asks only whether this computer, your organization or a stop holds the
+fleet, never your run history, so a long history never causes it. The card
+shows the error itself, with Retry and Report: Retry reads again, and Report
+opens support with the error pre-filled.
 
 The app also keeps the last errors on this computer, so a failing read is
 diagnosable without the app running:
@@ -111,7 +115,7 @@ diagnosable without the app running:
 
 `<log-dir>` is the folder the Service tab's Logs row names - your account's
 folder under the log directory, or `machine/` before anyone is signed in.
-The file holds the last list error and the last status error, each with
+The file holds the last list, status and duty errors, each with
 when it was first read, or null once a read has answered since. The Debug
 area's logs section lists it beside the service logs.
 

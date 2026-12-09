@@ -132,6 +132,28 @@ def rust_steps() -> list[Step]:
     ]
 
 
+#: The crates the Windows build ships, as the product's own Windows cargo test names them.
+WINDOWS_CRATES = ("blowhorn-cli", "blowhorn-host", "blowhorn-chrome-start", "blowhorn-winservice", "blowhorn-extension", "blowhorn-runtime", "blowhorn-cdp")
+
+
+def windows_steps() -> list[Step]:
+    """The product's Windows cargo test: the pinned toolchain, then the crates Windows ships.
+
+    Runs on a free public-repo Windows runner (windows-product-ci.yml); the product repository is
+    private and runs no GitHub-hosted jobs. Lean on purpose: no Python suite, no desktop build.
+    """
+    return [
+        Step("rust toolchain", ("rustup", "toolchain", "install"), cwd="engine/rust", timeout_s=900),
+        Step(
+            "cargo test",
+            ("cargo", "test", *[arg for crate in WINDOWS_CRATES for arg in ("-p", crate)]),
+            cwd="engine/rust",
+            timeout_s=2400,
+            counts="cargo",
+        ),
+    ]
+
+
 def desktop_steps(pnpm: str = "pnpm") -> list[Step]:
     """The desktop job of the product's own ci.yml: install, typecheck, lint, test, build."""
     return [
@@ -361,7 +383,7 @@ def run_steps(steps: list[Step], product: Path, log: Path, out=sys.stdout, *,
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("suite", choices=("desktop", "rust"))
+    parser.add_argument("suite", choices=("desktop", "rust", "windows"))
     parser.add_argument("--product", required=True, type=Path, help="the product repository checkout")
     parser.add_argument("--log", required=True, type=Path, help="private log file, never printed")
     parser.add_argument("--encrypted-dir", type=Path,
@@ -369,6 +391,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.suite == "desktop":
         steps = desktop_steps()
+    elif args.suite == "windows":
+        steps = windows_steps()
     else:
         steps = rust_steps()
     return run_steps(steps, args.product, args.log, suite=args.suite, encrypted_dir=args.encrypted_dir)

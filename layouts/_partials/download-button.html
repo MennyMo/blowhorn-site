@@ -2,14 +2,19 @@
   It links to /download/ unless href says otherwise (the Mac card on /download/
   links to its thanks page). kind is primary (the view's one teal primary, see
   check_install_cta.py), secondary (outline, the header's always) or text (a
-  plain link inside running copy). Context: dict
+  plain link inside running copy). icon draws the download glyph before the
+  label; the page must carry the sprite (layouts/_partials/sprite.html), as
+  /download/ does. Context: dict
     "kind"   primary, secondary or text (default primary)
     "class"  extra classes, e.g. site-cta or mm-download (optional)
-    "href"   target (optional, default /download/) */ -}}
+    "href"   target (optional, default /download/)
+    "icon"   true to draw the download glyph (optional, buttons only) */ -}}
 {{- $kind := .kind | default "primary" -}}
 {{- $href := .href | default ("download/" | relURL) -}}
 {{- if eq $kind "text" -}}
 <a{{ with .class }} class="{{ . }}"{{ end }} href="{{ $href }}">Download</a>
 {{- else -}}
-<a class="button button-{{ $kind }}{{ with .class }} {{ . }}{{ end }}" href="{{ $href }}">Download</a>
+<a class="button button-{{ $kind }}{{ with .class }} {{ . }}{{ end }}" href="{{ $href }}">
+  {{- if .icon }}<svg class="button-glyph" aria-hidden="true" focusable="false"><use href="#glyph-download"></use></svg>{{ end -}}
+  Download</a>
 {{- end -}}

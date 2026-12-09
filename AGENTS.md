@@ -14,7 +14,7 @@ This file is the project's committed home for project-intrinsic agent knowledge:
 
 ## Website, documentation, and feature updates
 
-- Website and documentation updates: make them to the best of your ability, run `make check`, push, open the PR and merge it when ready. Never run them through No Mistakes (Lee, 6 Nov 2026).
+- Website and documentation updates: make them to the best of your ability, run `make check`, push, open the PR and merge it immediately, without waiting for review. Never run them through No Mistakes (Lee, 6 Nov 2026).
 - Code that is not the website (the `signup-worker/` and `internal-worker/` Workers, `.github/scripts/`, workflows, the Makefile): update its tests and its internal and external documentation, then run the change through No Mistakes at a maximum of three turns.
 
 ## Building the site locally
@@ -55,6 +55,9 @@ Every link to Blowhorn Tells (the free "Am I a Bot?" check) is built by
 `layouts/_partials/tells-link.html` from `data/tells.json`, with UTM tags and a
 placement; never hard-code a Tells URL in a template. `make check-tells` fails a
 lost placement or a mistagged link ([docs/tells.md](docs/tells.md)).
+`/open/<route>/` pages are https links into the desktop app, one per route in
+`data/app_links.json` (`layouts/open.html`, `assets/js/open-app.js`); the list
+is closed and navigation only ([docs/open-links.md](docs/open-links.md)).
 Every docs page also shows a contact-support card under the Tells card
 (`docs-support-card.html`, `data/support.json`); both use the `docs-rail-card`
 classes that show one copy per width ([docs/tells.md](docs/tells.md)).
@@ -117,8 +120,8 @@ regenerate them. Claims on every page come from the product repository's
   Download and install pages (`/download`, `/download/thanks`, `docs/reference/requirements`,
   `docs/how-to/set-up/`) state the exact requirement: "Requires macOS 13 or newer and Google
   Chrome 142 or newer" (142 is the engine's `MINIMUM_CHROME_MAJOR`), never "for now". On
-  `/download` each card also repeats its own minimum (`.download-req`; `download.js` keeps it
-  when it refills the Mac card), so a floor change touches the cards, the requirements block
+  `/download` each setup step and card also repeats its own minimum (`.download-req`), so a
+  floor change touches the steps, the cards, the requirements block
   and `/download/thanks`. Docs about
   using the app or CLI name Google Chrome and "Chrome profile", matching the app's labels ("Add to
   Chrome", "Show my Chrome profiles"). Competitor facts, Chrome Web Store, code, commands and URLs
@@ -192,6 +195,11 @@ Check the built HTML in `public/`, not the source. Goldmark's typographer is off
 stay straight; HTML is not minified so html-validate can check what ships. For a visual
 change, follow the screenshot checklist in `docs/deploy.md` (390, 820 and 1440 px, light
 and dark, no horizontal scroll from 320 px).
+Docs columns are `.prose-fluid`: the measure bounds running text, tables span the column and
+scroll inside `.table-scroll`, and table code never wraps (DESIGN.md "Tables and wide content").
+Below 992px the docs nav waits behind the "Docs menu" disclosure and below 1280px the contents
+are an inline "On this page" disclosure (DESIGN.md "Docs navigation on narrow screens").
+`make check-docs-layout` measures both in headless Chrome, so it needs Chrome or `CHROME_BIN`.
 
 ## Worktrees and landing a change
 
@@ -203,7 +211,7 @@ and dark, no horizontal scroll from 320 px).
   second clone.
 - **Website and documentation changes skip no-mistakes.** Layouts, content, styles, data
   files and their schemas, and these docs: commit in the worktree, run `make check`, push the
-  branch, open the pull request with `gh-axi pr create` and merge it. A pull request that also
+  branch, open the pull request with `gh-axi pr create` and merge it immediately. A pull request that also
   touches code outside the website follows the next rule.
 - **Other code lands through no-mistakes, at most three runs per pull request.** Commit in
   the worktree, then run `no-mistakes axi run --intent "<goal>"` (a clone without a

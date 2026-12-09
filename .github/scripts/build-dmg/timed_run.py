@@ -17,7 +17,7 @@ Children start with the default SIGPIPE handler (subprocess restores it), so
 a `producer | head` pipeline in a product script exits as it would in a
 terminal rather than spinning under the runner's ignored SIGPIPE.
 
-Usage: timed_run.py --label NAME --timeout-minutes N --log FILE -- CMD...
+Usage: timed_run.py [--prefix NAME] --label NAME --timeout-minutes N --log FILE -- CMD...
 """
 
 from __future__ import annotations
@@ -276,8 +276,8 @@ def progress_line(line: str, known_tests: frozenset[str] = frozenset()) -> str |
     return failure_line(line, known_tests)
 
 
-def say(label: str, message: str) -> None:
-    print(f"build-dmg: [{stamp()}] {label}: {message}", flush=True)
+def say(prefix: str, label: str, message: str) -> None:
+    print(f"{prefix}: [{stamp()}] {label}: {message}", flush=True)
 
 
 def resolve_program(cmd: list[str]) -> list[str]:
@@ -312,10 +312,11 @@ def run_logged(
     env: dict[str, str] | None = None,
     popen: Callable[..., subprocess.Popen] | None = None,
     known_tests: frozenset[str] = frozenset(),
+    prefix: str = "build-dmg",
 ) -> tuple[int, int, bool]:
     """Run *cmd* with output to *log*; return (exit status, seconds, timed out)."""
     log.parent.mkdir(parents=True, exist_ok=True)
-    say(label, f"start (limit {timeout_s / 60:g} min)")
+    say(prefix, label, f"start (limit {timeout_s / 60:g} min)")
     started = time.monotonic()
     timed_out = threading.Event()
     last = None
@@ -343,21 +344,22 @@ def run_logged(
                         failing_files.add(public)
                     if public and public != last:
                         last = public
-                        say(label, public)
+                        say(prefix, label, public)
             status = proc.wait()
         finally:
             timer.cancel()
             proc.stdout.close()
     elapsed = int(time.monotonic() - started)
     if timed_out.is_set():
-        say(label, f"timed out after {elapsed}s (limit {timeout_s / 60:g} min); the process group was killed. The private log has the output.")
+        say(prefix, label, f"timed out after {elapsed}s (limit {timeout_s / 60:g} min); the process group was killed. The private log has the output.")
         return 124, elapsed, True
-    say(label, f"end (exit {status}, {elapsed}s)")
+    say(prefix, label, f"end (exit {status}, {elapsed}s)")
     return status, elapsed, False
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--prefix", default="build-dmg")
     parser.add_argument("--label", required=True)
     parser.add_argument("--timeout-minutes", required=True, type=float)
     parser.add_argument("--log", required=True, type=Path)
@@ -366,7 +368,7 @@ def main(argv: list[str] | None = None) -> int:
     cmd = args.cmd[1:] if args.cmd[:1] == ["--"] else args.cmd
     if not cmd:
         parser.error("a command is required after --")
-    status, _, _ = run_logged(cmd, label=args.label, log=args.log, timeout_s=args.timeout_minutes * 60)
+    status, _, _ = run_logged(cmd, label=args.label, log=args.log, timeout_s=args.timeout_minutes * 60, prefix=args.prefix)
     return status
 
 

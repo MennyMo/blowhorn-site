@@ -26,12 +26,12 @@
     },
     {
       "t": "Queue a draft",
-      "b": "Ask it to draft a post. It lands unapproved until you approve it in the app."
+      "b": "Ask it to draft a post. It stays a draft until it is marked ready, and Grok Bot cannot approve it."
     }
   ],
   "note": {
     "t": "You approve what goes out",
-    "b": "Grok Bot can queue a draft for your approval. It cannot approve, post or publish on its own. You stay in control of what goes out."
+    "b": "Grok Bot can queue a draft. It cannot approve, post or publish on its own, and the desktop app does the posting from your computer. You stay in control of what goes out."
   },
   "steps_title": "Setup",
   "steps": [

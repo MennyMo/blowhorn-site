@@ -14,7 +14,7 @@ Whitespace separates ideas. A title never touches its content, and sections neve
 | `--grid-gap` | 24px | 32px | Card grid gutters |
 | `--stack-gap` | 16px | 16px | Stacked items (FAQ, lists) |
 | `--card-pad` | 28px | 36px | Card padding |
-| `--text-measure` | 64ch | 64ch | Paragraph line length |
+| `--text-measure` | 64ch | 64ch | Paragraph line length (running text only; see Tables and wide content) |
 
 Rules:
 
@@ -26,6 +26,28 @@ Rules:
 - Cards get `--card-pad` on every side and `--grid-gap` between them. Don't shrink either to fit more in; cut copy instead.
 - Never hard-code a margin or padding in px on a page template. Add or reuse a token.
 - Check 1280, 390 and 320 widths, light and dark, before merging.
+
+## Tables and wide content
+
+The measure bounds running text, not the column. Source: "Data tables" and "Line length" in `assets/css/site.css`, `layouts/_markup/render-table.html`.
+
+- **Docs frame.** Docs pages (`body.docs`) frame the header, the docs shell and the footer in `--measure-docs` (1440px) instead of `--measure` (1120px): the shell is three columns (sidebar, content, contents rail), so at 1440px the content column is about 850px, not 530px. Header, sidebar and footer share one left edge.
+- **Fluid prose.** A docs column is `.prose.prose-fluid`: it takes its whole grid track. Paragraphs, lists, quotes, headings and the section index keep `--text-measure`; tables, code cards, figures and card grids use the full column. Use `.prose-fluid` for any other column that mixes prose with wide content; never cap a whole column at the paragraph measure.
+- **Data tables.** Every Markdown table renders inside `.table-scroll` (a keyboard-focusable group) with one look: 14/20 type, semibold header in `--ink-wordmark`, a hairline under each row, first column flush with the text. Docs tables span the column. In a three-plus-column docs table each description column (one after the key whose cells average 40 characters or more, else the one with the most text; tagged `table-desc` by the render hook, wherever it sits) keeps a 12rem floor (about 26 characters a line; two of them still fit beside a tool name at 1440px), so a table that must scroll never collapses it to a word a line.
+- **The key column fits its content.** A docs table's first column (the tool, flag or field each row is about) is as wide as its widest cell and no wider; the table's spare width goes to the columns after it. A prose key wraps at `--table-key-cap` (14rem), so it cannot dominate a narrow screen; an identifier never wraps, so a key column is never narrower than its longest identifier, and an identifier key is never cut or spilled to meet the cap (below 640px the whole table scrolls, key included). Column headers are short labels and stay on one line; a description header may wrap. The render hook puts each key in a `.table-key` block (as wide as its content, capped, never under its longest unbreakable run).
+- **Identifiers never split.** Code in a docs table cell does not wrap; a table too wide for its column scrolls inside its wrapper. Code in other tables (the field manual's commands) breaks only at its spaces. Inline code and running text use `overflow-wrap: break-word`, never `anywhere`: they break inside a token only when it cannot fit on a line of its own, and they never shrink a table or flex column's minimum width.
+- **Scroll affordance.** While a table has more to one side, that edge fades out (a mask driven by the wrapper's scroll position, so it reads on light, dark and the dark glow). A table that fits shows no fade, and a focused table drops it so the focus ring shows whole. From 640px a docs table's first column is sticky: it takes the page surface and a neutral column rule only once the table has scrolled. On a phone the whole table scrolls. Browsers without scroll-driven animations get the same scrolling table without the fade or sticky column.
+- `make check-docs-layout` (in `make check`) measures every docs page in headless Chrome at real screen sizes (1440x900, 1024x768, 768x1024, 375x812, 320x568) and fails a sideways page scroll, a wrapped identifier in a table, a table narrower than its column, a key column wider than its widest cell (a prose key counted at 14rem, an identifier in full) or a key spilling over its column, a paragraph without a measure, or a 1440px column under 800px or out of line with the header.
+
+## Docs navigation on narrow screens
+
+A reader who lands on a docs page sees the page first. Source: "Docs menu" and "On this page, inline" in `assets/scss/_styles_project.scss`, `layouts/_partials/sidebar-tree.html`, `layouts/_partials/docs-toc-inline.html`, `assets/js/docs-toggle.js`.
+
+- **One breakpoint.** The docs shell stacks into one column below 992px, and the section nav follows that same breakpoint (Docsy's own is 768px, which put about forty links above the article at 768 to 991px).
+- **Docs menu.** Below 992px the sidebar is one row: the search field, always visible, and an outline "Docs menu" button with a chevron. The button's visible text is its name; it carries `aria-expanded` and `aria-controls`. Opened, the nav is a bounded panel (at most 70vh) under the row that scrolls on its own, with the current page scrolled into view; Escape closes it and returns focus to the button. From 992px the nav is always in the sidebar and the button is gone.
+- **On this page.** The contents rail shows from 1280px. Below that, the same list is a closed `<details>` disclosure under the page title and lead (a list, not a second nav landmark); following a link closes it. Article pages carry it; the docs landing, a hub of cards, does not.
+- Controls use the page's tokens: 40px minimum height, `--line-strong` edge, `--radius-md`, `--surface`, the focus ring (`--focus-ring`), the docs sidebar's 14/20 text size at weight 600, and the one docs chevron (the `docs-chevron` mixin, shared with the sidebar's section folds).
+- `make check-docs-layout` fails when the article title starts below the top half of the first screen at any width, when the nav is open on load or the button is missing or off the search row below 992px (or the reverse from 992px), when the inline contents are missing below 1280px or show beside the rail, and when, below 992px, the opened menu is taller than 80% of the screen, marks or shows no current page, or does not close on Escape with focus back on its button. It measures every docs page at real screen sizes (1440x900, 1024x768, 768x1024, 375x812, 320x568).
 
 ## Cards
 
@@ -84,7 +106,19 @@ Live specimen: /brand/#cards.
 - Every install link says "Download" and comes from `layouts/_partials/download-button.html` (kind primary, secondary or text). The header's is always secondary.
 - A view has one teal primary (`.button-primary`) in its main content. A free check is a text link; a second action is an outline button.
 - `make check-install-cta` (in `make check`) fails a second primary or an old label. Docs are skipped; the home page is pending its rebuild (#418).
-- `/download/`: the Mac button is the only primary. The extension, the command and the bookmarklet are outline buttons. Windows is a plain line.
+- `/download/`: the extension's "Add to browser" (setup step 2) is the only primary. Every Download (step 1, the Mac and Windows cards, the Windows pointers ZIP in `static/downloads/`), the CLI and blowhorn-axi links and the bookmarklet are outline buttons. The Windows app card follows `data/download.json`: with its `windows` field it lists the preview (a boxed "Preview" badge, an outline Download straight to the installer with its name and size, links to the install guide and the `.sha256`, then the outline "Notify me of the full release"); without it, it is the muted coming-soon card with only the notify button. Either way the waitlist form's submit is a form button, not a page call to action. See "Download page" below.
+
+## Download page
+
+`/download/` (`layouts/download.html`) reads top to bottom as: get it, then everything else.
+
+1. **The hero** is the title, one line, and the two setup steps on one glass panel: step 1 the app, step 2 the browser extension (the page's one primary). Side by side from 820px, divided by a neutral column rule; stacked below that, with the icon above each step on a phone.
+2. **Step 1 is picked for the visitor's computer.** It shows the Mac (and does with no script); `download.js` shows the Windows preview instead to a Windows visitor, only when the page has one. Under the panel one line points to every platform, or, before the preview, to the Windows waitlist. Never guess a download the page does not carry.
+3. **Every platform** is one card per platform. A card is a head (icon, title, facts), one sentence, and a file row: the requirement and the file's facts on the left, its outline Download on the right, between two hairlines. Links (release notes, checksums, install guide) close the card, at its foot.
+4. **Tools** are the Blowhorn CLI and blowhorn-axi side by side, each with its eyebrow, its facts, one terminal card and its requirement, button and links at the foot. The bookmarklet and the Windows pointers each span a row below, in two halves: the copy, then the video or the file row.
+5. **What you need** closes the page with the exact requirement sentence.
+
+Facts (version, size, date) are one muted caption line joined by middle dots; a wrapped line ends on a dot, never starts with one, and a fact the script has not filled yet takes no space. Statuses such as "Preview" are a boxed mono badge, never a pill. Every card states its own minimum (`.download-req`). The page has no section navigation; the line under the hero is the only jump. `make check-download-page` checks the built structure.
 
 ## Concision
 
@@ -102,6 +136,8 @@ Say less, more clearly. Turn the verbosity dial down a notch from your first dra
 - [ ] New sections use the shared section and `.section-head` classes, not page-specific spacing
 - [ ] Sections are clearly separated (whitespace, then divider or background shift if needed)
 - [ ] Paragraphs stay within `--text-measure`; cards use `--card-pad` and `--grid-gap`
+- [ ] Tables, code and figures use the full column (`.prose-fluid`); no identifier in a table wraps; wide tables scroll inside `.table-scroll`
+- [ ] Docs pages: the article title is on the first screen at 320 to 1440px; the Docs menu and On this page disclosures work by keyboard
 - [ ] No coloured stripe on one edge of a card, callout, quote, table row or panel, and no hard offset shadow; no two cards in a row, and no card and the one above it, share a card variant, at any width the grid shows
 - [ ] Checked at 1280, 390 and 320 px, light and dark
 - [ ] One teal primary per view; install links come from `download-button.html` and say "Download"
@@ -115,7 +151,7 @@ Rule (Lee, 12 Oct 2026): **anywhere the site shows a command a reader might run,
 1. **Every code block is a terminal code card:** title bar with three dots, a file or `terminal` label, a language pill and a Copy button, in a window that is light in light mode and near-black in dark mode (a window, not a card variant; see Cards). Docs fences get it through the render hook; layouts call the partial.
 2. **Declare the language.** Each card names the language of its actual content (`bash`, `markdown`, `json`, `toml`, `yaml`...) so Chroma highlights it with the brand token colours. Markdown front matter is highlighted as YAML.
 3. **Prompts and output are never copied.** Shell cards draw a `$` before each command line (not before comments, blank lines or continuation lines) as an unselectable element that copy drops. Untyped or `text` fences are sample output: labelled `output`, muted, no copy button.
-4. **Inline commands in prose** (`blowhorn ...` in backticks) get a small copy button after them. Commands with placeholders such as `<url>` are not copyable; show them in a card with the placeholder explained instead.
+4. **Inline commands in prose** (`blowhorn ...` in backticks) get a small copy button after them. A layout marks any other inline command with `data-copy` (`<code data-copy>npx blowhorn-axi</code>`), since the script cannot tell it from a name. Commands with placeholders such as `<url>` are not copyable; show them in a card with the placeholder explained instead.
 5. **Accessible:** the copy button is a real button with an `aria-label`, reachable by keyboard, and "Copied" is announced through an `aria-live` region. Code scrolls horizontally rather than wrapping; it must work at 320px.
 6. **No third-party scripts** for highlighting or copy: Hugo's built-in Chroma with class output, and a small local script.
 

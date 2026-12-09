@@ -14,7 +14,8 @@ Pages hosts only the marketing site and small static files.
 |------|-------|
 | Marketing site | GitHub Pages, built by Hugo from this repo, at <https://blowhorn.ai> (see [deploy.md](deploy.md)) |
 | macOS DMG | Release asset on this repo |
-| Checksums | `SHA256SUMS.txt` attached to each release |
+| Windows preview installer | Release asset on the same `vX.Y.Z` release, when it was published with a verified `build-windows.yml` run ([Publishing the Windows preview with the release](#publishing-the-windows-preview-with-the-release)) |
+| Checksums | `SHA256SUMS.txt` attached to each release (the DMGs); the Windows installer carries its own `.sha256` |
 | Update manifest (later) | Release asset next to the DMG (for example `latest-mac.yml` for electron-updater, or a Sparkle `appcast.xml`) |
 
 ## Release conventions
@@ -25,6 +26,11 @@ Pages hosts only the marketing site and small static files.
   - `Blowhorn-<version>-mac-<arch>.dmg`, where `<arch>` is `universal`, `arm64`, or `x64`
   - `Blowhorn-mac.dmg`, a copy of the same file under a fixed name (not linked from the site)
   - `SHA256SUMS.txt`
+  - Optional, together or not at all: `Blowhorn-<version>-x64-setup.exe` (the Windows
+    preview installer), `Blowhorn-<version>-x64-setup.exe.sha256` and
+    `Blowhorn-Preview.cer` (the preview certificate's public half). The release notes'
+    Download section says which: the Windows lines, or "Windows: no preview build in
+    this release."
 - **Download URL** (used by the site): the versioned disk image of the current
   desktop release,
 
@@ -40,18 +46,38 @@ Pages hosts only the marketing site and small static files.
 
   The version is pinned in `data/download.json`. `publish-dmg.yml` bumps it
   on master and redeploys the site after every public release (its `pin`
-  job, `make dmg-pin-download`); a draft published by hand later needs the
-  same `make dmg-pin-download` run, or a one-line PR. Never build a download link on
-  `/releases/latest`: this repository also publishes blowhorn-axi releases
-  (`axi-vX.Y.Z`), GitHub resolves `latest`
+  job, `make dmg-pin-download`). A draft published by hand later needs the
+  same `make dmg-pin-download` run, or a one-line PR. If the `pin` job pushes
+  the version and fails to start `site.yml`, use **Re-run failed jobs** on the
+  original **Publish DMG release** run. With the version already pinned, the
+  job checks `site.yml` runs for the current master commit and dispatches a
+  deployment if none has succeeded or is still pending.
+
+  Never build a download link on `/releases/latest`: this repository also
+  publishes blowhorn-axi releases (`axi-vX.Y.Z`). GitHub resolves `latest`
   to whichever stable release was created most recently, and the always-latest
-  URL 404s whenever one of those is the newest. The site's Download section
-  (`assets/js/download.js`) reads the release list from GitHub's API in the
-  visitor's browser and fills in the newest desktop release by the same rule
-  the app's update check uses (the newest non-draft, non-prerelease release
-  whose tag is exactly `vX.Y.Z` and which carries `Blowhorn-mac.dmg`), so an
-  outage or rate limit only means the pinned version's details show, never a
-  dead link.
+  URL 404s whenever one of those is the newest. `/download/` is built from the
+  pinned version: its version, file names, release notes and `SHA256SUMS.txt`
+  links need no script. `assets/js/download.js` reads the release list from
+  GitHub's API in the visitor's browser and adds only what the build cannot
+  know: the disk image's size and publish date, from the pinned release
+  (`v<version>`, published and carrying `Blowhorn-mac.dmg`; a newer desktop
+  release that is not pinned yet is ignored, so the page never describes a
+  file its Download does not fetch), and blowhorn-axi's version and release
+  page, from the newest published release tagged exactly `axi-vX.Y.Z`. An
+  outage or rate limit only leaves those details out, never a dead link.
+
+  The Windows card on `/download/` links
+  `https://github.com/blowhorn-ai/blowhorn-site/releases/download/v<version>/Blowhorn-<version>-x64-setup.exe`
+  only when `data/download.json` has its optional `windows` field (`sha256` and
+  `size`, `schemas/download.schema.json`); so does the hero's first setup step,
+  which offers that installer to a Windows visitor. The `pin` job writes that field from the
+  published release itself, only when it carries the installer with a digest and
+  its `.sha256`; otherwise the field is absent, the card shows "coming soon" and
+  the hero keeps the Mac step.
+  `check_download_links.py` fails a built page that links any other installer URL.
+  A hand pin of a release that carries the installer must copy the asset's digest
+  (without `sha256:`) and size into that field, or leave it out.
 - **Versioned URL:**
   `https://github.com/blowhorn-ai/blowhorn-site/releases/download/v1.0.0/Blowhorn-1.0.0-mac-universal.dmg`
 - Releases are never overwritten. Ship a new patch version instead.
@@ -77,7 +103,7 @@ dispatches `cut-desktop-release.yml` with `--ref master`. The master run
 bumps and tags `desktop-vX.Y.Z` in the private product repository, calls
 `build-dmg.yml` for Linux gates and the signed DMG, and attaches the image
 to both the private `desktop-vX.Y.Z` release and this public `vX.Y.Z`
-release. `axi-v*` publishes are skipped; any other tag is rejected.
+release. `axi-v*` and `windows-v*` publishes are skipped; any other tag is rejected.
 
 The created-release run's `github.ref` is the tag, not `master`, so
 `release-desktop.yml` does not run the signed job and does not see
@@ -131,7 +157,13 @@ send support cases or failure reports.
 
 **Artifacts:** the only uploads are the DMG and its sha256 manifest, retained for
 1 day, and, when a Linux gate or a Mac job fails, that job's log as `age`
-ciphertext (below), retained for 3 days. The Mac build's full log stays under
+ciphertext (below), retained for 3 days. When a signed build fails after the DMG was built (for example the
+quiet-run focus gate, which runs after notarization), the DMG on disk is also uploaded as `age` ciphertext, as the
+artifact `build-dmg-signed-failed-dmg-attempt<N>`, retained for 3 days. It is never named `blowhorn-desktop-dmg`, so
+no workflow publishes it, and the public log line says whether its stapled ticket validates. A key holder fetches it
+with `gh run download <run id> -R blowhorn-ai/blowhorn-site -n build-dmg-signed-failed-dmg-attempt<N> -D <dir>` and
+`age -d -i ~/.config/blowhorn/ci-log.agekey -o <name>.dmg <dir>/<name>.dmg.age`, then verifies it locally before
+anything is published. The Mac build's full log stays under
 `RUNNER_TEMP` and is never printed, cached or uploaded as plaintext. The public log shows only
 fixed phase labels with UTC start and end times (keychain import is limited
 to 5 minutes, the build to 100 minutes, inside the 120-minute job), release
@@ -139,6 +171,38 @@ phase names, and the notarization submission id and status. Private source
 is checked out sparsely, with internal paths excluded. The Mac job caches
 the Cargo registry and git sources, keyed on `Cargo.lock` and the exact
 `rustc` version, and does not cache `engine/rust/target`.
+
+### Verify DMG (verify only)
+
+`verify-dmg.yml` runs only the DMG verification (the static gates, the packaged smoke, the upgrade smoke, the
+onboarding walk and the quiet-run focus sentinel) against a DMG that is already built, on a GitHub-hosted macOS
+runner of this public repository, so it costs no GitHub spend. It does not build, sign, notarize, release or
+publish, and holds no signing secret; its one secret is the read-only product source token. Dispatch-only:
+`gh workflow run verify-dmg.yml -R blowhorn-ai/blowhorn-site -f ref=<product commit> -f version=<X.Y.Z> -f dmg_url=<a .dmg under this repository's release downloads> -f dmg_sha256=<sha256>`.
+The DMG's version must be the product commit's version. The output stays in a private log; the run prints only the
+focus sentinel's lines and the verify's timing marks, and a failed run uploads the whole log as `age` ciphertext
+(`build-dmg-adhoc-log-attempt<N>`, `make build-dmg-log RUN=<run id> JOB=adhoc`).
+
+### Product CI on the product tip
+
+A developer-id cut skips its own Linux gates (about 40 minutes) when a green
+Product CI run already names the cut's parent commit. `product-ci-tip.yml`
+makes that run exist before anyone cuts: every 15 minutes it reads the product
+master tip with the read-only source token and dispatches `product-ci.yml` for
+it, when the tip is at least 10 minutes old, has no Product CI run yet (a red
+run is never retried; a cancelled one is), and fewer than 2 Product CI runs
+are active. It runs on a hosted runner in this public repository. The source
+token reaches one step and nothing private is printed. A cut from a tip that
+is green skips the gates and goes from about 80 minutes to about 40.
+
+### Release effort on the GitHub-hosted job
+
+The release script's effort level reaches the GitHub-hosted job as an optional `effort` (0, 1 or 2) in the `build-dmg`
+dispatch payload, or as the `effort` input of a manual dispatch (default 2). 2 runs the Linux gates (or reuses a
+green run), the DMG verification, the packaged smoke, the upgrade smoke and the onboarding walk. 1 (the older
+`skip_all_checks`) skips the Linux gates and the app launches and keeps the DMG verification. 0 also skips the DMG
+verification (`--effort 0`). Signing, notarization and stapling run at every level. Levels 3 and 4 are source checks
+run where the release starts, never here. An absent effort is 2, which is what the job always ran before.
 
 ### Reading a failed Product CI log
 
@@ -222,21 +286,103 @@ make build-dmg-log RUN=<run id> JOB=adhoc   # or JOB=signed; KEY=<identity file>
 gh workflow run build-windows.yml -f ref=<product commit sha> -f version=<X.Y.Z>
 ```
 
-- It runs the same Linux gates as the DMG build first, then checks the private product out sparsely with the read-only `DMG_SOURCE_TOKEN`, as the DMG build does.
+- It runs no Linux gates (they left the workflow on December 4): the payload check runs inside the Windows job. That job runs unattended under the `windows-preview-signing` environment, which is restricted to this repository's `master` branch (a custom branch policy) and has no required reviewers: a run dispatched on `master` starts without an approval, and a run from any other branch cannot reach the signing secrets. It checks the private product out sparsely with the read-only `DMG_SOURCE_TOKEN`, as the DMG build does.
 - The installer is signed with one self-signed development certificate. Its private key and password are the `WINDOWS_PREVIEW_CERT_PFX_BASE64` and `WINDOWS_PREVIEW_CERT_PASSWORD` secrets of the `windows-preview-signing` environment, passed to the build step alone. Only the public `.cer` is ever published. Testers see SmartScreen once and choose "More info", then "Run anyway".
-- Build output goes to a log under `RUNNER_TEMP` that is never printed, uploaded or cached. The only artifact is the installer and its `.sha256`, kept 1 day.
-- A second job, `smoke-windows`, downloads that artifact on a fresh Windows runner and runs `.github/scripts/build-windows/smoke.py`: a silent install into a throwaway folder, the packaged engine answering `--version`, `config show` and `platforms capabilities --json` with every user folder pointed at throwaway ones, and the uninstaller. It also runs a real signed-out `schedule tick` in the throwaway folders, which must exit with its named cause and leave its heartbeat, and a `report --no-open` with no data, which must write its page, and a real pass against a loopback stand-in Cloud (`tick_stub.py`, 127.0.0.1 only, made-up ids) with one due `report` row, which must claim it, run it as the engine's own child and release it, and the resident `service run` against the same stand-in, which must run that pass and write its state, and the sign-in task through install, `service stop` (which disables it, so it stays stopped), a status that reads stopped, and uninstall. It prints a label and ok or failed per check and never the product's output. It holds no secret. The native host registration and Chrome connecting to the extension over a throwaway profile are not in it yet.
-- A published preview is a GitHub pre-release named "Blowhorn for Windows (preview)" with short install notes. It never moves the site's download pin.
+- Build output goes to a log under `RUNNER_TEMP` that is never printed, uploaded or cached. The build job's only artifact is `blowhorn-windows-preview`, the installer and its `.sha256`, kept 1 day; the smoke job keeps an app screenshot for 3 days.
+- A second job, `smoke-windows`, downloads that artifact on a fresh Windows runner and runs `.github/scripts/build-windows/smoke.py`: a silent install into a throwaway folder, the packaged engine answering `--version`, `config show` and `platforms capabilities --json` with every user folder pointed at throwaway ones, and the uninstaller. It also runs a real signed-out `schedule tick` in the throwaway folders, which must exit with its named cause and leave its heartbeat, and a `report --no-open` with no data, which must write its page, and a real pass against a loopback stand-in Cloud (`tick_stub.py`, 127.0.0.1 only, made-up ids, the contract suite's `{now_minus_...}` time placeholders filled as the suite fills them) with one due `report` row, which must claim it, run it as the engine's own child and release it, and the resident `service run` against the same stand-in, which must run that pass and write its state, and the sign-in task through install, `service stop` (which disables it, so it stays stopped), a status that reads stopped, and uninstall. It prints a label and ok or failed per check and never the product's output. It holds no secret. The Chrome lab (`chrome_lab.py`) is its own step on its own install and runs whatever the smoke said (`if: ${{ !cancelled() }}`), so each reports and the job fails if either does; it drives a throwaway Google Chrome over the DevTools pipe and also checks the engine's `chrome status`, `chrome profiles` and `chrome map` against it: status must read Chrome installed, versioned, running and its profiles readable, `profiles` and `map` run against a loopback stand-in Cloud (`ProfilesCloud`, `GET /api/profiles` only, one made-up profile), the pairing page `map` hands off must appear as a `chrome-extension://` target (never printed, it carries a token), and once Chrome stops, status must read it not running. Labels and ok or failed only.
+- The installer ships on the desktop `vX.Y.Z` release itself, next to the DMG, through `publish-dmg.yml`'s `windows_run_id` ([below](#publishing-the-windows-preview-with-the-release)). Both repositories enforce immutable releases, so it has to be on the draft before that release is published; `gh release upload` to a published release is refused. Through 3.0.4 each installer shipped instead as its own pre-release, tagged `windows-vX.Y.Z` and named "Blowhorn for Windows (preview)" (for example <https://github.com/blowhorn-ai/blowhorn-site/releases/tag/windows-v3.0.4>); those stay as they are, and a new version gets no `windows-v*` release.
+- Never tag a Windows build `vX.Y.Z` or `vX.Y.Z-<suffix>` on its own: any created release whose tag matches the desktop schema starts `release-desktop.yml`, which dispatches a real desktop cut (the old `v0.0.1-preview.N` pre-releases each did). `release-desktop.yml` skips `windows-v*`, as it skips `axi-v*`.
+
+### Publishing the Windows preview with the release
+
+`publish-dmg.yml` takes an optional `windows_run_id`. With it, the public `vX.Y.Z`
+release carries the Windows preview installer from that `build-windows.yml` run.
+Without it, the release carries the Mac build only, exactly as before, and its notes
+say "Windows: no preview build in this release."
+
+**Order.** The Windows build needs the product tag, and the release is immutable once
+published, so the release script runs these steps in this order:
+
+1. Push `desktop-vX.Y.Z` (as today).
+2. Dispatch `build-windows.yml` on `master` with `ref` = the commit `desktop-vX.Y.Z`
+   points at (`gh api repos/blowhorn-ai/blowhorn/commits/desktop-vX.Y.Z --jq .sha`),
+   `version` = `X.Y.Z` and `target` = `nsis`. Its run is named
+   "Build Windows preview X.Y.Z <sha>"; take its id from
+   `gh run list --repo blowhorn-ai/blowhorn-site --workflow build-windows.yml`.
+3. Nothing to approve: the build job runs unattended under the
+   `windows-preview-signing` environment, restricted to `master` with no required
+   reviewers. Signing stays on that GitHub-hosted job; nothing in the publish signs
+   or sees a signing secret.
+4. Wait for the run to complete. Both `Windows build` and `Windows smoke` must
+   conclude `success` (a skipped smoke is not a verified installer).
+5. Within 1 day of that run (the artifact's retention), send the `publish-dmg`
+   dispatch below with `windows_run_id` set. If the Windows build failed, is still
+   running, or is not wanted, send it without `windows_run_id`: the Mac release never
+   waits for Windows unless the release script chooses to.
+
+**Dispatch payload** (`repository_dispatch`, `event_type` `publish-dmg`; the manual
+run's inputs have the same names):
+
+| Field | Required | Value |
+|---|---|---|
+| `version` | yes | Release tag, `vX.Y.Z` or `vX.Y.Z-<suffix>` (a hyphen makes a prerelease) |
+| `dmg_url` | yes | HTTPS URL of the signed, notarized DMG |
+| `arch` | no | `universal` (default), `arm64` or `x64` |
+| `draft` | no | `false` publishes; anything else (and absent) leaves a draft |
+| `notes` | no | Markdown put above the generated Download and SHA-256 sections |
+| `windows_run_id` | no | Id of the `build-windows.yml` run from step 2, as a string or a number. Absent or empty: Mac only |
+
+```bash
+gh api repos/blowhorn-ai/blowhorn-site/dispatches \
+  -f event_type=publish-dmg \
+  -F 'client_payload[version]=v3.0.5' \
+  -F 'client_payload[dmg_url]=https://api.github.com/repos/blowhorn-ai/blowhorn/releases/assets/<id>' \
+  -F 'client_payload[arch]=universal' \
+  -F 'client_payload[draft]=false' \
+  -f 'client_payload[windows_run_id]=<build-windows run id>'
+```
+
+**What the publish checks** (`make dmg-windows`, `.github/scripts/publish-dmg/windows.py`,
+in the `fetch` job before the DMG is downloaded and before any release exists). Any
+failure fails the run with nothing created:
+
+- the run is this repository's `build-windows.yml`, a `workflow_dispatch` on `master`,
+  completed with `success`;
+- its latest attempt's `Windows build` and `Windows smoke` jobs both succeeded;
+- its run name names this release's version and the product commit that
+  `desktop-vX.Y.Z` (or `refs/releases/desktop-vX.Y.Z`) points at, resolved with the
+  read-only `DMG_SOURCE_TOKEN` on api.github.com, the rule a signed DMG build follows;
+- its `blowhorn-windows-preview` artifact (downloaded with `github.token`, `actions: read`)
+  holds exactly `Blowhorn-X.Y.Z-x64-setup.exe` and its `.sha256`, and the `.sha256`
+  names the installer and matches it;
+- the installer's Authenticode certificate table carries `Blowhorn-Preview.cer`, the
+  public certificate kept at `.github/scripts/publish-dmg/Blowhorn-Preview.cer`
+  (`CN=Blowhorn Preview`, valid to 2029-11-23), whose sha256, which is also its
+  fingerprint, `a553318cecc2b1953887af99afc0009bdb87973337cba9fa8bff63facb75b0a9`, is
+  pinned in the script. A new signing certificate means replacing that file and the pin
+  in the same pull request.
+
+**Then** `make dmg-release` creates the draft with the DMG, `SHA256SUMS.txt`, the
+installer, its `.sha256` and `Blowhorn-Preview.cer` in one `gh release create`, reads
+the three Windows assets back, and requires each digest to be `sha256:<the staged
+file's sum>` and each size to match, before it waits for the CLI tarball (a stable
+release) and publishes. A mismatch leaves the release a draft: delete that draft
+(`gh release delete vX.Y.Z --repo blowhorn-ai/blowhorn-site`; a draft has no tag yet)
+before dispatching again, because the publish refuses an existing release. The release
+notes add the installer, its download URL, the install guide
+(<https://blowhorn.ai/docs/how-to/set-up/install-on-windows-preview/>) and the
+installer's and certificate's SHA-256 lines.
+
+**After publishing**, the `pin` job (stable releases) records the installer in
+`data/download.json`'s `windows` field from the published release, which lists it on
+`/download/`, and the `docs` job starts the docs sync, both as before.
 
 ## Publishing a DMG
 
 The DMG must already be built, signed with a Developer ID certificate, notarized,
 and stapled before it is published (see [Building the desktop DMG](#building-the-desktop-dmg)).
-The publish workflow enforces it: **a public release (`draft=false`)
-must have `require_notarized=true`**, which runs `codesign`, `spctl` and
-`stapler validate` on a macOS runner and refuses to publish on failure. Only a
-draft may skip verification, so an unverified image can be reviewed but never
-published by the workflow.
+Those checks run when the image is built, on the Mac that signs it. This
+publish workflow does not re-verify the signature on a GitHub-hosted Mac.
 
 ### Option A: manual run here
 
@@ -244,9 +390,7 @@ published by the workflow.
    asset or a presigned object-storage URL).
 2. Actions > **Publish DMG release** > **Run workflow**, then fill in `version`
    and `dmg_url`. Leave `draft` checked to review before publishing.
-3. Leave `require_notarized` checked (the default). Untick it only for a draft
-   of an unsigned test image; the workflow refuses `draft=false` without it.
-4. Review the draft release and publish it.
+3. Review the draft release and publish it.
 
 If `dmg_url` needs a bearer token (for example a GitHub API asset URL on a
 private repo, with `Accept: application/octet-stream`), store it as the
@@ -265,7 +409,8 @@ the running one to finish rather than cancelling it.
 ### Option B: triggered from product CI
 
 After it signs and notarizes, the product pipeline sends a `repository_dispatch`
-event to this repo. This needs a token that can write to `blowhorn-ai/blowhorn-site`
+event to this repo (payload and order:
+[Publishing the Windows preview with the release](#publishing-the-windows-preview-with-the-release)). This needs a token that can write to `blowhorn-ai/blowhorn-site`
 (a GitHub App installation token or a fine-grained token with Contents: write),
 stored as a secret in the product repo:
 
@@ -275,8 +420,7 @@ gh api repos/blowhorn-ai/blowhorn-site/dispatches \
   -F 'client_payload[version]=v1.0.0' \
   -F 'client_payload[dmg_url]=https://example.com/Blowhorn-1.0.0.dmg' \
   -F 'client_payload[arch]=universal' \
-  -F 'client_payload[draft]=true' \
-  -F 'client_payload[require_notarized]=true'
+  -F 'client_payload[draft]=true'
 ```
 
 The same `publish-dmg.yml` workflow runs, so validation, naming, and checksums
@@ -313,15 +457,18 @@ them, so a step can be rehearsed locally:
 
 | Target | Inputs | Does |
 |---|---|---|
-| `dmg-resolve` | `IN_VERSION`, `IN_URL`, `IN_ARCH`, `IN_DRAFT`, `IN_NOTARIZED`, optional `IN_NOTES`, `GITHUB_OUTPUT` | validates the inputs, refuses a public release that skips verification, writes `notes.md` |
+| `dmg-resolve` | `IN_VERSION`, `IN_URL`, `IN_ARCH`, `IN_DRAFT`, optional `IN_NOTES`, optional `IN_WINDOWS_RUN_ID`, `GITHUB_OUTPUT` | validates the inputs and writes `notes.md` |
+| `dmg-windows` | optional `WINDOWS_RUN_ID`, `VERSION`, `GH_TOKEN` (`actions: read`), `GH_REPO`, `PRODUCT_TOKEN` (read-only product token), optional `GITHUB_OUTPUT` | without a run id, nothing; with one, verifies the `build-windows.yml` run and stages its installer, `.sha256` and `Blowhorn-Preview.cer` in `dist/windows/` |
 | `dmg-download` | `DMG_URL`, optional `DMG_SOURCE_TOKEN` | downloads to `dist/source.dmg` over HTTPS only; the token goes only to GitHub hosts |
 | `dmg-package` | `VERSION`, `ARCH`, and the `notes.md` that `dmg-resolve` wrote | runs `check-dmg.sh`, names the versioned and `Blowhorn-mac.dmg` assets, writes `SHA256SUMS.txt`, moves `notes.md` into `dist/` |
-| `dmg-verify` | (macOS only) | `hdiutil verify`, `codesign`, `spctl` and `stapler validate` on each DMG in `dist/` |
-| `dmg-release` | `GH_TOKEN`, `GH_REPO`, `VERSION`, `PRERELEASE`, `DRAFT`, `GITHUB_SHA`, optional `GITHUB_STEP_SUMMARY`, optional `CLI_TARBALL_WAIT`, optional `CLI_TARBALL_POLL` | creates a draft with the DMG and SHA256SUMS; when not staying a draft, a stable release waits for the CLI tarball and its .sha256, then publishes; refuses an existing tag |
+| `dmg-verify` | (macOS only, optional, not a publish-dmg.yml step) | `hdiutil verify`, `codesign`, `spctl` and `stapler validate` on each DMG in `dist/` |
+| `dmg-release` | `GH_TOKEN`, `GH_REPO`, `VERSION`, `PRERELEASE`, `DRAFT`, `GITHUB_SHA`, optional `GITHUB_STEP_SUMMARY`, optional `CLI_TARBALL_WAIT`, optional `CLI_TARBALL_POLL` | creates a draft with the DMG and SHA256SUMS, plus `dist/windows/` when staged, whose digests it reads back; when not staying a draft, a stable release waits for the CLI tarball and its .sha256, then publishes; refuses an existing tag |
+| `dmg-pin-download` | `VERSION`, `DRAFT`, `PRERELEASE`, `GH_TOKEN`, a master checkout that can push | after a public stable release, pushes `data/download.json` (with `windows` when the release carries the installer) and starts `site.yml`. On retry, starts `site.yml` for an existing pin if master has no successful or pending run |
+| `dmg-sync-docs` | `VERSION`, `DRAFT`, `GH_TOKEN` | after a public release, starts `sync-docs.yml` at `desktop-VERSION` |
 
 ```bash
 GITHUB_OUTPUT=/tmp/out IN_VERSION=v1.2.3 IN_URL=https://example.com/Blowhorn.dmg \
-  IN_DRAFT=true IN_NOTARIZED=true make dmg-resolve   # rehearse input validation
+  IN_DRAFT=true make dmg-resolve   # rehearse input validation
 ```
 
 `dmg-resolve` needs bash 4 or newer (macOS ships 3.2; `brew install bash`).

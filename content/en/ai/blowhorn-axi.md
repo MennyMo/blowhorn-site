@@ -1,11 +1,11 @@
 ---
 title: blowhorn-axi
 seo_title: blowhorn-axi - the agent interface to Blowhorn
-description: blowhorn-axi lets AI agents use Blowhorn. Compact answers built for agents, rehearsal before every action and clear next steps when something goes wrong. Runs on your computer with Node 18 or later.
+description: blowhorn-axi lets AI agents use Blowhorn. Compact answers built for agents, rehearsal before every action and clear next steps when something goes wrong. Runs on your computer with Node 20 or later.
 label: AI native
 lead: The agent interface to Blowhorn
 intro: blowhorn-axi is a small command your AI agent runs to use Blowhorn for you. It speaks the agent's language, rehearses before it acts and always says what to do next.
-status: Version 0.2.0
+status: On npm
 layout: ai
 weight: 10
 lastmod: 2026-10-13
@@ -17,7 +17,7 @@ code:
     lang: text
     copy: false
     code: "count: 2\nprofiles[2]{name,ready}:\n  personal,yes\n  work,no\nhelp[1]:\n  Run `blowhorn-axi profile status --profile work`\n"
-code_note: Needs Node.js 18 or later and the Blowhorn app. Run it once with npx, nothing to install first.
+code_note: Needs Node.js 20 or later and the Blowhorn app. Run it once with npx, nothing to install first.
 cards_title: What makes it agent friendly
 cards:
   - t: Short answers agents can read

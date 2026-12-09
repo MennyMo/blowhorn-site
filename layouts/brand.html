@@ -80,8 +80,9 @@
             {{- end }}
           </ul>
 {{- end -}}
-{{- /* Cast tiles on a dark stage with a WebP download. Takes items (name, note,
-  file, alt, w, h) from static/assets/brand/troops/ and who (the label prefix). */ -}}
+{{- /* Cast tiles on a dark stage with two downloads: the PNG with no background
+  (<file>-transparent.png, primary, for any ground) and the WebP on black. Takes
+  items (name, note, file, alt, w, h) from static/assets/brand/troops/. */ -}}
 {{- define "partials/brand-troop-grid.html" -}}
           <ul class="mascot-grid troop-grid">
             {{- range .items }}
@@ -97,7 +98,8 @@
                   {{- end }}
                 </div>
                 <span class="asset-gets" role="group" aria-label="Download {{ .name }}">
-                  <a class="asset-get caption asset-get-primary" href="{{ printf "assets/brand/troops/%s.webp" .file | relURL }}" download aria-label="Download {{ .name }} as WebP">WebP</a>
+                  <a class="asset-get caption asset-get-primary" href="{{ printf "assets/brand/troops/%s-transparent.png" .file | relURL }}" download aria-label="Download {{ .name }} as a PNG with no background">PNG, no background</a>
+                  <a class="asset-get caption" href="{{ printf "assets/brand/troops/%s.webp" .file | relURL }}" download aria-label="Download {{ .name }} as WebP on black">WebP</a>
                 </span>
               </div>
             </li>
@@ -343,6 +345,7 @@
           <div class="section-head">
             <h2 id="cast-title" class="h2">The cast</h2>
             <p class="muted">Major Blowhorn does not work alone. These are the troops who carry each message out, the barnyard recruits who joined them, and the troublemakers they keep out.</p>
+            <p class="muted">Every one of them is free to use. Each comes as a PNG with no background, so it sits on any ground, and as a WebP drawn on black. Use them whole, as drawn.</p>
           </div>
           <h3 class="h3 troop-group">The troops</h3>
           {{- partial "brand-troop-grid.html" (dict "items" .Params.troops) }}

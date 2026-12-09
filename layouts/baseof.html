@@ -17,5 +17,6 @@
     {{- $codeCard := resources.Get "js/code-card.js" | minify | fingerprint }}
     <script src="{{ $codeCard.RelPermalink }}" defer></script>
     {{- partial "docs-attribution.html" . }}
+    {{- partial "pagefind-search.html" . }}
   </body>
 </html>

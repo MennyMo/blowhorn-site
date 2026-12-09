@@ -41,8 +41,8 @@ Work down the activities:
 1. **Blowhorn folder** - `bundled in the app`. If it asks you to move
    Blowhorn to Applications, do that and open it again; see
    [Fix Blowhorn when its engine won't start](/docs/how-to/troubleshoot/engine-wont-start/).
-2. **helper tools** - its Python ships in the app, so this activity has
-   nothing to install.
+2. **helper tools** - the engine's program ships in the app, so this activity
+   has nothing to install.
 3. **organization connection** - the connection to your account. When it warns, it
    shows why (for example `Not signed in to Blowhorn. Sign in to continue.`) and a **test connection**
    button; sign in from the app, then click **test connection** to check again.

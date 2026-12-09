@@ -1,5 +1,5 @@
 {{/* Forked from Docsy v0.14.3 layouts/_partials/sidebar-tree.html.
-  Four changes from upstream, nothing else:
+  Five changes from upstream, nothing else:
   1. The search box is inlined below (offline search only: this site never
      configures another backend) with double quotes, no stray whitespace,
      and a visually-hidden submit button, because a form needs one
@@ -20,7 +20,12 @@
      /internal/ page. data-offline-search-base-href stays "/" because result
      refs are root-relative permalinks, which already include any baseURL
      path, so the same value works for https://internal.blowhorn.ai/ and
-     for a local server of the internal output. */}}
+     for a local server of the internal output.
+  5. The mobile toggle is a labelled "Docs menu" disclosure button (its
+     visible text is its name, no aria-label, no Bootstrap data attributes:
+     Bootstrap's JavaScript is not shipped). It shows below the docs shell
+     breakpoint (992px) and assets/js/docs-toggle.js wires it (DESIGN.md,
+     "Docs navigation on narrow screens"). */}}
 {{ $context := .context -}}
 {{ $sidebarRoot := .sidebarRoot -}}
 {{ $sidebarRootID := .sidebarRootID -}}
@@ -52,18 +57,14 @@
       <input type="search" name="q" class="td-search__input form-control" placeholder="{{ $searchLabel }}" aria-label="{{ $searchLabel }}" autocomplete="off" data-offline-search-index-json-src="{{ $offlineSearchLink }}" data-offline-search-base-href="/" data-offline-search-max-results="{{ $offlineSearchMaxResults }}">
       <button type="submit" class="visually-hidden">{{ $searchLabel }}</button>
     </div>
-    <button class="btn btn-link td-sidebar__toggle" type="button" data-bs-toggle="collapse" data-bs-target="#td-section-nav" aria-controls="td-section-nav" aria-expanded="false" aria-label="Toggle section navigation">
-    </button>
+    <button class="td-sidebar__toggle" type="button" aria-controls="td-section-nav" aria-expanded="false">Docs menu</button>
   </form>
   {{- else -}}
 
   <div id="content-mobile">
   <form class="td-sidebar__search d-flex align-items-center">
     {{ partial "search-input.html" . }}
-    <button class="btn btn-link td-sidebar__toggle" type="button" {{/**/ -}}
-      data-bs-toggle="collapse" data-bs-target="#td-section-nav" {{/**/ -}}
-      aria-controls="td-section-nav" aria-expanded="false" aria-label="Toggle section navigation">
-    </button>
+    <button class="td-sidebar__toggle" type="button" aria-controls="td-section-nav" aria-expanded="false">Docs menu</button>
   </form>
   </div>
   <div id="content-desktop"></div>

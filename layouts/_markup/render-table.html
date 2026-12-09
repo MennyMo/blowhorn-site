@@ -11,11 +11,36 @@
   Every table sits in a keyboard-focusable scroll wrapper, so a wide one
   scrolls inside itself on a phone instead of scrolling the whole page. It is
   a named group, not a region: a page has many tables, and a region is a
-  landmark that would need a unique name each time. */ -}}
+  landmark that would need a unique name each time.
+
+  The first column is the key each row is about (a tool, a flag, a field).
+  Outside a coverage matrix each first cell's content sits in a .table-key
+  span, so site.css can size the column to its content with a cap (DESIGN.md
+  "Tables and wide content").
+
+  The description columns are the ones after the key whose cells average
+  40 characters or more ($descChars) (What it does, Side effects, Meaning), or
+  else the one with the most text. Their cells carry table-desc, so site.css
+  lets their headers wrap and, in a table of three or more columns, gives
+  each a readable floor wherever it sits. */ -}}
 {{- $class := .Attributes.class | default "" }}
 {{- $matrix := in (split $class " ") "coverage" }}
 {{- $states := dict "Y" "yes" "S" "soon" "P" "partial" "A" "any" "?" "unknown" "N" "no" "D" "closed" }}
 {{- $usCol := -1 }}
+{{- $desc := slice }}
+{{- $cols := 0 }}{{ range .THead }}{{ $cols = len . }}{{ end }}
+{{- $rows := len .TBody }}
+{{- $descChars := 40 }}
+{{- if and (not $matrix) (ge $cols 2) (gt $rows 0) }}
+  {{- $most := -1 }}{{ $longest := -1 }}
+  {{- range $i := seq 1 (sub $cols 1) }}
+    {{- $n := 0 }}
+    {{- range $.TBody }}{{ with index . $i }}{{ $n = add $n (strings.RuneCount (htmlUnescape (plainify (string .Text)))) }}{{ end }}{{ end }}
+    {{- if ge $n (mul $descChars $rows) }}{{ $desc = $desc | append $i }}{{ end }}
+    {{- if gt $n $most }}{{ $most = $n }}{{ $longest = $i }}{{ end }}
+  {{- end }}
+  {{- if not $desc }}{{ $desc = slice $longest }}{{ end }}
+{{- end }}
 {{- if $matrix }}
   {{- range .THead }}{{ range $i, $c := . }}{{ if eq (strings.TrimSpace (string $c.Text)) "Blowhorn" }}{{ $usCol = $i }}{{ end }}{{ end }}{{ end }}
 {{- end }}
@@ -25,7 +50,7 @@
     {{- range .THead }}
     <tr>
       {{- range $i, $c := . }}
-      <th scope="col"{{ if and $matrix (eq $i $usCol) }} class="cov-us"{{ end }}>{{ $c.Text }}</th>
+      <th scope="col"{{ if and $matrix (eq $i $usCol) }} class="cov-us"{{ else if in $desc $i }} class="table-desc"{{ end }}>{{ if and (eq $i 0) (not $matrix) }}<span class="table-key">{{ $c.Text }}</span>{{ else }}{{ $c.Text }}{{ end }}</th>
       {{- end }}
     </tr>
     {{- end }}
@@ -41,7 +66,8 @@
         {{- with index $states (strings.TrimSpace (string $c.Text)) }}{{ $cls = $cls | append "cov" (printf "cov-%s" .) }}{{ end }}
         {{- if eq $i $usCol }}{{ $cls = $cls | append "cov-us" }}{{ end }}
       {{- end }}
-      <td{{ with $cls }} class="{{ delimit . " " }}"{{ end }}>{{ $c.Text }}</td>
+      {{- if in $desc $i }}{{ $cls = $cls | append "table-desc" }}{{ end }}
+      <td{{ with $cls }} class="{{ delimit . " " }}"{{ end }}>{{ if and (eq $i 0) (not $matrix) }}<span class="table-key">{{ $c.Text }}</span>{{ else }}{{ $c.Text }}{{ end }}</td>
       {{- end }}
     </tr>
     {{- end }}

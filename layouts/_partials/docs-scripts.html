@@ -11,7 +11,8 @@
 {{- $jsTabs := resources.Get "js/tabs.js" }}
 {{- $jsTable := resources.Get "js/action-table.js" }}
 {{- $jsCmp := resources.Get "js/cmp-table.js" }}
-{{- $parts := slice $jsSearch $jsToggle $jsCode $jsTabs $jsTable $jsCmp }}
+{{- $jsCopyMd := resources.Get "js/docs-copy-markdown.js" }}
+{{- $parts := slice $jsSearch $jsToggle $jsCode $jsTabs $jsTable $jsCmp $jsCopyMd }}
 {{- if eq hugo.Environment "internal" }}
 {{- $parts = $parts | append (resources.Get "js/image-lightbox.js") }}
 {{- end }}

@@ -1,106 +1,318 @@
-{{- /* The download page at /download/ (content/en/download/_index.md). The
-  button goes to /download/thanks/, which starts the disk image download and
-  walks through setup, so it works without script. assets/js/download.js fills
-  in the version, size, date and release notes from the newest GitHub release.
-  Each card states its own minimum (.download-req), matching the requirements
-  block below it. The extension is the page's only primary, per the
-  platform-pages contract (the download page's extension card is the one
-  install path the site offers); the Mac card, the command and the
-  bookmarklet are secondary. The bookmarklet card's draggable link
-  writes data/bookmarklet.json as a safeHTMLAttr href, because Go templates
-  rewrite javascript: URLs and percent-encode safeURL ones;
-  check_bookmarklet.py keeps the code equal to the docs page. The Windows
-  card hosts the Windows waitlist signup: a "Notify me when available"
-  button that reveals an email form for the waitlist (topic "windows" on
-  the signup service, separate from the newsletter list). Without
-  JavaScript the form is visible and posts to the service, which redirects
-  to /coming-soon/thanks/; with JavaScript download.js hides it until the
-  button is clicked and submits it in place. */ -}}
+{{- /* The download page at /download/ (content/en/download/_index.md), in four
+  parts:
+
+  1. The hero: the title, then two numbered steps on one glass panel. Step 1
+     is the app for the visitor's computer, step 2 the browser extension. The
+     extension's "Add to browser" is the page's only primary, per the
+     platform-pages contract (the one install path the site offers); every
+     Download is an outline button. Step 1 shows the Mac by default (and
+     without script). With data/download.json's `windows` field, it also
+     carries the Windows preview, hidden, and assets/js/download.js shows
+     that one to a Windows visitor (`data-os-switch`: each switch shows the
+     `data-os` child for the detected system and hides the rest; with no
+     child for it, nothing changes). The line under the panel switches the
+     same way and points to every platform, or, before the preview, to the
+     Windows waitlist.
+  2. Every platform (#platforms): the Mac card (#download-status) and the
+     Windows card (#windows), each a head, a file row (requirement, file
+     name and size, Download) and its links. The Mac Download goes to
+     /download/thanks/, which starts the disk image download and walks
+     through setup, so it works without script; download.js adds the disk
+     image's size and published date from the pinned release
+     (data/download.json version) and never changes what the button
+     downloads. The Windows card has two states, chosen by the `windows`
+     field, which publish-dmg's pin job writes only when release v<version>
+     carries the Windows preview installer (so the card never links a
+     missing asset). With it, the card lists the preview: a boxed "Preview"
+     badge, an outline Download straight to Blowhorn-<version>-x64-setup.exe
+     on that release with its name and size, and links to the Windows
+     preview install guide (which explains the self-signed certificate) and
+     the installer's .sha256. Without it, the card is the muted "coming
+     soon" card with the hanging sign. Both keep the Windows waitlist signup
+     (layouts/_partials/windows-notify.html, topic "windows"); with the
+     preview listed it asks to be told when the full release is available.
+  3. Tools (#tools): the Blowhorn CLI (installed by the Mac app, nothing to
+     download), blowhorn-axi (the agent CLI on npm; download.js fills its
+     version and release notes from the newest axi-vX.Y.Z release, and the
+     card says "On npm" until then), the capture bookmarklet and the
+     Blowhorn pointers for Windows (the ZIP in static/downloads/, its size
+     read from the file at build time). The bookmarklet's draggable link
+     writes data/bookmarklet.json as a safeHTMLAttr href, because Go
+     templates rewrite javascript: URLs and percent-encode safeURL ones;
+     check_bookmarklet.py keeps the code equal to the docs page. Its how-to
+     video (data/bookmarklet.json video) plays in the shared player dialog
+     through assets/js/resources.js.
+  4. What you need: the exact requirement sentence and System requirements.
+
+  Every card states its own minimum (.download-req), matching the
+  requirements block. check_download_page.py checks the built page's
+  structure (make check-download-page). DESIGN.md, "Install call to action"
+  and "Download page", has the rules. */ -}}
 {{ define "sprite" }}
     {{ partial "sprite.html" . }}
 {{- end }}
 
 {{ define "main" }}
+    {{- $version := site.Data.download.version }}
+    {{- $windows := site.Data.download.windows }}
+    {{- $repo := "https://github.com/blowhorn-ai/blowhorn-site" }}
     {{- $thanks := "download/thanks/" | relURL }}
-    {{- $dmgName := printf "Blowhorn-%s-mac-universal.dmg" site.Data.download.version }}
-    {{- $dmg := printf "https://github.com/blowhorn-ai/blowhorn-site/releases/download/v%s/%s" site.Data.download.version $dmgName }}
+    {{- $dmgName := printf "Blowhorn-%s-mac-universal.dmg" $version }}
+    {{- $dmg := printf "%s/releases/download/v%s/%s" $repo $version $dmgName }}
+    {{- $sums := printf "%s/releases/download/v%s/SHA256SUMS.txt" $repo $version }}
+    {{- $release := printf "%s/releases/tag/v%s" $repo $version }}
+    {{- $appIcon := "assets/brand/logo/blowhorn-app-icon.svg" | relURL }}
+    {{- $windowsLogo := "assets/platforms/windows.svg" | relURL }}
+    {{- $windowsGuide := "docs/how-to/set-up/install-on-windows-preview/" | relURL }}
+    {{- $extension := "https://chromewebstore.google.com/detail/fcflpiagmpcfifgknledeknedfopnapf" }}
+    {{- $axiDocs := "docs/reference/cli/blowhorn-axi/" | relURL }}
     <main id="main" class="page download-page">
       <div class="wrap">
-        <header class="section-head download-head">
+        <header class="download-hero section-head section-head-center">
           <p class="label">Download</p>
-          <h1 id="download-title" class="display-xl">Blowhorn for Mac</h1>
-          <p class="body-lg muted">One macOS disk image for Apple silicon and Intel, plus a Chrome extension, the Blowhorn command and a capture bookmarklet. Setup takes about a minute.</p>
+          <h1 id="download-title" class="display-xl">Download Blowhorn</h1>
+          <p class="body-lg muted">Get the app, then add the browser extension. Setup takes about a minute.</p>
         </header>
-        <div class="download-grid section-body">
-          <div id="download-status" class="download-card card-paper" data-repo="blowhorn-ai/blowhorn-site" data-asset="Blowhorn-mac.dmg" aria-live="polite">
-            <img class="download-icon" src="{{ "assets/brand/logo/blowhorn-app-icon.svg" | relURL }}" alt="" width="72" height="72">
-            <h2 class="h3">Blowhorn for Mac</h2>
-            <p>The Mac app runs your activities and installs the Blowhorn command.</p>
-            <p class="download-req caption">Requires macOS 13 or newer</p>
-            <p class="actions">
-              {{ partial "download-button.html" (dict "kind" "secondary" "href" $thanks) }}
-              <span class="caption muted">Blowhorn-{{ site.Data.download.version }}-mac-universal.dmg</span>
-            </p>
-            <p class="download-fallback caption muted">After you click Download, your download starts on the next page. If it doesn't, <a href="{{ $dmg }}">download Blowhorn Desktop manually</a>.</p>
-            <p class="meta caption"><span><a href="https://github.com/blowhorn-ai/blowhorn-site/releases/tag/v{{ site.Data.download.version }}">Release notes</a></span></p>
-          </div>
-          <div class="download-card card-field">
-            <img class="download-icon" src="{{ "assets/platforms/google-chrome-logo.svg" | relURL }}" alt="Google Chrome logo" width="72" height="72">
-            <h2 class="h3">The Blowhorn browser extension</h2>
-            <p>Blowhorn posts from your own signed-in browser through its extension. Add it to each browser profile you post from.</p>
-            <p class="download-req caption">Requires Google Chrome 142 or newer</p>
-            <p class="actions"><a class="button button-primary" href="https://chromewebstore.google.com/detail/fcflpiagmpcfifgknledeknedfopnapf">Add to browser</a></p>
-            <p class="meta caption"><a href="{{ "docs/how-to/set-up/install-the-chrome-extension/" | relURL }}">Install guide</a></p>
-          </div>
-          <div class="download-card card-plain">
-            <img class="download-icon" src="{{ "assets/icons/blowhorn-terminal.svg" | relURL }}" alt="Terminal prompt" width="72" height="72">
-            <h2 class="h3">The Blowhorn command</h2>
-            <p>The Mac app installs the Blowhorn command, so there is nothing else to download. Set it up from the install guide.</p>
-            <p class="actions"><a class="button button-secondary" href="{{ "docs/how-to/set-up/install-the-app/#the-blowhorn-command" | relURL }}">Set up the command</a></p>
-            <p class="meta caption"><a href="{{ "docs/reference/cli/" | relURL }}">CLI reference</a></p>
-          </div>
-          <div class="download-card card-dispatch">
-            <img class="download-icon" src="{{ "assets/icons/blowhorn-bookmark.svg" | relURL }}" alt="Bookmark" width="72" height="72">
-            <h2 class="h3">The Blowhorn bookmarklet</h2>
-            <p>Click it on any page to start a Blowhorn post from that page, its title and the text you selected.</p>
-            <p class="download-req caption">Requires the Blowhorn Mac app and Google Chrome</p>
-            <p class="actions">
-              <a class="button button-secondary" {{ printf "href=\"%s\"" (site.Data.bookmarklet.code | htmlEscape) | safeHTMLAttr }}>{{ site.Data.bookmarklet.name }}</a>
-              <span class="caption muted">Drag to your Google Chrome bookmarks bar</span>
-            </p>
-            <p class="meta caption"><a href="{{ "docs/how-to/publish/manage-the-content-worksheet/#capture-a-page-from-the-browser" | relURL }}">How to add it</a></p>
-          </div>
-          <div class="download-card card-stamp download-card-soon" aria-labelledby="windows-title">
-            <svg class="soon-sign" viewBox="0 0 200 100" aria-hidden="true" focusable="false">
-              <path class="soon-sign-string" d="M100 9 22 52M100 9l78 43" />
-              <rect class="soon-sign-edge" x="6" y="44" width="188" height="52" rx="12" />
-              <rect class="soon-sign-face" x="6" y="40" width="188" height="50" rx="12" />
-              <rect class="soon-sign-rim" x="11" y="45" width="178" height="40" rx="8" />
-              <text class="soon-sign-text" x="100" y="66" text-anchor="middle" dominant-baseline="middle">COMING SOON</text>
-              <circle class="soon-sign-nail" cx="100" cy="9" r="6" />
-              <circle class="soon-sign-glint" cx="98" cy="7" r="2" />
-            </svg>
-            <img class="download-icon" src="{{ "assets/brand/logo/blowhorn-app-icon.svg" | relURL }}" alt="" width="72" height="72">
-            <h2 id="windows-title" class="h3">Blowhorn for Windows<span class="visually-hidden">, coming soon</span></h2>
-            <p>We're working on it. Really.</p>
-            <p class="actions"><button class="button button-secondary windows-notify-toggle" type="button" id="windows-notify-toggle" hidden>Notify me when available</button></p>
-            <form id="windows-notify-form" class="newsletter windows-notify" method="post" action="https://api.blowhorn.ai/api/waitlist">
-              <label class="visually-hidden" for="windows-notify-email">Email address</label>
-              <div class="newsletter-row">
-                <input type="email" id="windows-notify-email" name="email" autocomplete="email" placeholder="Email address" required maxlength="254">
-                <button class="button button-primary" type="submit">Notify me</button>
+
+        <section class="download-start glass" aria-labelledby="start-title">
+          <h2 id="start-title" class="visually-hidden">Get started</h2>
+          <ol class="download-steps">
+            <li class="download-step" data-os-switch>
+              <div class="download-step-os" data-os="mac">
+                <img class="download-step-icon" src="{{ $appIcon }}" alt="" width="56" height="56">
+                <div class="download-step-copy">
+                  <p class="label">Step 1</p>
+                  <h3 class="h3">Blowhorn for Mac</h3>
+                  <ul class="download-facts caption"><li>Version {{ $version }}</li><li data-release="mac-size" hidden></li><li>Apple silicon and Intel</li></ul>
+                  <p class="actions">{{ partial "download-button.html" (dict "kind" "secondary" "href" $thanks "icon" true) }}</p>
+                  <p class="download-req caption">Requires macOS 13 or newer</p>
+                </div>
               </div>
-              <input type="hidden" name="topic" value="windows">
-              <input type="hidden" name="source_page" value="{{ .RelPermalink }}">
-              <p class="signup-honeypot" aria-hidden="true">
-                <label for="windows-notify-website">Website</label>
-                <input id="windows-notify-website" name="website" type="text" tabindex="-1" autocomplete="off">
-              </p>
-              <p class="caption muted">One email when Windows support ships, nothing else. Your address is only used for that, and every email carries an unsubscribe link.</p>
-              <p id="windows-notify-status" class="windows-notify-status" role="status" tabindex="-1"></p>
-            </form>
+              {{- with $windows }}
+              {{- $exeName := printf "Blowhorn-%s-x64-setup.exe" $version }}
+              <div class="download-step-os" data-os="windows" hidden>
+                <img class="download-step-icon" src="{{ $appIcon }}" alt="" width="56" height="56">
+                <div class="download-step-copy">
+                  <p class="label">Step 1</p>
+                  <h3 class="h3">Blowhorn for Windows <span class="download-badge">Preview</span></h3>
+                  <ul class="download-facts caption"><li>Version {{ $version }}</li><li>{{ partial "download-size.html" .size }}</li><li>64-bit</li></ul>
+                  <p class="actions">{{ partial "download-button.html" (dict "kind" "secondary" "href" (printf "%s/releases/download/v%s/%s" $repo $version $exeName) "icon" true) }}</p>
+                  <p class="download-req caption">Requires 64-bit Windows 10 or 11&nbsp;&nbsp;·&nbsp; <a href="{{ $windowsGuide }}">Install guide</a></p>
+                </div>
+              </div>
+              {{- end }}
+            </li>
+            <li class="download-step">
+              <img class="download-step-icon" src="{{ "assets/platforms/google-chrome-logo.svg" | relURL }}" alt="Google Chrome logo" width="56" height="56">
+              <div class="download-step-copy">
+                <p class="label">Step 2</p>
+                <h3 class="h3">The Blowhorn browser extension</h3>
+                <ul class="download-facts caption"><li>Posts from your own signed-in browser</li></ul>
+                <p class="actions"><a class="button button-primary" href="{{ $extension }}">Add to browser</a></p>
+                <p class="download-req caption">Requires Google Chrome 142 or newer&nbsp;&nbsp;·&nbsp; <a href="{{ "docs/how-to/set-up/install-the-chrome-extension/" | relURL }}">Install guide</a></p>
+              </div>
+            </li>
+          </ol>
+        </section>
+        <p class="download-elsewhere ui" data-os-switch>
+          <span data-os="mac">Not on a Mac? <a href="#platforms">See every platform</a></span>
+          {{- if $windows }}
+          <span data-os="windows" hidden>Not on Windows? <a href="#platforms">See every platform</a></span>
+          {{- else }}
+          <span data-os="windows" hidden>Blowhorn for Windows is coming soon. <a href="#windows">Get notified</a></span>
+          {{- end }}
+        </p>
+
+        <section id="platforms" class="section download-section" aria-labelledby="platforms-title">
+          <div class="section-head">
+            <p class="label">Desktop app</p>
+            <h2 id="platforms-title" class="h2">Every platform</h2>
+            <p class="muted">The app runs your activities on your own computer. Every file comes with a checksum to verify it.</p>
           </div>
-        </div>
+          <div class="download-grid section-body">
+            <article id="download-status" class="card {{ partial "card-variant.html" (dict "i" 0 "cols" (slice 1 2) "n" 2 "deal" (slice "card-paper" "card-stamp")) }} download-card download-card-mac" data-repo="blowhorn-ai/blowhorn-site" data-asset="Blowhorn-mac.dmg" data-version="{{ $version }}" aria-labelledby="mac-title">
+              <div class="download-card-head">
+                <img class="download-icon" src="{{ $appIcon }}" alt="" width="56" height="56">
+                <div>
+                  <h3 id="mac-title" class="h3">Blowhorn for Mac</h3>
+                  <ul class="download-facts caption"><li>Version {{ $version }}</li><li data-release="mac-date" hidden></li></ul>
+                </div>
+              </div>
+              <p>The Mac app runs your activities and installs the Blowhorn CLI and <span class="download-name">blowhorn-axi</span>.</p>
+              <div class="download-file">
+                <div class="download-file-name">
+                  <p class="download-req">Requires macOS 13 or newer</p>
+                  <ul class="download-facts caption"><li>Apple silicon and Intel</li><li data-release="mac-size" hidden></li></ul>
+                </div>
+                {{ partial "download-button.html" (dict "kind" "secondary" "href" $thanks) }}
+              </div>
+              <p class="download-fallback caption muted">After you click Download, your download starts on the next page. If it doesn't, <a href="{{ $dmg }}">download {{ $dmgName }} manually</a>.</p>
+              <div class="download-card-foot">
+                <p class="meta caption"><span><a href="{{ $release }}">Release notes</a></span><span><a href="{{ $sums }}">SHA256SUMS.txt</a></span><span><a href="{{ "docs/how-to/set-up/install-the-app/#download" | relURL }}">How to verify</a></span></p>
+              </div>
+            </article>
+            {{- with $windows }}
+            {{- $exeName := printf "Blowhorn-%s-x64-setup.exe" $version }}
+            {{- $exe := printf "%s/releases/download/v%s/%s" $repo $version $exeName }}
+            <article id="windows" class="card {{ partial "card-variant.html" (dict "i" 1 "cols" (slice 1 2) "n" 2 "deal" (slice "card-paper" "card-stamp")) }} download-card download-card-windows" aria-labelledby="windows-title">
+              <div class="download-card-head">
+                <img class="download-icon" src="{{ $appIcon }}" alt="" width="56" height="56">
+                <div>
+                  <h3 id="windows-title" class="h3"><img class="windows-logo" src="{{ $windowsLogo }}" alt="" width="20" height="20"> Blowhorn for Windows <span class="download-badge">Preview</span></h3>
+                  <ul class="download-facts caption"><li>Version {{ $version }}</li></ul>
+                </div>
+              </div>
+              <p>An early build to try. It is signed with our own preview certificate, so Windows SmartScreen asks you to confirm once.</p>
+              <div class="download-file">
+                <div class="download-file-name">
+                  <p class="download-req">Requires 64-bit Windows 10 or 11</p>
+                  <ul class="download-facts caption"><li>{{ $exeName }}</li><li>{{ partial "download-size.html" .size }}</li></ul>
+                </div>
+                {{ partial "download-button.html" (dict "kind" "secondary" "href" $exe) }}
+              </div>
+              <p class="meta caption"><span><a href="{{ $windowsGuide }}">Install guide</a></span><span><a href="{{ $exe }}.sha256">SHA-256</a></span></p>
+              <div class="download-card-foot">
+                {{ partial "windows-notify.html" (dict
+                  "toggle" "Notify me of the full release"
+                  "note" "We will email you to confirm, and when the full Windows release ships. Your address is only used for that, and every email carries an unsubscribe link."
+                  "done" "You are on the list! We will email you when the full Windows release is ready."
+                  "page" $) }}
+              </div>
+            </article>
+            {{- else }}
+            <article id="windows" class="card {{ partial "card-variant.html" (dict "i" 1 "cols" (slice 1 2) "n" 2 "deal" (slice "card-paper" "card-stamp")) }} download-card download-card-soon" aria-labelledby="windows-title">
+              <svg class="soon-sign" viewBox="0 0 200 100" aria-hidden="true" focusable="false">
+                <path class="soon-sign-string" d="M100 9 22 52M100 9l78 43" />
+                <rect class="soon-sign-edge" x="6" y="44" width="188" height="52" rx="12" />
+                <rect class="soon-sign-face" x="6" y="40" width="188" height="50" rx="12" />
+                <rect class="soon-sign-rim" x="11" y="45" width="178" height="40" rx="8" />
+                <text class="soon-sign-text" x="100" y="66" text-anchor="middle" dominant-baseline="middle">COMING SOON</text>
+                <circle class="soon-sign-nail" cx="100" cy="9" r="6" />
+                <circle class="soon-sign-glint" cx="98" cy="7" r="2" />
+              </svg>
+              <div class="download-card-head">
+                <img class="download-icon" src="{{ $appIcon }}" alt="" width="56" height="56">
+                <div>
+                  <h3 id="windows-title" class="h3"><img class="windows-logo" src="{{ $windowsLogo }}" alt="" width="20" height="20"> Blowhorn for Windows<span class="visually-hidden">, coming soon</span></h3>
+                </div>
+              </div>
+              <p>We're working on it. <a href="{{ $windowsGuide }}">Really</a>.</p>
+              {{ partial "windows-notify.html" (dict
+                "toggle" "Notify me when available"
+                "note" "We will email you to confirm and when Windows support ships. Your address is only used for that, and every email carries an unsubscribe link."
+                "done" "You are on the list! We will email you when Blowhorn for Windows is ready."
+                "page" $) }}
+            </article>
+            {{- end }}
+          </div>
+        </section>
+
+        <section id="tools" class="section download-section" aria-labelledby="tools-title">
+          <div class="section-head">
+            <p class="label">Tools</p>
+            <h2 id="tools-title" class="h2">Command line and extras</h2>
+            <p class="muted">Run Blowhorn from a terminal or an AI agent, start a post from any page, and give Windows a Blowhorn pointer.</p>
+          </div>
+          {{- $tools := dict "cols" (slice 1 2) "n" 4 "deal" (slice "card-dispatch" "card-field" "card-plain" "card-stamp") }}
+          <div class="download-tools section-body">
+            <article class="card {{ partial "card-variant.html" (merge $tools (dict "i" 0)) }} download-card download-card-cli" aria-labelledby="cli-title">
+              <div class="download-card-head">
+                <img class="download-icon" src="{{ "assets/icons/blowhorn-terminal.svg" | relURL }}" alt="" width="56" height="56">
+                <div>
+                  <p class="label">For your terminal</p>
+                  <h3 id="cli-title" class="h3">The Blowhorn CLI</h3>
+                  <ul class="download-facts caption"><li>Installed with the Mac app</li></ul>
+                </div>
+              </div>
+              <p>The <code>blowhorn</code> command runs the same engine, profiles and settings as the app, with nothing else to download.</p>
+              {{ partial "code-card.html" (dict "code" "blowhorn --help\n" "title" "terminal" "prompt" true) }}
+              <div class="download-card-foot">
+                <p class="download-req caption">Requires the Blowhorn Mac app</p>
+                <div class="actions">
+                  <a class="button button-secondary" href="{{ "docs/how-to/set-up/install-the-app/#the-blowhorn-command" | relURL }}">Set up the CLI</a>
+                  <p class="meta caption"><span><a href="{{ "docs/reference/cli/" | relURL }}">CLI reference</a></span></p>
+                </div>
+              </div>
+            </article>
+            <article class="card {{ partial "card-variant.html" (merge $tools (dict "i" 1)) }} download-card download-card-axi" aria-labelledby="axi-title">
+              <div class="download-card-head">
+                <img class="download-icon" src="{{ "assets/icons/blowhorn-axi.svg" | relURL }}" alt="" width="56" height="56">
+                <div>
+                  <p class="label">For AI agents</p>
+                  <h3 id="axi-title" class="h3">blowhorn-axi</h3>
+                  <ul class="download-facts caption"><li data-release="axi-version">On npm</li></ul>
+                </div>
+              </div>
+              <p>The command your AI agent runs to use Blowhorn: compact answers, a dry run before every action, and the next commands to try.</p>
+              {{ partial "code-card.html" (dict "code" "npm install -g blowhorn-axi\n" "title" "terminal" "prompt" true) }}
+              <p class="caption muted">The Mac app installs it too. Or run it once, with nothing to install: <code data-copy>npx blowhorn-axi</code></p>
+              <div class="download-card-foot">
+                <p class="download-req caption">Requires Node.js 20 or newer and the Blowhorn Mac app</p>
+                <div class="actions">
+                  <a class="button button-secondary" href="{{ $axiDocs }}">Read the docs</a>
+                  <p class="meta caption"><span><a href="https://www.npmjs.com/package/blowhorn-axi">npm package</a></span><span data-release="axi-notes" hidden><a href="{{ $repo }}/releases">Release notes</a></span></p>
+                </div>
+              </div>
+            </article>
+            <article class="card {{ partial "card-variant.html" (merge $tools (dict "i" 2)) }} download-card download-card-wide download-card-bookmarklet" aria-labelledby="bookmarklet-title">
+              <div class="download-card-body">
+                <div class="download-card-head">
+                  <img class="download-icon" src="{{ "assets/icons/blowhorn-bookmark.svg" | relURL }}" alt="" width="56" height="56">
+                  <div>
+                    <p class="label">For your browser</p>
+                    <h3 id="bookmarklet-title" class="h3">The Blowhorn bookmarklet</h3>
+                  </div>
+                </div>
+                <p>Click it on any page to start a Blowhorn post from that page, its title and the text you selected.</p>
+                <p class="download-req caption">Requires the Blowhorn Mac app and Google Chrome</p>
+                <p class="actions">
+                  <a class="button button-secondary" {{ printf "href=\"%s\"" (site.Data.bookmarklet.code | htmlEscape) | safeHTMLAttr }}>{{ site.Data.bookmarklet.name }}</a>
+                  <span class="caption muted">Drag to your Google Chrome bookmarks bar</span>
+                </p>
+                <p class="meta caption"><span><a href="{{ "docs/how-to/publish/manage-the-content-worksheet/#capture-a-page-from-the-browser" | relURL }}">How to add it</a></span></p>
+              </div>
+              {{- with site.Data.bookmarklet.video }}
+              {{- $sources := slice (dict "src" (.webm | relURL) "type" "video/webm") (dict "src" (.mp4 | relURL) "type" "video/mp4") }}
+              <div class="download-card-media">
+                <button type="button" class="video-card-poster download-video" data-play-video data-title="{{ .label }}" data-sources="{{ $sources | jsonify }}" data-poster="{{ .poster | relURL }}" aria-label="Play video: {{ .label }}, {{ .duration }}" aria-describedby="bookmarklet-video-desc">
+                  <img src="{{ .poster | relURL }}" alt="" width="{{ .width }}" height="{{ .height }}" loading="lazy">
+                  <span class="video-card-play" aria-hidden="true"><span class="play-disc">&#9654;</span></span>
+                  <span class="video-card-duration">{{ .duration }}</span>
+                </button>
+                <p id="bookmarklet-video-desc" class="visually-hidden">{{ .description }}</p>
+              </div>
+              {{- end }}
+            </article>
+            {{- /* The ZIP's size is read from the file. check-site-contract.py
+              fails a build without it, so the size is skipped only in partial
+              copies of the site that leave static/ out (test_platform_pages). */}}
+            {{- $pointers := "downloads/blowhorn-cursors-windows.zip" }}
+            {{- $pointersFile := printf "static/%s" $pointers }}
+            <article class="card {{ partial "card-variant.html" (merge $tools (dict "i" 3)) }} download-card download-card-wide download-card-pointers" aria-labelledby="pointers-title">
+              <div class="download-card-body">
+                <div class="download-card-head">
+                  <img class="download-icon" src="{{ "assets/icons/blowhorn-pointer.svg" | relURL }}" alt="" width="56" height="56">
+                  <div>
+                    <p class="label">For Windows</p>
+                    <h3 id="pointers-title" class="h3">Blowhorn pointers for Windows</h3>
+                  </div>
+                </div>
+                <p>Mouse pointers in Blowhorn colors. Extract the ZIP, right-click install.inf, choose Install, then pick Blowhorn in your pointer settings.</p>
+              </div>
+              <div class="download-card-body">
+                <div class="download-file">
+                  <div class="download-file-name">
+                    <p class="download-req">Requires Windows 11</p>
+                    <ul class="download-facts caption"><li>{{ path.Base $pointers }}</li>{{ if fileExists $pointersFile }}<li>{{ partial "download-size.html" (os.Stat $pointersFile).Size }}</li>{{ end }}</ul>
+                  </div>
+                  {{ partial "download-button.html" (dict "kind" "secondary" "href" ($pointers | relURL)) }}
+                </div>
+                <p class="meta caption">Removal steps are in the ZIP's README.txt</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
         <aside class="download-requirements" aria-labelledby="requirements-title">
           <div>
             <p class="label">What you need</p>
@@ -116,9 +328,15 @@
         </aside>
       </div>
     </main>
+    {{- if site.Data.bookmarklet.video }}
+    {{ partial "video-dialog.html" . }}
+    {{- end }}
 {{- end }}
 
 {{ define "scripts" }}
     {{- $js := resources.Get "js/download.js" | minify | fingerprint }}
     <script src="{{ $js.RelPermalink }}" defer></script>
+    {{- if site.Data.bookmarklet.video }}
+    {{- partial "filter-script.html" "js/resources.js" }}
+    {{- end }}
 {{- end }}

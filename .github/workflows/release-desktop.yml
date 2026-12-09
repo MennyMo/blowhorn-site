@@ -10,8 +10,9 @@ name: Release desktop
 # master, where macos-dmg-signing's master-only policy and the write token
 # apply to master-pinned workflow files.
 #
-# axi-v* releases are skipped (success) so blowhorn-axi publishes do not fail
-# this workflow. Any other tag is rejected.
+# axi-v* (blowhorn-axi) and windows-v* (Windows preview installer) releases are
+# skipped (success) so those publishes neither fail this workflow nor cut a
+# desktop release. Any other tag is rejected.
 #
 # Only collaborators with write, maintain, or admin can publish a release on
 # this repository; the job re-checks that. Yi's call: no required reviewers

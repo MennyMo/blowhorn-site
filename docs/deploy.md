@@ -6,18 +6,25 @@ needs, and how to verify a deployment.
 
 ## What deploys, and when
 
-[`site.yml`](../.github/workflows/site.yml) runs on every pull request and on
-every push to `master`:
+[`site.yml`](../.github/workflows/site.yml) runs on a pull request or a push to
+`master` that changes what the site build reads (the path list at the top of the
+file, the preview workflow's list in
+[`build-site-preview.yml`](../.github/workflows/build-site-preview.yml) plus
+`internal-worker/`, `signup-worker/` and `tests/`, which the site script tests read). A change that touches only a
+workflow, the docs under `docs/` or the README does not start it. The workflow
+lint and the tests of the scripts that read a workflow file run in
+[`workflow-checks.yml`](../.github/workflows/workflow-checks.yml) instead:
 
 1. It installs the pinned toolchain: Go from [`go.mod`](../go.mod) (Hugo
    fetches Docsy as a Hugo module), Node.js from [`.nvmrc`](../.nvmrc), and
    Hugo extended and postcss from [`package.json`](../package.json) with
    `npm ci`. The checkout has full history so each page's last-modified date
    (sitemap, `llms-full.txt`) comes from git.
-2. `make workflow-check` lints the workflows with actionlint, and
-   `make test-scripts` runs the unit tests for the check scripts below.
+2. `make test-scripts-site` runs the unit tests for the site scripts below.
    Every step is a make target (`make setup-ci` installs the dependencies);
-   `make ci` runs the whole job locally in the same order.
+   `make ci` runs both workflows' checks locally in the same order, and
+   `make workflow-check test-scripts-workflows` is the whole of
+   `workflow-checks.yml`.
 3. `make site-check` builds for production into `public/` once
    (`hugo --cleanDestinationDir --minify --gc`, which cleans stale files out
    of the destination, minifies CSS and JavaScript and leaves HTML
@@ -299,6 +306,8 @@ The public URLs are a contract, checked by `make site-check`:
   [DESIGN.md](../DESIGN.md), Cards), `/favicon.ico`, `/CNAME`.
 - The two brand kits on `/brand/`: `/brand/blowhorn-brand-kit.zip` (the full kit,
   the URL the kit has always had) and `/brand/blowhorn-logo-kit.zip`.
+- The Blowhorn pointers for Windows on `/download/`:
+  `/downloads/blowhorn-cursors-windows.zip` (from `static/downloads/`).
 - Generated: `/sitemap.xml`, `/robots.txt` (which names the sitemap),
   `/llms.txt`, `/llms-full.txt` and `/index.md`.
 
@@ -436,7 +445,18 @@ Two capture gotchas. Headless Chrome will not shrink a window below 500 px, so
 `innerWidth`. The ambient background is a `position: fixed` layer, so a
 `--full-page` shot taller than the viewport shows a hard seam where the layer
 ends; set the viewport height to `document.documentElement.scrollHeight`
-before shooting instead.
+before shooting instead. Third, `emulate` before the first `open` of a
+session does not stick: open a page, then emulate. Docs pages also smooth-scroll,
+so jump to a section with `window.scrollTo({top, behavior: 'instant'})`, not
+`scrollIntoView`, or the shot catches the page mid-scroll.
+
+A docs change that touches tables, code or the column (DESIGN.md "Tables and
+wide content") also shoots the MCP server reference's tool tables at 1440,
+1024, 768 and 375 px; `make check-docs-layout` checks the same geometry on
+every docs page. A change to the docs sidebar or contents (DESIGN.md "Docs
+navigation on narrow screens") also shoots a docs page top at 768 and 375 px
+and the opened Docs menu at 375 px; the check opens and closes that menu on
+every docs page below 992px.
 
 ## Internal section (Hugo segments and module mounts)
 
@@ -504,6 +524,9 @@ adds a module import, `github.com/blowhorn-ai/blowhorn`, with its own mounts:
   [[module.imports.mounts]]
     source = "internal/engineering/hugo/engineering"
     target = "content/internal/engineering"
+  [[module.imports.mounts]]
+    source = "internal/quality/hugo/browser-quality"
+    target = "content/internal/engineering/build-release/browser-quality"
   [[module.imports.mounts]]
     source = "internal/design/hugo/design"
     target = "content/internal/design"
@@ -762,11 +785,11 @@ own after a change to anything the internal build is made from:
     -f event_type=deploy-internal-site -f 'client_payload[blowhorn_ref]=master'
   ```
 
-  blowhorn's `.github/workflows/internal-site-dispatch.yml` does this on a
-  merge under the mounted paths, with the repository secret
-  `SITE_DISPATCH_TOKEN` (a token with Contents: write on
-  blowhorn-ai/blowhorn-site, which `repository_dispatch` requires). Without
-  that hook, the poll still picks the change up within about 15-45 minutes.
+  `make site-internal-dispatch` in a blowhorn clone sends it with the
+  operator's own gh sign-in. Nothing in blowhorn-ai/blowhorn sends it on a
+  merge: every Actions run in that private repository bills its minutes, so
+  its old `internal-site-dispatch.yml` hook was deleted (December 2026) and
+  the poll above picks a merge up within about 15-45 minutes.
 - **By hand.** From a blowhorn-ai/blowhorn clone (or here):
   `make site-internal-deploy` (`REF=<branch|tag|sha>` to build something other
   than master, `WATCH=0` to not wait) runs the workflow by
@@ -847,8 +870,8 @@ checkout after building. Keep it that way in any change to the workflow or
   `sync-docs.yml` and `product-ci.yml`): read access to blowhorn-ai/blowhorn.
   `internal-site-auto.yml` passes it only to the scheduled poll, which sends
   it only to the GitHub API.
-- `SITE_DISPATCH_TOKEN` (secret on blowhorn-ai/blowhorn, not here): lets the
-  product repository send `deploy-internal-site`.
+- `SITE_DISPATCH_TOKEN` (secret on blowhorn-ai/blowhorn): no longer read by
+  anything since its dispatch hook was deleted; delete the secret there.
 
 ### Changing who can read it
 

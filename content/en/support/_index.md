@@ -1,10 +1,10 @@
 ---
 title: Support
 heading: How can we help?
-description: Contact the Blowhorn team, or start with the docs, the troubleshooting guides, the error message reference and the videos.
+description: Contact the Blowhorn team, or start with the docs, the troubleshooting guides, the error message reference, the tutorials and the videos.
 lead: Questions, ideas and feedback are welcome. Send a quick note anonymously, or leave your email for a response.
 layout: support
-lastmod: 2026-11-24
+lastmod: 2026-12-05
 sitemap:
   changefreq: monthly
   priority: 0.6
@@ -21,4 +21,7 @@ cards:
   - title: Videos
     href: /resources/videos/
     text: Short films and walkthroughs on what Blowhorn does and how to get the most from it.
+  - title: Tutorials
+    href: /docs/tutorials/
+    text: Short lessons that walk you through Blowhorn end to end.
 ---

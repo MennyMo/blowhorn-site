@@ -140,6 +140,9 @@
 
   /* Layout */
   --measure: 1120px;
+  /* The docs shell (sidebar, content, contents rail) is three columns, so it
+     gets a wider frame than single-column pages; body.docs swaps it in. */
+  --measure-docs: 1440px;
   --gutter: var(--space-4);
   --header-h: 72px;
 }
@@ -241,8 +244,11 @@ code {
   background: var(--surface-raised);
   border-radius: var(--radius-sm);
   padding: 1px var(--space-1);
-  /* A long path or flag breaks inside itself rather than scrolling the page at 320px. */
-  overflow-wrap: anywhere;
+  /* A long path or flag breaks inside itself rather than scrolling the page
+     at 320px, but only when it cannot fit on a line of its own. break-word,
+     not anywhere: anywhere also shrinks the min-content width, so a table
+     or flex item squeezes its column and splits identifiers mid-word. */
+  overflow-wrap: break-word;
 }
 pre {
   margin: 0;
@@ -254,7 +260,8 @@ pre {
 }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 
-.visually-hidden {
+.visually-hidden,
+.sr-only {
   position: absolute !important;
   width: 1px; height: 1px;
   padding: 0; margin: -1px;
@@ -332,7 +339,9 @@ pre code { background: none; padding: 0; overflow-wrap: normal; }
   color: var(--ink-muted);
 }
 
-.prose { max-width: 62ch; }
+/* A long path or address in running text breaks only when it cannot fit on
+   a line of its own, so a page never scrolls sideways at 320px. */
+.prose { max-width: 62ch; overflow-wrap: break-word; }
 .prose > * + * { margin-top: var(--space-4); }
 .prose .h2 { margin-top: var(--space-8); }
 .prose .h3 { margin-top: var(--space-6); }
@@ -342,6 +351,9 @@ pre code { background: none; padding: 0; overflow-wrap: normal; }
 .prose.docs-page ol:not([class]) { list-style: decimal; padding-left: 1.5em; }
 
 /* ---------- Layout ---------- */
+/* Docs pages (layouts/docs/baseof.html) frame the header, the docs shell
+   and the footer in --measure-docs, so all three keep one edge. */
+body.docs { --measure: var(--measure-docs); }
 .wrap {
   width: 100%;
   max-width: var(--measure);
@@ -1051,7 +1063,7 @@ html[data-hero-art="fan"] .platforms-fan { display: none; }
   grid-template-columns: 1fr;
 }
 /* Grid items default to min-width:auto, which lets a wide code sample push the page wider than the viewport. */
-.grid > *, .platforms > *, .hero-grid > *, .download-grid > * { min-width: 0; }
+.grid > *, .platforms > *, .hero-grid > *, .download-grid > *, .download-tools > * { min-width: 0; }
 @media (min-width: 640px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 960px) {
   .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1313,23 +1325,192 @@ html[data-hero-art="fan"] .platforms-fan { display: none; }
 .major-says .label { color: var(--ink-muted); }
 .major-says-line { color: var(--ink-wordmark); margin-top: var(--space-1); }
 
-/* Download */
-.download-card {
-  border-radius: var(--radius-lg);
+/* ---------- Download page (layouts/download.html) ----------
+   A centred hero, then one glass panel with the two setup steps (the app for
+   this computer, then the browser extension), then every platform and the
+   tools as calm cards (.card with a dealt variant), then what you need.
+   Tokens only. Every hidden part ([hidden]) stays hidden even where a rule
+   below sets display. */
+.download-page [hidden] { display: none !important; }
+.download-hero { margin-inline: auto; text-align: center; }
+.download-hero .display-xl { text-wrap: balance; }
+.download-hero > p:not(.label) { margin-inline: auto; text-wrap: balance; }
+
+/* The setup steps: one glass surface, two steps side by side from 820px with
+   a neutral column rule between them, stacked with a row rule below. */
+.download-start {
+  margin-top: var(--head-gap);
+  border-radius: var(--radius-xl);
   padding: var(--card-pad);
+}
+.download-steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.download-step + .download-step {
+  margin-top: var(--card-pad);
+  padding-top: var(--card-pad);
+  border-top: var(--stroke-hairline) solid var(--line);
+}
+.download-step,
+.download-step-os {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+  min-width: 0;
+}
+.download-step[data-os-switch] { display: block; }
+.download-step-icon {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(30, 33, 23, 0.2));
+}
+.download-step-copy { display: grid; gap: var(--space-2); min-width: 0; }
+.download-step-copy > * { margin: 0; }
+.download-step-copy .actions { margin-top: var(--space-2); }
+/* On a phone the icon sits above its step, so the copy keeps the panel's width. */
+@media (max-width: 479px) {
+  .download-step,
+  .download-step-os { flex-direction: column; gap: var(--space-3); }
+}
+@media (min-width: 820px) {
+  .download-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .download-step + .download-step {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+    padding-left: var(--card-pad);
+    margin-left: var(--card-pad);
+    border-left: var(--stroke-hairline) solid var(--line);
+  }
+}
+.download-elsewhere {
+  margin-top: var(--space-6);
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+/* Facts under a title (version, size, date) and a card's links, joined by a
+   middle dot. A fact download.js has not filled yet is hidden and takes no
+   dot. The dot is glued to the item before it by no-break spaces and followed
+   by a plain space, so a wrapped line ends on a dot and never starts with
+   one; a link itself never breaks. */
+.download-facts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-muted);
+}
+.download-facts li { display: inline; }
+.download-facts li:not([hidden]) ~ li:not([hidden])::before,
+.download-card .meta span:not([hidden]) ~ span:not([hidden])::before {
+  /* The second string is the plain space: a space right after an escape
+     would be read as the end of the escape. */
+  content: "\00a0\00a0\00b7\00a0" " ";
+}
+.download-card .meta a,
+.download-req a,
+.download-name { white-space: nowrap; }
+
+/* "Preview": a boxed mono stamp beside the Windows title. Never a pill. */
+.download-badge {
+  display: inline-block;
+  vertical-align: 3px;
+  margin-inline-start: var(--space-2);
+  padding: 1px var(--space-2);
+  border: var(--stroke-hairline) solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font: 500 11px/16px var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* Cards: the calm card look (calm.css) on a flex column, so each card's links
+   settle at its foot when its row neighbour is taller. */
+.download-card {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
 }
+.download-card.card > * + * { margin-top: 0; }
 .download-card .h3 { margin: 0; }
-.download-card .download-req { margin: 0; color: var(--ink-wordmark); }
-.download-card .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; margin-top: auto; }
+.download-card p { margin: 0; }
+.download-card-head {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+}
+.download-card-head > div { display: grid; gap: var(--space-1); min-width: 0; }
+.download-card-head .label { margin: 0; }
+.download-card .download-req { color: var(--ink-wordmark); }
+.download-card .actions { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); align-items: center; }
 .download-card .meta { color: var(--ink-muted); }
-.download-card .meta span + span::before { content: "\00b7"; margin-inline: var(--space-2); }
+/* The foot (requirement, button, links) settles at the bottom, so buttons in
+   one row line up when one card's copy runs longer. */
+.download-card.card > .download-card-foot { display: grid; gap: var(--space-3); margin-top: auto; }
+.download-card .term { margin: 0; }
+.download-card :not(pre) > code { white-space: nowrap; }
+.download-card .download-video { border-radius: var(--radius-md); overflow: hidden; }
+.download-icon {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(30, 33, 23, 0.2));
+}
+
+/* A file row: the requirement and the file's facts on the left, its Download
+   on the right, between two hairlines; on a narrow card the button drops
+   under the facts. */
+.download-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  padding-block: var(--space-4);
+  border-block: var(--stroke-hairline) solid var(--line);
+}
+.download-file-name { display: grid; gap: var(--space-1); min-width: 0; flex: 1 1 14rem; }
+.download-file-name .download-req { font-weight: 600; }
+.download-file-name .download-facts li { overflow-wrap: anywhere; }
+
+/* The download glyph inside a Download button (download-button.html icon). */
+.button-glyph {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.download-grid,
+.download-tools { display: grid; gap: var(--grid-gap); align-items: stretch; }
+/* Two cards a row from 900px, where each card still fits a file row and a
+   terminal card without cramping; one a row below. A wide card (the
+   bookmarklet, the Windows pointers) spans the row under the two CLI cards
+   in two halves: its copy, then its video or its file. */
+.download-card-wide { display: grid; gap: var(--space-6); align-items: center; }
+.download-card-body { display: flex; flex-direction: column; gap: var(--space-4); }
+@media (min-width: 900px) {
+  .download-grid,
+  .download-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .download-card-wide { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--card-pad); }
+}
+
+/* What you need: a summary strip between two hairlines. */
 .download-requirements {
   display: grid;
   gap: var(--space-4);
-  margin-top: var(--grid-gap);
+  margin-top: var(--head-gap);
   padding-block: var(--space-6);
   border-block: var(--stroke-hairline) solid var(--line);
 }
@@ -1351,30 +1532,48 @@ html[data-hero-art="fan"] .platforms-fan { display: none; }
 .download-requirements-list span { color: var(--ink-muted); }
 .download-verify a { color: var(--ink-muted); }
 .download-verify a:hover { color: var(--link); }
-/* Windows is not out yet: a muted card with no link, a notify-me button and
-   form, and a red sign hung from a nail on the card's top edge. The sign sits beside the
-   icon, clear of the title, and swings once on load (never under reduced motion). */
+@media (min-width: 900px) {
+  .download-requirements { grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 2fr); align-items: center; }
+  .download-requirements-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Windows has two states (layouts/download.html). With data/download.json's
+   windows field, the preview is listed: the "Preview" badge, a file row with
+   the Download, its links, and the notify button and form. Without it,
+   Windows is not out yet: a muted card with no link, a notify-me button and
+   form, and a red sign hung from a nail on the card's top edge. The sign sits
+   beside the icon, clear of the title, and swings once on load (never under
+   reduced motion). The logo sits in the title's line (img is display: block
+   by default). */
 .download-card-soon { position: relative; cursor: default; }
-.download-card-soon .download-icon { filter: grayscale(1) drop-shadow(0 10px 18px rgba(30, 33, 23, 0.16)); opacity: 0.5; }
+.download-card-soon .download-card-head { flex-direction: column; align-items: flex-start; }
+.download-card-soon .download-icon { filter: grayscale(1) drop-shadow(0 8px 14px rgba(30, 33, 23, 0.16)); opacity: 0.5; }
+.windows-logo { display: inline-block; width: 20px; height: 20px; vertical-align: -3px; margin-inline-end: var(--space-1); }
 .download-card-soon .h3,
 .download-card-soon p { color: var(--ink-muted); }
 /* Windows notify: the toggle is hidden until download.js reveals it, so
    without JavaScript the form below is simply visible and posts on its
    own. The form reuses the newsletter input row; the card's own gap
-   separates it from the button, so it drops the newsletter's top margin.
-   After a signup download.js hides the input row and the note, and the
-   row's display: flex would otherwise keep it on screen. */
+   separates it from the button, so it drops the newsletter's top margin
+   (scoped to the card so it outranks .newsletter, which comes later). Its
+   row collapses while the toggle is hidden, so it leaves no empty gap above
+   the form. After a signup download.js hides the input row and the note,
+   and the row's display: flex would otherwise keep it on screen. */
 .windows-notify-toggle[hidden],
 .windows-notify [hidden] { display: none !important; }
-.windows-notify { margin-top: 0; }
+.windows-notify-actions:has(> .windows-notify-toggle[hidden]) { display: none; }
+.download-card .windows-notify { margin-top: 0; }
+.windows-notify .caption { margin-top: var(--space-2); }
 .windows-notify-status { margin-top: var(--space-2); color: var(--ink); }
 /* Focus lands here after a signup. It's a message, so no ring. */
 .windows-notify-status:focus { outline: none; }
+/* The sign keeps to the space beside the 56px icon (.download-icon), so on a
+   narrow card it shrinks rather than covering the icon. */
 .soon-sign {
   position: absolute;
   top: calc(-1 * var(--space-3));
   right: var(--card-pad);
-  width: 168px;
+  width: min(168px, calc(100% - 2 * var(--card-pad) - 56px - var(--space-4)));
   height: auto;
   overflow: visible;
   transform-origin: 50% 9%;
@@ -1401,14 +1600,6 @@ html[data-hero-art="fan"] .platforms-fan { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .soon-sign { animation: none; }
-}
-.download-grid { display: grid; gap: var(--grid-gap); }
-@media (min-width: 720px) {
-  .download-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 900px) {
-  .download-requirements { grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 2fr); align-items: center; }
-  .download-requirements-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* ---------- Footer ----------
@@ -1495,9 +1686,12 @@ html[data-hero-art="fan"] .platforms-fan { display: none; }
   .footer-panel { padding: var(--space-12); gap: var(--space-8); }
 }
 /* Service status: ported from a shared footer pattern (
-   src/sections/General/Footer/footer.style.js, .status-link and .pulse-icon). */
-.status-link {
-  background-color: #484848;
+   src/sections/General/Footer/footer.style.js, .status-link and .pulse-icon).
+   a.status-link matches .footer-links a in specificity and comes after it, so
+   the badge keeps its own white text and size; with .status-link alone the
+   footer's ink won, dark on charcoal in light mode. */
+a.status-link {
+  background-color: var(--charcoal);
   display: inline-flex;
   gap: 0.2rem;
   height: 1.15rem;
@@ -1508,25 +1702,25 @@ html[data-hero-art="fan"] .platforms-fan { display: none; }
   padding-block: 0.2rem;
   font-size: 0.8rem;
   line-height: 1;
-  color: #CCCCCC;
+  color: var(--white);
   text-decoration: none;
 }
-.status-link:hover { color: var(--teal-bright); text-decoration: none; }
+a.status-link:hover { color: var(--teal-bright); text-decoration: none; }
 .pulse-icon {
   display: block;
   width: 0.62rem;
   height: 0.62rem;
   border: none;
   border-radius: 50%;
-  background: rgb(0, 211, 169);
-  box-shadow: 0 0 0 0 rgba(0, 211, 169, 0.5);
+  background: var(--teal-bright);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--teal-bright) 50%, transparent);
   animation: pulse 1.5s infinite;
 }
 .pulse-icon:hover { animation: none; }
 @keyframes pulse {
   0% { transform: scale(0.9); }
-  70% { transform: scale(1); box-shadow: 0 0 0 5px rgba(0, 211, 169, 0); }
-  100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(153, 237, 220, 0); }
+  70% { transform: scale(1); box-shadow: 0 0 0 5px transparent; }
+  100% { transform: scale(0.9); box-shadow: 0 0 0 0 transparent; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pulse-icon { animation: none; }
@@ -1554,9 +1748,99 @@ html[data-hero-art="fan"] .platforms-fan { display: none; }
 .page-head { max-width: 40rem; }
 .page-head > * + * { margin-top: var(--space-3); }
 .page .prose { margin-top: var(--space-8); }
-.page table { border-collapse: collapse; width: 100%; max-width: 48rem; font-size: 14px; line-height: 20px; }
-.page th, .page td { text-align: left; vertical-align: top; padding: var(--space-3) var(--space-3) var(--space-3) 0; border-bottom: var(--stroke-hairline) solid var(--line); }
-.page th { font-weight: 600; color: var(--ink-wordmark); }
+
+/* ---------- Data tables (DESIGN.md, Tables) ----------
+   One look for Markdown tables on secondary pages and in the docs. The render
+   hook (layouts/_markup/render-table.html) wraps each table in .table-scroll,
+   which scrolls sideways inside itself, so a wide table never squeezes its
+   cells or scrolls the page. Code in a docs cell is an identifier (a tool
+   name, a scope, a flag) and never wraps: a table too wide for its column
+   scrolls instead of splitting a token. */
+:is(.page, .docs-page) table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px; }
+.page table { max-width: 48rem; }
+:is(.page, .docs-page) :is(th, td) { text-align: left; vertical-align: top; padding: var(--space-3) var(--space-3) var(--space-3) 0; border-bottom: var(--stroke-hairline) solid var(--line); }
+:is(.page, .docs-page) th { font-weight: 600; color: var(--ink-wordmark); }
+/* Docs tables span the content column (.prose-fluid), past the paragraph
+   measure. Separate borders keep each hairline on its own cell, so the
+   sticky first column below carries its rule when it slides. */
+.docs-page table { max-width: none; border-collapse: separate; border-spacing: 0; }
+.docs-page thead th { vertical-align: bottom; }
+/* Description columns (What it does, Side effects, Meaning) are tagged
+   .table-desc by the render hook. In a table of three or more columns, one
+   that has to scroll gives every column its narrowest width, so each
+   description keeps a readable floor rather than collapsing to one word a
+   line. */
+.docs-page table:not(.coverage):has(th:nth-child(3)) td.table-desc { min-width: 12rem; }
+/* The key column (the first: a tool, a flag, a field) is as wide as its
+   content and no wider, so a table's spare width goes to the columns after
+   it and the sticky key never covers the scroll box with empty space. The
+   column asks for 1%, the least it can have; each key sits in a .table-key
+   block (the render hook) as wide as its own content up to --table-key-cap,
+   so a long prose key wraps there instead of dominating a narrow screen. The
+   block is never narrower than its longest unbreakable run, so an
+   identifier (which never wraps) widens the key past the cap rather than
+   spilling into the next column. Headers are short labels and never wrap
+   (a "Plan-gated" header stays on one line); a description's may. */
+.docs-page table:not(.coverage) { --table-key-cap: 14rem; }
+.docs-page table:not(.coverage) :is(th, td):first-child { width: 1%; }
+.docs-page .table-key { display: block; width: max-content; max-width: var(--table-key-cap); min-width: min-content; }
+.docs-page table:not(.coverage) th:not(.table-desc) { white-space: nowrap; }
+.table-scroll { overflow-x: auto; max-width: 100%; overscroll-behavior-x: contain; }
+.table-scroll:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+/* The edge mask below would clip the focus ring, so a focused table drops it. */
+.table-scroll:focus-visible { -webkit-mask-image: none; mask-image: none; }
+/* Code in any table breaks only between words, never inside one. In a docs
+   table it is an identifier and never wraps at all (no break even at a
+   hyphen); a longer command elsewhere, as in the field manual, may still
+   wrap at its spaces. */
+.table-scroll :is(th, td) code { overflow-wrap: normal; }
+.docs-page .table-scroll :is(th, td) code { white-space: nowrap; }
+/* Scroll affordance: while a table has more to either side, that edge fades
+   out (a mask, so it works over any ground, the dark glow included). Driven
+   by the wrapper's own scroll position; a table that fits has no fade.
+   Browsers without scroll-driven animations scroll the same table, unfaded. */
+@property --table-fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --table-fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes table-scroll-edges {
+  0% { --table-fade-start: 0px; --table-fade-end: var(--space-12); }
+  8% { --table-fade-start: var(--space-12); }
+  92% { --table-fade-end: var(--space-12); }
+  100% { --table-fade-start: var(--space-12); --table-fade-end: 0px; }
+}
+@keyframes table-scroll-end {
+  0%, 92% { --table-fade-end: var(--space-12); }
+  100% { --table-fade-end: 0px; }
+}
+@keyframes table-sticky-edge {
+  from { background-color: transparent; box-shadow: none; }
+  to { background-color: var(--surface); box-shadow: inset calc(-1 * var(--stroke-hairline)) 0 0 var(--line-strong); }
+}
+@supports (animation-timeline: scroll()) {
+  .table-scroll {
+    scroll-timeline: --table-x inline;
+    animation: table-scroll-edges linear both;
+    animation-timeline: --table-x;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--table-fade-start), #000 calc(100% - var(--table-fade-end)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--table-fade-start), #000 calc(100% - var(--table-fade-end)), transparent);
+  }
+  /* From 640px a docs table's first column (the tool, flag or field each row
+     is about) stays put while the rest scrolls under it. It takes the page
+     surface and a neutral column rule only once the table has scrolled, so a
+     table that fits looks exactly as it would without it. The left fade
+     yields to it. On a phone the whole table scrolls, so the column never
+     eats the narrow viewport. */
+  @media (min-width: 640px) {
+    .docs-page .table-scroll { animation-name: table-scroll-end; }
+    .docs-page .table-scroll table:not(.coverage) :is(th, td):first-child {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      animation: table-sticky-edge linear both;
+      animation-timeline: --table-x;
+      animation-range: 0px var(--space-1);
+    }
+  }
+}
 /* A status the reader must see before the page, such as a draft: surface-tint is the brand's callout ground. */
 /* Trust Center (/legal/) */
 .page .section-body > .h2 + .grid { margin-top: var(--space-6); }
@@ -1651,7 +1935,7 @@ body { background: var(--surface); }
 }
 .logo-tile {
   box-shadow:
-    inset 0 1px 0 0 #FFFFFF,
+    inset 0 1px 0 0 var(--white),
     inset 0 -1px 0 0 rgba(30, 33, 23, 0.06),
     0 0 0 1px var(--glass-edge),
     0 8px 18px -8px rgba(30, 33, 23, 0.28);
@@ -1867,6 +2151,35 @@ body { background: var(--surface); }
 .mascot-grid .asset-gets { flex: none; }
 .troop-group { margin-top: var(--space-8); }
 .troop-group + .mascot-grid { margin-top: var(--space-6); }
+/* Cast tiles carry longer titles, optional descriptions and a wider
+   "PNG, no background" pill, so stack the text above the download pills
+   instead of sharing one horizontal row with .mascot-grid's nowrap rule. */
+.troop-grid { row-gap: var(--space-8); }
+.troop-grid .asset-meta {
+  flex: 1 1 auto;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.troop-grid .asset-meta > div {
+  width: 100%;
+  min-width: 0;
+}
+.troop-grid .asset-meta p {
+  overflow-wrap: break-word;
+}
+.troop-grid .asset-gets {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  width: 100%;
+}
+.troop-grid .asset-get {
+  max-width: 100%;
+}
 .asset-stage.troop-stage { padding: 0; overflow: hidden; background: var(--near-black); }
 .asset-stage.troop-stage img { width: 100%; height: 100%; max-height: none; object-fit: contain; }
 .asset-name .nowrap { white-space: nowrap; }
@@ -2215,8 +2528,6 @@ body { background: var(--surface); }
 /* Coverage matrix: a Markdown table tagged {.coverage}. layouts/_markup/render-table.html
    gives each legend cell a cov-* class; brand tokens only, and every fill is mixed into
    the surface so the same rules hold in light and dark. */
-.table-scroll { overflow-x: auto; max-width: 100%; }
-.table-scroll:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .page table.coverage { max-width: none; min-width: 56rem; border-collapse: separate; border-spacing: 3px; }
 .page .coverage th, .page .coverage td { padding: var(--space-2); border-bottom: 0; vertical-align: middle; }
 .page .coverage thead th { vertical-align: bottom; border-bottom: var(--stroke-hairline) solid var(--line); }
@@ -2245,9 +2556,7 @@ body { background: var(--surface); }
 @media (prefers-reduced-motion: reduce) { .wave-visual circle { animation: none; } }
 .wave-speech { margin: 2rem auto 1rem; max-width: 36rem; }
 
-/* ---------- Download page and the thanks page ---------- */
-.download-head { max-width: 44rem; }
-.download-icon { width: 72px; height: 72px; object-fit: contain; filter: drop-shadow(0 10px 18px rgba(30, 33, 23, 0.22)); }
+/* ---------- The home page's download call (.download-cta) and the thanks page ---------- */
 .download-cta {
   display: grid;
   gap: var(--space-6);
@@ -2307,7 +2616,7 @@ body { background: var(--surface); }
 .mini small { display: block; font-size: 10px; color: var(--ink-muted); }
 .mini-title { margin: 0; font-size: 11px; font-weight: 600; color: var(--ink-muted); }
 .mini-cursor { position: absolute; width: 14px; height: 19px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)); }
-.mini-cursor path { fill: #FFFFFF; stroke: var(--near-black); stroke-width: 1.2; stroke-linejoin: round; }
+.mini-cursor path { fill: var(--white); stroke: var(--near-black); stroke-width: 1.2; stroke-linejoin: round; }
 .mini-surface, .mini-panel, .mini-apps, .mini-ext, .mini-url {
   background: var(--surface);
   border-radius: var(--radius-md);
@@ -2332,14 +2641,14 @@ body { background: var(--surface); }
 .mini-folder { width: 60px; height: 50px; }
 .mini-folder .f-back { fill: var(--teal-shade); }
 .mini-folder .f-front { fill: var(--teal); }
-.mini-folder .f-glyph { fill: none; stroke: #FFFFFF; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.9; }
+.mini-folder .f-glyph { fill: none; stroke: var(--white); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.9; }
 
 .mini-apps { width: 190px; padding: 8px 6px 6px; text-align: left; }
 .mini-apps .mini-title { padding: 0 6px 6px; border-bottom: 1px solid var(--line); }
 .mini-apps ul { list-style: none; margin: 4px 0 0; padding: 0; }
 .mini-apps li { position: relative; display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: var(--radius-sm); color: var(--ink-muted); }
 .mini-apps li + li { margin-top: 1px; }
-.mini-apps li.is-on { background: var(--teal-deep); color: #FFFFFF; font-weight: 600; }
+.mini-apps li.is-on { background: var(--teal-deep); color: var(--white); font-weight: 600; }
 .mini-apps li img { width: 16px; height: 16px; }
 .mini-apps .dot { width: 16px; height: 16px; border-radius: 4px; flex: none; }
 .mini-apps .dot-a { background: var(--coral); }
@@ -2371,7 +2680,6 @@ body { background: var(--surface); }
 @media (prefers-contrast: more) {
   .step-stage { background: var(--surface); box-shadow: 0 0 0 1px var(--line-strong); }
 }
-.download-page .download-grid { align-items: stretch; }
 
 /* ---------- Agentic AI Marketing (/agents/) ---------- */
 .agent-hero {
@@ -2471,9 +2779,9 @@ body { background: var(--surface); }
   font-family: var(--font-mono); font-size: 12px; line-height: 16px;
 }
 .term-dots { display: inline-flex; gap: 6px; flex: none; }
-.term-dots i { width: 11px; height: 11px; border-radius: 50%; background: #EE5A44; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.2); }
-.term-dots i:nth-child(2) { background: #EBC017; }
-.term-dots i:nth-child(3) { background: #00B39F; }
+.term-dots i { width: 11px; height: 11px; border-radius: 50%; background: var(--coral); box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.2); }
+.term-dots i:nth-child(2) { background: var(--yellow); }
+.term-dots i:nth-child(3) { background: var(--teal); }
 .term-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--term-ink); font-weight: 500; }
 .term-lang {
   flex: none; padding: 2px 8px; border-radius: var(--radius-pill);
@@ -2743,7 +3051,7 @@ body { background: var(--surface); }
   background-image: none;
 }
 /* Heads: eyebrow -> title -> intro, then a clear gap before content. */
-.section-head, .page-head, .download-head { max-width: 44rem; }
+.section-head, .page-head { max-width: 44rem; }
 .section-head > .label + *, .page-head > .label + * { margin-top: var(--eyebrow-gap); }
 .section-head > .h2 + *, .section-head > h2 + *,
 .page-head > h1 + *, .page-head > .display + * { margin-top: var(--intro-gap); }
@@ -2777,6 +3085,12 @@ a.card.docs-card > * { margin-top: 0; }
 
 /* Line length. */
 .prose, .versus-belief p, .agent-cta p, .brand-note, .platform-note { max-width: var(--text-measure); }
+/* The measure bounds running text, not the column (DESIGN.md, Tables and
+   wide content). A .prose-fluid column takes its whole track: paragraphs,
+   lists, quotes and headings keep --text-measure, while tables, code cards,
+   figures and card grids use the full width. The docs pages use it. */
+.prose.prose-fluid { max-width: none; }
+.prose-fluid > :is(p, ul, ol, dl, blockquote, h2, h3, h4, h5, h6, .section-index) { max-width: var(--text-measure); }
 .agent-cta p { margin-inline: auto; }
 
 /* Inline copy for runnable `blowhorn ...` commands in prose (assets/js/code-card.js) */
@@ -2923,7 +3237,7 @@ a.card.docs-card > * { margin-top: 0; }
 .army-fleet-ctl { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
 .army-fleet-note { position: relative; margin: calc(var(--head-gap) * -0.5) 0 0; text-align: center; color: var(--ink-muted); }
 .army-plats { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
-.army-plats img { display: block; width: 32px; height: 32px; padding: 5px; object-fit: contain; background: #fff; border-radius: 8px; box-shadow: var(--shadow-soft); }
+.army-plats img { display: block; width: 32px; height: 32px; padding: 5px; object-fit: contain; background: var(--white); border-radius: 8px; box-shadow: var(--shadow-soft); }
 .army-plats img.is-hit { animation: army-hop 0.45s ease-out both; }
 .army-plats li:nth-child(2) img { animation-delay: 70ms; } .army-plats li:nth-child(3) img { animation-delay: 140ms; } .army-plats li:nth-child(4) img { animation-delay: 210ms; } .army-plats li:nth-child(5) img { animation-delay: 280ms; } .army-plats li:nth-child(6) img { animation-delay: 350ms; } .army-plats li:nth-child(7) img { animation-delay: 420ms; }
 @keyframes army-hop { 50% { transform: translateY(-6px) scale(1.1); } }
@@ -2959,7 +3273,7 @@ a.card.docs-card > * { margin-top: 0; }
 .army-cic-star { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--yellow); color: var(--near-black); border: 2px solid var(--near-black); font-size: 1.4rem; }
 .army-halt {
   min-width: 8rem; min-height: 48px; padding: var(--space-2) var(--space-6);
-  background: var(--coral); color: #fff; font: 800 1.125rem/1 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase;
+  background: var(--coral); color: var(--white); font: 800 1.125rem/1 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase;
   border: 2px solid var(--near-black); border-radius: 999px; cursor: pointer;
 }
 .army-halt:hover { background: var(--coral-shade); }
@@ -2983,7 +3297,7 @@ a.card.docs-card > * { margin-top: 0; }
    platforms, the full grid ("Fewer tabs. More reach."), and a closing band
    beside the download call. One data file (data/testimonials.json) feeds all
    of it through placements, so a quote appears where its slot is called. */
-.proof-flag { display: inline-block; padding: 0.1em 0.55em; border-radius: 999px; background: #FFE08A; color: #3A2E00; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; vertical-align: middle; }
+.proof-flag { display: inline-block; padding: 0.1em 0.55em; border-radius: 999px; background: color-mix(in srgb, var(--yellow) 45%, var(--white)); color: var(--near-black); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; vertical-align: middle; }
 .proof-avatar { display: inline-grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--glass-fill-strong); border: var(--stroke-hairline, 1px) solid var(--glass-edge); box-shadow: var(--glass-shadow); font-weight: 700; font-size: 0.8rem; }
 .proof-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 /* The pull-quote: a big Keppel-to-Caribbean quote mark beside the words,
@@ -3244,7 +3558,7 @@ a.card.docs-card > * { margin-top: 0; }
 }
 .af-monogram {
   display: grid; place-items: center; width: 100%; height: 100%;
-  color: #FFFFFF; font-weight: 600; font-size: calc(var(--af-avatar) * 0.36); letter-spacing: 0.02em;
+  color: var(--white); font-weight: 600; font-size: calc(var(--af-avatar) * 0.36); letter-spacing: 0.02em;
   background: linear-gradient(135deg, hsl(var(--af-hue, 170) 68% var(--af-l1, 30%)), hsl(calc(var(--af-hue, 170) + 36) 72% var(--af-l2, 30%)));
 }
 /* Twelve monogram hues, one per userId step (monogramHue). */
@@ -3270,13 +3584,13 @@ a.card.docs-card > * { margin-top: 0; }
 }
 .af-platform-badge {
   display: grid; place-items: center; flex: none;
-  width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF;
+  width: 24px; height: 24px; border-radius: 50%; background: var(--white);
   box-shadow: 0 0 0 2px var(--af-surface-2), 0 2px 6px rgba(16, 24, 20, 0.25);
 }
 .af-platform-badge + .af-platform-badge { margin-left: -8px; }
 .af-platform-badge img { width: 14px; height: 14px; object-fit: contain; }
 .af-badge-initial, .af-badge-more {
-  color: #1B2124; font-size: 11px; line-height: 1; font-weight: 600; letter-spacing: -0.01em;
+  color: var(--near-black); font-size: 11px; line-height: 1; font-weight: 600; letter-spacing: -0.01em;
 }
 .af-who { display: grid; gap: 2px; min-width: 0; }
 .af-name { font-size: 17px; line-height: 24px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -3455,8 +3769,8 @@ a.card.docs-card > * { margin-top: 0; }
 .ai-persona { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); margin: 0; }
 .ai-persona .ai-robo { width: clamp(120px, 22vw, 200px); height: auto; }
 .ai-persona figcaption { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.ai-status { display: inline-block; padding: .2rem .7rem; border-radius: 999px; font-size: .8rem; font-weight: 700; letter-spacing: .02em; background: rgba(0, 211, 169, .10); color: #00756A; }
-.ai-soon { background: rgba(238, 90, 68, .14); color: #B23A26; }
+.ai-status { display: inline-block; padding: .2rem .7rem; border-radius: 999px; font-size: .8rem; font-weight: 700; letter-spacing: .02em; background: color-mix(in srgb, var(--teal-bright) 10%, transparent); color: var(--teal-deep); }
+.ai-soon { background: color-mix(in srgb, var(--coral) 14%, transparent); color: var(--coral-shade); }
 .ai-code-grid { display: grid; gap: var(--space-4); }
 @media (min-width: 860px) { .ai-code-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
 .ai-note { margin-top: var(--space-3); }
@@ -3464,8 +3778,8 @@ a.card.docs-card > * { margin-top: 0; }
 .ai-ways .card > * + * { margin-top: var(--space-2); }
 .ai-ways h3 a { color: inherit; }
 @media (prefers-color-scheme: dark) {
-  .ai-status { color: #00D3A9; }
-  .ai-soon { color: #FF8A73; }
+  .ai-status { color: var(--teal-bright); }
+  .ai-soon { color: color-mix(in srgb, var(--coral) 72%, var(--white)); }
 }
 
 /* ---------- Home platform logos: native colour, no white tile ----------
@@ -4037,7 +4351,7 @@ a.docs-card.platform-card[href$="/facebook/"]::before { background-image: url(".
 }
 .modal-close:hover,
 .modal-close:focus {
-  color: #999;
+  color: var(--ink-muted);
   text-decoration: none;
   cursor: pointer;
 }
@@ -4055,14 +4369,18 @@ a.docs-card.platform-card[href$="/facebook/"]::before { background-image: url(".
   flex-wrap: wrap;
 }
 .docs-page-meta .td-page-meta__lastmod { margin: 0; }
-.docs-page-edit-link {
+.docs-page-edit-link,
+.docs-page-meta-edit,
+.docs-page-meta-view {
   color: var(--ink-muted);
   text-decoration: underline;
   text-decoration-style: dotted;
   text-decoration-thickness: 0.5px;
   text-underline-offset: 2px;
 }
-.docs-page-edit-link:hover { color: var(--link); }
+.docs-page-edit-link:hover,
+.docs-page-meta-edit:hover,
+.docs-page-meta-view:hover { color: var(--link); }
 
 /* ---------- Support page (/support/) ---------- */
 .support-contact-grid {
@@ -4170,4 +4488,136 @@ a.docs-card.platform-card[href$="/facebook/"]::before { background-image: url(".
   border-bottom: 1px solid currentColor;
   transform: translateY(-75%) rotate(45deg);
   pointer-events: none;
+}
+
+/* Pagefind Cmd/Ctrl+K search modal (#922) */
+.pagefind-modal[hidden] { display: none; }
+.pagefind-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 8vh 1rem 2rem;
+}
+.pagefind-modal__backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+}
+.pagefind-modal__dialog {
+  position: relative;
+  width: min(680px, 100%);
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+.pagefind-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.pagefind-modal__title {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.pagefind-modal__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.pagefind-modal__kbd {
+  font-size: 0.75rem;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.2));
+  opacity: 0.75;
+}
+.pagefind-modal__close {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+}
+.pagefind-modal__body {
+  padding: 1rem;
+  overflow-y: auto;
+}
+.pagefind-modal__error {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+/* ---------- Docs page header & Copy as Markdown button ---------- */
+.docs-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+.docs-page-header > .h1 {
+  margin-top: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.docs-page-actions {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  margin-top: var(--space-1);
+}
+.docs-copy-md {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.4rem 0.75rem;
+  font: 500 0.85rem/1.2 var(--font-sans);
+  color: var(--ink-muted);
+  background: var(--surface-raised);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+.docs-copy-md:hover {
+  border-color: var(--teal);
+  color: var(--ink);
+}
+.docs-copy-md:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.docs-copy-md-icon--check {
+  display: none;
+}
+.docs-copy-md[data-state="copied"] {
+  border-color: var(--teal);
+  color: var(--teal-text);
+  background: color-mix(in srgb, var(--teal-bright) 12%, var(--surface-raised));
+}
+.docs-copy-md[data-state="copied"] .docs-copy-md-icon--copy {
+  display: none;
+}
+.docs-copy-md[data-state="copied"] .docs-copy-md-icon--check {
+  display: inline-block;
+}
+.docs-copy-md[data-state="error"] {
+  border-color: var(--coral);
+  color: var(--coral);
 }

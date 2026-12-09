@@ -20,11 +20,48 @@
     // Register handler
     //
 
-    $searchInput.on('change', (event) => {
-      render($(event.target));
+    let searchTimer = null;
+    $searchInput.on('input', (event) => {
+      clearTimeout(searchTimer);
+      const $target = $(event.target);
+      searchTimer = setTimeout(() => {
+        render($target);
+      }, 150);
+    });
 
-      // Hide keyboard on mobile browser
-      $searchInput.blur();
+    $searchInput.on('change', (event) => {
+      clearTimeout(searchTimer);
+      render($(event.target));
+    });
+
+    // Dismiss results on Escape or click outside, and focus on '/'.
+    $(document).on('keydown', (event) => {
+      if (event.key === 'Escape' && $('.td-offline-search-results').length) {
+        $('.td-offline-search-results').remove();
+        $searchInput.blur();
+        return;
+      }
+      if (
+        event.key === '/' &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !$(event.target).is('input, textarea, select, [contenteditable="true"]')
+      ) {
+        if ($searchInput.length) {
+          event.preventDefault();
+          $searchInput.first().trigger('focus');
+        }
+      }
+    });
+
+    $(document).on('click', (event) => {
+      if (
+        $('.td-offline-search-results').length &&
+        !$(event.target).closest('.td-offline-search-results, .td-search').length
+      ) {
+        $('.td-offline-search-results').remove();
+      }
     });
 
     // Prevent reloading page by enter key on sidebar search.
@@ -87,31 +124,38 @@
         return;
       }
 
-      const results = idx
-        .query((q) => {
-          const tokens = lunr.tokenizer(searchQuery.toLowerCase());
-          tokens.forEach((token) => {
-            const queryString = token.toString();
-            q.term(queryString, {
-              boost: 100,
-            });
-            q.term(queryString, {
-              wildcard:
-                lunr.Query.wildcard.LEADING | lunr.Query.wildcard.TRAILING,
-              boost: 10,
-            });
-            q.term(queryString, {
-              editDistance: 2,
-            });
+      const allResults = idx.query((q) => {
+        const tokens = lunr.tokenizer(searchQuery.toLowerCase());
+        tokens.forEach((token) => {
+          const queryString = token.toString();
+          q.term(queryString, {
+            boost: 100,
           });
-        })
-        .slice(0, $targetSearchInput.data('offline-search-max-results'));
+          q.term(queryString, {
+            wildcard:
+              lunr.Query.wildcard.LEADING | lunr.Query.wildcard.TRAILING,
+            boost: 10,
+          });
+          q.term(queryString, {
+            editDistance: 2,
+          });
+        });
+      });
+      const results = allResults.slice(
+        0,
+        $targetSearchInput.data('offline-search-max-results')
+      );
 
       //
       // Make result html
       //
 
       const $box = $('<div>').addClass('td-offline-search-results');
+
+      const headerText =
+        allResults.length > results.length
+          ? `Search results (showing ${results.length} of ${allResults.length})`
+          : `Search results (${allResults.length})`;
 
       $box.append(
         $('<div>')
@@ -122,7 +166,7 @@
             marginBottom: '1em',
           })
           .append(
-            $('<span>').text('Search results').css({ fontWeight: 'bold' })
+            $('<span>').text(headerText).css({ fontWeight: 'bold' })
           )
           .append(
             $('<button>')

@@ -47,7 +47,11 @@ nothing, and never retried by the run. See
 ## Platform behavior
 
 LinkedIn, X, Reddit, Hacker News, and YouTube drive your Google Chrome
-through the extension. Slack, Bluesky, and GitHub post through their APIs. Reddit
+through the extension. Slack, Bluesky, and GitHub post through their APIs.
+A plan-only YouTube `--dry-run` opens no browser: it only plans each
+upload, comment, reply, like and Posts tab post, so it needs no Chrome
+profile, extension or window. A dry fire (`--payload-stdin`) still walks
+Studio's dialog in Chrome. Reddit
 activities need their subreddit as `r/<name>` in "Destination" or "Amplify";
 without one the activity is skipped. A "Comment on" activity addressed to a
 LinkedIn or Reddit location becomes a comment under `post` as well as

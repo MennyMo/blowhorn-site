@@ -21,6 +21,13 @@ ledger has always recorded which computer a run happened on, so grouping by
 host shows who did what across the computers sharing your organization. `--kind
 tick` aggregates the scheduler's own passes instead of the action runs.
 
+A run that went through but did less than you might expect says so beside it.
+An invite run that finds the page has no invite credits left, for example, is
+marked done, sends nothing, and reads "Sent 0: Acme has no invite credits
+right now (LinkedIn refills December 1, 2026)." on its row in Activity ›
+History, in its details, and under the routine's Log. It is not a failure and
+is not retried: the next scheduled run tries the page again as usual.
+
 A dry run counts apart and never as an operation: a preview is not work done.
 Records exist from the first run after this command shipped, so an older
 window reports zero rather than history.

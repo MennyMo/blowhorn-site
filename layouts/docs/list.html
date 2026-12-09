@@ -1,6 +1,7 @@
-{{- /* Documentation section pages. */ -}}
+{{- /* Documentation section pages. They share the docs-page rules (data
+  tables, numbered steps) with leaf pages and add the section index. */ -}}
 {{ define "main" -}}
-<div class="prose docs-section">
+<div class="prose prose-fluid docs-page docs-section">
   {{ partial "docs-page-start.html" . }}
   {{- $lead := partial "docs-leading-h1.html" . -}}
   {{ partial "docs-content.html" (dict "page" . "content" $lead.body) -}}

@@ -3,9 +3,86 @@
 The API behind the coming-soon waitlist forms, the newsletter signup and the
 support page's contact form:
 `POST /api/waitlist`, `POST /api/subscribe`, `POST /api/support`, `GET /api/unsubscribe` (confirmation page), `POST /api/unsubscribe`.
-No confirmation step: a signup is live as soon as it is stored. Every
-ship email and newsletter email carries an unsubscribe link built from
-the row token.
+No confirmation step: a signup is live as soon as it is stored. The
+confirmation email below is a receipt, not an opt-in. Every email carries an
+unsubscribe link built from the row token.
+
+## Confirmation emails
+
+After a signup is accepted and stored, the Worker asks Layer5 Cloud to send
+one confirmation email, for exactly two cases:
+
+| Signup | `templateSlug` |
+| --- | --- |
+| `POST /api/subscribe` (newsletter) | `newsletter-confirm` |
+| `POST /api/waitlist` with topic `windows` | `waitlist-windows-confirm` |
+
+Every other waitlist topic sends nothing. It sends only for a new row or a
+re-subscribe (a row that had been unsubscribed); a repeat submit for an
+active row sends nothing, so repeated submissions cannot mail-bomb an
+address. The checks that come first are unchanged: body size, the honeypot
+(a filled `website` field sends nothing), validation and the per-IP rate
+limit. There is no Turnstile in this Worker today.
+
+The send never fails or slows the signup. The visitor gets the same 200 JSON
+or 303 redirect whether the email is sent, fails, throws or is skipped. It
+runs under `ctx.waitUntil` (awaited inline only when there is no `ctx`, as
+in the tests).
+
+**The Cloud contract is a draft.** `POST {baseUrl}/api/orgs/{orgId}/email/messages`
+with `Authorization: Bearer <token>` and the body
+`{ templateSlug, to, variables, idempotencyKey }`; the answer is
+`{ messageId, status }` with status `sent`, `queued`, `suppressed` or
+`deduplicated`. Every field name lives in `CLOUD_EMAIL_CONTRACT` in
+`src/worker.js`, so a rename is a one-line change there (and a path change is
+`cloud.messagesPath` in the config). `to` goes only in the request body. The `idempotencyKey` is `<slug>:<row id>` for a new row and `<slug>:<row id>:<unsubscribed_at>` for a re-subscribe, so a re-subscribe is not deduplicated against the original signup while a retry of the same send is.
+
+- **Token:** the Worker secret `CLOUD_EMAIL_TOKEN`, set in `signup-worker/`
+  with `wrangler secret put CLOUD_EMAIL_TOKEN`. Never commit it.
+- **Base URL:** `cloud.baseUrl` in the config (`https://cloud.blowhorn.ai`).
+  A non-empty `CLOUD_EMAIL_BASE_URL` var overrides it (staging); it must be
+  https, or the send is skipped.
+- **Skip when unset:** with no token (missing or blank) or no usable base URL
+  the Worker skips the send, logs one line and carries on.
+- **429:** a `Retry-After` (seconds or HTTP date) at or under
+  `cloud.maxRetryAfterSeconds` (5) is waited out, then the call is retried
+  once. A longer wait, or none, gives up and logs the status and the
+  Retry-After. No other status is retried, and nothing is stored for a later
+  retry (no D1 bookkeeping, no cron).
+- **Timeout:** `cloud.timeoutMs` (10000) per call.
+- **Idempotency key:** `<slug>:<signup row id>` for a new row and
+  `<slug>:<signup row id>:<unsubscribed_at>` for a re-subscribe, so a replay of
+  the same send is deduplicated by Cloud but a re-subscribe still mails.
+- **Variables:** the template copy comes from the config; the only per-send
+  values are `unsubscribeUrl` (`https://api.blowhorn.ai/api/unsubscribe?token=<row token>`)
+  and `year` (UTC).
+
+**Config and schema.** `email.config.json` holds the `cloud` settings,
+`unsubscribeUrlBase` and the `templates` (route plus copy per slug). It is
+validated by `schemas/signup_email.schema.json`, which reuses the per-slot
+rules of `schemas/defs/confirmation-email.schema.json` (a byte-for-byte copy
+of the product repository's `marketing/email/confirmation.schema.json`, so
+update both together). `make check-schemas` runs it. To change the copy, edit
+the config; the schema enforces the limits and the no-dash rule.
+
+**Logs.** One line per attempt:
+`confirmation_email {"slug","outcome","httpStatus","cloudStatus","retryAfter"}`
+with outcome `sent`, `skipped_no_token`, `skipped_no_base_url`,
+`skipped_no_row` (the row could not be read back, or its token is unusable),
+`rate_limited`, `rejected` (any other 4xx) or `error` (5xx, a network error or
+a timeout). It never logs the address, the token, the unsubscribe URL, the
+Authorization header, the response body or the message id.
+
+**Unsubscribe.** The emailed link is the Worker's own route. `GET` shows a
+confirm page and changes nothing; `POST` to the same URL unsubscribes. A mail
+provider's RFC 8058 one-click request (`POST` with
+`content-type: application/x-www-form-urlencoded`, body
+`List-Unsubscribe=One-Click`, the token only in the query string) marks the
+row unsubscribed and returns 200. Both are covered by tests.
+
+**Release dependency:** the Cloud email route must be live, the templates
+stored there, and a token minted and set as `CLOUD_EMAIL_TOKEN`. Until then
+the Worker skips the send (`skipped_no_token`) and signups behave as before.
 
 ## Support messages
 
@@ -105,4 +182,8 @@ or wrangler will fail on the placeholder.
 
 `node --test signup-worker/worker.test.mjs` (also run by the
 deploy workflow). The tests inject an in-memory fake for the six
-db methods, so no D1 instance is needed.
+db methods, so no D1 instance is needed. Cloud is a mocked `fetch` with an
+injected sleep, so nothing is sent and no test waits. A small JSON Schema
+subset validator in the test file checks the full variables for both slugs
+against the vendored schema without installing anything. The schema and the
+config are checked by `make check-schemas`.

@@ -31,9 +31,47 @@ columns beside them are preserved on write.
 | Amplify | Address of existing content to amplify instead of publishing: a post URL for repost, retweet, quote, or upvote; an issue or pull request for GitHub reactions; a Slack channel, person, or thread as the send target | The amplify path per platform |
 | Comment on | Address to comment on instead of publishing: a LinkedIn, Reddit, or Bluesky post or comment address with a Message Text | `post` and `comment` |
 
+An activity can also carry media assets (`mediaAssetIds`): files uploaded
+to your account, by an AI app or another client, instead of a link. When it
+does, the assets win: see [Media assets on a post](#media-assets-on-a-post).
+
 An activity with "Comment on" set can only ever be a comment. An activity with an
 "Amplify" GitHub target can only ever be reactions. Timestamps in
 content values read `%Y-%m-%d %H:%M:%S`.
+
+## Media assets on a post
+
+An activity that names media assets posts those files, not its links.
+
+- **Precedence.** When `mediaAssetIds` names any asset, `Image URL`,
+  `Video URL` and `GDrive Link` are not used for that post, and the run
+  says so. The stored activity is not changed.
+- **When.** Each asset is read and downloaded just before the activity is
+  posted, a dry run included, through a download address that lasts
+  minutes and is never stored or printed. The file goes to a private folder
+  of the run, is checked against the size, type and checksum recorded at
+  upload, and is attached exactly as a linked file is. The folder is removed
+  when the run ends.
+- **Platforms.** One file per post on X, LinkedIn, Bluesky, Instagram,
+  TikTok and YouTube; an image lands where the platform takes an image and a
+  video where it takes a video. Reddit, Hacker News, Slack, GitHub and
+  Facebook attach no file.
+- **A row that cannot post its media fails alone.** The run goes on with the
+  other activities, the activity stays queued, and it never posts as text
+  alone. The run prints `Activity <n> cannot post its media: <reason>
+  [<code>]` and keeps the same line in its run record's note.
+
+| Code | Meaning | What to do |
+|---|---|---|
+| `media_asset_count` | More files than one post on the platform takes (or any file where it takes none) | Name one asset, or post to a platform that takes media |
+| `media_asset_missing` | No asset of the organization has the id (deleted) | Upload the file again and update the activity |
+| `media_asset_not_ready` | The upload was never completed | Complete the upload, then run again |
+| `media_asset_rejected` | The upload did not match its declared size, type or checksum | Upload the file again |
+| `media_asset_expired` | The asset's retention ended | Upload the file again |
+| `media_asset_unsupported_type` | A file type the platform's post does not attach | Upload a type the platform takes |
+| `media_asset_too_large` | Larger than the platform's recorded limit or Blowhorn's own cap (25 MiB for an image, 1 GiB for a video) | Upload a smaller file |
+| `media_asset_mismatch` | The downloaded file is not the one uploaded | Upload the file again |
+| `media_asset_unavailable` | Your account or the file's storage did not answer, the download was refused because the asset stopped being ready, or the download grant was malformed | Run again later; if it repeats, check the asset's status |
 
 ## YouTube settings
 
@@ -68,7 +106,11 @@ platform.
 
 `Approved?` is the gate, and `draft` is what an unapproved activity reads
 as. Who may set it is a policy - approval mode, `defaults.approval.mode`
-(see [Configuration](/docs/reference/configuration/)). With `agent` or `all` in force, a
+(see [Configuration](/docs/reference/configuration/#approval-mode)). Approval mode is a
+Team plan feature: until your plan includes approval before publishing,
+the mode is `off` whatever it is set to, and whoever writes an activity
+sets its `Approved?`. Activities that already wait stay waiting until a
+person approves them. With `agent` or `all` in force, a
 held caller's activity is stored with `Approved?` unset whatever its
 payload asked, and waits like any other draft. A run never picks it up:
 `get_posts_to_process` reads `yes` and `true` as approved and everything
@@ -88,6 +130,27 @@ activity clears it, and approving an already-approved or missing activity
 is refused. An agent-signalled caller is refused by the command itself,
 in every mode: approval is a person's act.
 
+### Two gates
+
+An activity is posted only when both of these say yes:
+
+1. **Marked ready.** Its `Approved?` is `yes` (what `content approve` and
+   the approve control set). An activity that is not is a `draft`.
+2. **Not held for approval.** Your Blowhorn account holds an activity for
+   approval when it was written under a policy that requires approval -
+   for example, an AI app's write when your plan includes approval before
+   publishing. Until someone with the right to decide approves it there,
+   a marked-ready activity reads as `held` and no run picks it up. An
+   activity your account never held, and any activity read from an
+   account that does not report holds, is held by nothing.
+
+Activities you write yourself, on this computer or in the desktop app, are
+never held by this second gate unless your account holds them: a draft
+stays a draft and a marked-ready activity posts on its schedule, as before.
+The `Approved?` column always shows the first gate; it never reads the
+account's hold. A run's own write-back (`Date Promoted`, `Promotion Link`)
+sends the activity back exactly as stored with only those values changed.
+
 ## Activity states
 
 | State | Means |
@@ -97,8 +160,9 @@ in every mode: approval is a person's act.
 | partial | Landed for some profiles, still owed to others |
 | done | Published and recorded, with "Date Promoted" stamped |
 | unread | Clicked, outcome not read: the sending control was clicked and no confirmation was read back. Not pending again, and not done. "Date Promoted" carries `clicked, outcome not read` and no promotion link is written |
-| draft | Not yet approved for publishing |
-| invalid | Refused: an unresolvable profile, a blank profile, an unparseable date, an overlong HN title |
+| draft | Not marked ready: `Approved?` is not `yes` |
+| held | Marked ready, and held for approval in your Blowhorn account; posted once it is approved there |
+| invalid | Refused: an unresolvable profile, a blank profile, an unparseable date, an overlong HN title. A stored "Promote On" that cannot be read as a time makes only that activity invalid - `content list --json` gives the reason in its `problem` and the rest of the queue is read and posted as usual. Fix it with `content upsert --activity N` and a good time, or delete it; `content approve` refuses it until then |
 | unsupported | Names a platform no command in scope acts on |
 
 Clearing an unread activity's "Date Promoted" tries the activity again. Neither a

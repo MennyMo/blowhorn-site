@@ -2,13 +2,13 @@
   "title": "Blowhorn MCP server",
   "linkTitle": "MCP server",
   "seo_title": "The Blowhorn MCP server - Blowhorn for any AI assistant",
-  "description": "The Blowhorn MCP server lets your AI assistant inspect your posts, schedule, queue, and connections over Streamable HTTP, and queue a draft for your approval. Nine tools, standard OAuth 2.1, zero setup on your computer.",
+  "description": "The Blowhorn MCP server lets your AI assistant inspect your posts, schedule, queue, and connections over Streamable HTTP, and queue a draft. 23 tools, standard OAuth 2.1, zero setup on your computer.",
   "tool": "MCP",
   "who": "your assistant",
   "mark": "MCP",
   "weight": 20,
-  "lead": "Connect any AI assistant to your Blowhorn workspace. The hosted Blowhorn MCP server serves nine tools over Streamable HTTP, backed by OAuth 2.1 or Bearer authentication: seven reads, and two writes that queue a draft for your approval.",
-  "hook": "One endpoint, nine tools",
+  "lead": "Connect any AI assistant to your Blowhorn workspace. The hosted Blowhorn MCP server serves 23 tools at Cloud 1.0.415 over Streamable HTTP, backed by OAuth 2.1 or Bearer authentication: 13 reads, and 10 writes that add or change content and schedules.",
+  "hook": "One endpoint, 23 tools",
   "crumb_label": "AI native",
   "crumb_url": "/ai/",
   "steps": [
@@ -22,7 +22,7 @@
     },
     {
       "t": "Say what you want",
-      "b": "Your assistant inspects your scheduled posts, queue, events, and platform sessions, and can queue a draft for your approval. It cannot approve or publish on its own."
+      "b": "Your assistant inspects your scheduled posts, queue, events, and platform sessions, and can queue a draft. It cannot approve or publish on its own."
     }
   ],
   "wire_title": "Plug it into your assistant",
@@ -34,7 +34,7 @@
   "extra_file": ".cursor/mcp.json",
   "extra_lang": "json",
   "extra_code": "{\n  \"mcpServers\": {\n    \"blowhorn\": {\n      \"url\": \"https://mcp.blowhorn.ai\"\n    }\n  }\n}",
-  "wire_note": "New to this? [Connect an AI assistant over MCP](/docs/how-to/set-up/connect-mcp-client/) has the steps for every client, including [Claude Code](/docs/how-to/set-up/connect-mcp-client/#claude-code), [Cursor](/docs/how-to/set-up/connect-mcp-client/#cursor), [VS Code](/docs/how-to/set-up/connect-mcp-client/#vs-code-with-github-copilot), [Claude Desktop](/docs/how-to/set-up/connect-mcp-client/#claude-desktop), [Windsurf](/docs/how-to/set-up/connect-mcp-client/#windsurf-devin-desktop), [Zed](/docs/how-to/set-up/connect-mcp-client/#zed), [Gemini CLI](/docs/how-to/set-up/connect-mcp-client/#gemini-cli), [Grok](/docs/how-to/set-up/connect-mcp-client/#grok) and [Grok Bot](/docs/how-to/set-up/connect-mcp-client/#grok-bot). Grok Bot also has a [product page](/agents/grok-bot/). [Source and listings](https://github.com/blowhorn-ai/blowhorn-mcp): the launcher, plugin manifests and listing files live in the public blowhorn-mcp repo.",
+  "wire_note": "New to this? [Connect an AI assistant over MCP](/docs/how-to/set-up/connect-mcp-client/) has the steps for every client, including [Claude Code](/docs/how-to/set-up/connect-mcp-client/#claude-code), [Cursor](/docs/how-to/set-up/connect-mcp-client/#cursor), [VS Code](/docs/how-to/set-up/connect-mcp-client/#vs-code-with-github-copilot), [Claude Desktop](/docs/how-to/set-up/connect-mcp-client/#claude-desktop), [Windsurf](/docs/how-to/set-up/connect-mcp-client/#windsurf-devin-desktop), [Zed](/docs/how-to/set-up/connect-mcp-client/#zed), [Gemini CLI](/docs/how-to/set-up/connect-mcp-client/#gemini-cli), [Grok](/docs/how-to/set-up/connect-mcp-client/#grok) and [Grok Bot](/docs/how-to/set-up/connect-mcp-client/#grok-bot). Grok Bot also has a [product page](/agents/grok-bot/). [Source and listings](https://github.com/blowhorn-ai/blowhorn-mcp): the launcher, plugin manifests and listing files live in the public blowhorn-mcp repo. The [MCP server reference](/docs/reference/mcp-server/) lists every tool and its inputs.",
   "prompts": [
     "What posts are currently scheduled across all my connected social accounts for this week?",
     "Show me recent publish events and delivery status for yesterday's release announcement.",
@@ -45,7 +45,7 @@
   "commands_file": "assistant",
   "commands_lang": "text",
   "commands_prompt": false,
-  "commands": "# claude mcp list\nblowhorn: https://mcp.blowhorn.ai (HTTP) - Connected\n\n# the nine tools served by the hosted MCP server\nlistContentItems       read only, inspects queued and draft content\ngetContentItem         read only, retrieves item details and assets\ngetEvents              read only, views recent publish events and delivery logs\ngetConnections         read only, lists active platform channels and credentials\nlistSchedules          read only, retrieves posting schedules\ngetScheduleById        read only, inspects timing and recurrence rules\ngetPlatformSessions    read only, checks active session status across platforms\ninsertContentItem      write, queues a draft for your approval; needs content:write\nupdateContentItem      write, updates a draft for your approval; needs content:write",
+  "commands": "# claude mcp list\nblowhorn: https://mcp.blowhorn.ai (HTTP) - Connected\n\n# the 23 tools served by the hosted MCP server\n# 13 reads\nlistContentItems, getContentItem, getEvents, getConnections,\ngetPlatformSessions, listSchedules, getScheduleById,\ngetMediaAssetQuota, listMediaAssets, getMediaAsset,\ngetChromeProfileMappings, getOrgSchedulePause, getOrgScheduleStop\n# 10 writes: content and media writes need content:write,\n# createSchedule and updateSchedule need schedule:write,\n# updateOrgSchedulePause and updateOrgScheduleStop need controls:write\ninsertContentItem, updateContentItem, updateContentItemFields,\nretractContentItem, createMediaAsset, completeMediaAsset,\ncreateSchedule, updateSchedule, updateOrgSchedulePause,\nupdateOrgScheduleStop",
   "uses": [
     {
       "t": "Release day",
@@ -71,11 +71,11 @@
     },
     {
       "q": "Can the agent approve or publish on its own?",
-      "a": "No. The write tools need the content:write scope and queue a draft for your approval. An insert lands unapproved, and only a person approves it in the app. The hosted server cannot post, publish, or approve on its own. [How the MCP server keeps you in control](/docs/explanation/mcp-and-safety/) has the whole picture."
+      "a": "No. The write tools need the content:write scope. An item the assistant writes stays a draft unless it marks the item ready, and while no plan includes approval before publishing, a ready item is posted by the desktop app on your schedule. The assistant cannot approve, and the hosted server cannot post or publish on its own. [How the MCP server keeps you in control](/docs/explanation/mcp-and-safety/) has the whole picture."
     },
     {
       "q": "Where is the MCP server source?",
-      "a": "The public [blowhorn-mcp repo](https://github.com/blowhorn-ai/blowhorn-mcp) on GitHub holds the launcher, the Claude Code and Cursor plugin manifests, the Gemini CLI extension, the agent skill and the listing files."
+      "a": "The public [blowhorn-mcp repo](https://github.com/blowhorn-ai/blowhorn-mcp) on GitHub holds the launcher, the Claude Code and Cursor plugin manifests, the Gemini CLI extension (also in the [Gemini CLI extensions gallery](https://geminicli.com/extensions/?name=blowhorn-aiblowhorn-mcp)), the agent skill and the listing files."
     },
     {
       "q": "Is it listed in MCP catalogs?",

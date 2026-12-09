@@ -90,7 +90,8 @@ include .github/build/Makefile.show-help.mk
 #                      The steps of internal-site.yml (see docs/deploy.md).
 #   test-internal-worker
 #                      Unit tests for the internal Worker's Access token check.
-#   test-scripts       Unit tests for the check scripts in .github/scripts/.
+#   test-scripts       Unit tests for the check scripts in .github/scripts/: test-scripts-site
+#                      (site.yml) then test-scripts-workflows (workflow-checks.yml).
 #   workflow-check     actionlint on this repository's workflows.
 #   pr-guards          Docs-sync pairing and em dash guard for pull requests
 #                      (pr-guards.yml).
@@ -101,11 +102,13 @@ include .github/build/Makefile.show-help.mk
 #   copilot-pr-handle  Mark a Copilot draft PR ready and approve pending runs
 #                      for its current head.
 #   check              site-check, test-scripts and workflow-check.
-#   ci                 setup-ci, then everything site.yml's check job runs.
+#   ci                 setup-ci, then every check site.yml and workflow-checks.yml run.
 #   dmg-check          Sanity-check a disk image: make dmg-check DMG=path/to/file.dmg
-#   dmg-resolve, dmg-download, dmg-package, dmg-verify, dmg-release,
+#   dmg-resolve, dmg-windows, dmg-download, dmg-package, dmg-release,
 #   dmg-pin-download, dmg-sync-docs
 #                      The steps of publish-dmg.yml (see docs/distribution.md).
+#   dmg-verify         Optional local macOS check of a packaged DMG's
+#                      signature and staple; not part of publish-dmg.yml.
 #   npm-fetch, npm-verify, npm-publish, npm-confirm
 #                      The steps of publish-blowhorn-axi.yml (see docs/distribution.md).
 #   product-ci         Run one suite of the private product repo's CI, printing
@@ -324,7 +327,7 @@ preview-internal: site-internal
 
 ## Build for production, then run html-validate on every page.
 validate-html: site-build
-	npx --yes html-validate@$(HTML_VALIDATE_VERSION) "$(BUILD_DIR)/**/*.html"
+	npx --no-install html-validate "$(BUILD_DIR)/**/*.html"
 
 ## Fail if a built page has two H1s, or a breadcrumb that repeats the H1. Defaults to public/ (BUILD_DIR is override-locked). Pass HEADINGS_DIR=public-internal after site-internal-build.
 check-docs-headings:
@@ -344,27 +347,30 @@ check-urls: site-build
 ## check_action_examples.py also requires every supported YAML action to have an example.
 ## check_action_matrix.py --source checks action groups, matrix exceptions and platform order.
 check-schemas:
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/hero.schema.json -d data/hero.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/machines.schema.json -d data/machines.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/home_ai.schema.json -d data/home_ai.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/posture.schema.json -d data/posture.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/roles.schema.json -r schemas/defs/cast-page.schema.json -d data/roles.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/use_cases.schema.json -r schemas/defs/cast-page.schema.json -d data/use_cases.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/solutions.schema.json -r schemas/defs/cast-page.schema.json -d data/solutions.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/themes.schema.json -d data/themes.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/integrations.schema.json -d data/integrations.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/hero_demo.schema.json -d data/hero_demo.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -r schemas/event_feed_page.schema.json -s schemas/activity_feed.examples.schema.json -d data/activity_feed.examples.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/actions.schema.json -d data/actions.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/action_examples.schema.json -d data/action_examples.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/tells.schema.json -d data/tells.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/support.schema.json -d data/support.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/social_links.schema.json -d data/social_links.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/docs_events.schema.json -r schemas/defs/docs-event.schema.json -d data/docs_events.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/internal_access.schema.json -d internal-worker/access.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/bookmarklet.schema.json -d data/bookmarklet.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/platform_page.schema.json -d data/platform_pages.json
-	npx --yes ajv-cli@$(AJV_CLI_VERSION) validate --strict=false -s schemas/download.schema.json -d data/download.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/hero.schema.json -d data/hero.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/machines.schema.json -d data/machines.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/home_ai.schema.json -d data/home_ai.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/posture.schema.json -d data/posture.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/roles.schema.json -r schemas/defs/cast-page.schema.json -d data/roles.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/use_cases.schema.json -r schemas/defs/cast-page.schema.json -d data/use_cases.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/solutions.schema.json -r schemas/defs/cast-page.schema.json -d data/solutions.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/themes.schema.json -d data/themes.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/integrations.schema.json -d data/integrations.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/hero_demo.schema.json -d data/hero_demo.json
+	npx --no-install ajv-cli validate --strict=false -r schemas/event_feed_page.schema.json -s schemas/activity_feed.examples.schema.json -d data/activity_feed.examples.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/actions.schema.json -d data/actions.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/app_links.schema.json -d data/app_links.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/action_examples.schema.json -d data/action_examples.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/tells.schema.json -d data/tells.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/support.schema.json -d data/support.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/social_links.schema.json -d data/social_links.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/docs_events.schema.json -r schemas/defs/docs-event.schema.json -d data/docs_events.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/internal_access.schema.json -d internal-worker/access.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/bookmarklet.schema.json -d data/bookmarklet.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/platform_page.schema.json -d data/platform_pages.json
+	npx --no-install ajv-cli validate --strict=false -s schemas/download.schema.json -d data/download.json
+	npx --no-install ajv-cli compile --strict=false --spec=draft2020 -s schemas/defs/confirmation-email.schema.json
+	npx --no-install ajv-cli validate --strict=false --spec=draft2020 -s schemas/signup_email.schema.json -r schemas/defs/confirmation-email.schema.json -d signup-worker/email.config.json
 	python3 .github/scripts/check_action_examples.py
 	python3 .github/scripts/check_bookmarklet.py
 	python3 .github/scripts/check_action_matrix.py --source
@@ -387,15 +393,23 @@ check-platform-pages: site-build
 	python3 .github/scripts/check_platform_pages.py $(BUILD_DIR)
 
 ## Build for production once, then validate-html, check-links, check-third-party and check-urls, plus check-schemas (what site.yml runs).
-site-check: check-schemas validate-html check-docs-headings check-links check-third-party check-urls check-no-internal check-theme check-platform-docs check-naming check-action-matrix check-platform-pages check-download-links check-install-cta check-feeds check-brand-kits check-tells check-tips check-api-reference check-tokens check-og-image
+site-check: check-schemas validate-html check-docs-headings check-links check-third-party check-urls check-no-internal check-theme check-platform-docs check-naming check-action-matrix check-platform-pages check-download-links check-download-page check-install-cta check-docs-layout check-feeds check-brand-kits check-tells check-tips check-api-reference check-tokens check-og-image
 
 ## Production build, then fail if any built page or script links to /releases/latest/download (an axi release can hold Latest; build download URLs from data/download.json).
 check-download-links: site-build
 	python3 .github/scripts/check_download_links.py $(BUILD_DIR)
 
+## Production build, then fail if the built /download/ page's structure is wrong: setup step 1 (Mac, plus the Windows preview only with data/download.json windows), the Mac card's pinned version, the Windows card (preview or coming soon) and its waitlist form, the Blowhorn CLI and blowhorn-axi cards, or the Windows pointers card.
+check-download-page: site-build
+	python3 .github/scripts/check_download_page.py $(BUILD_DIR)
+
 ## Production build, then fail if a page shows more than one teal primary in its main content, or an old install label (issue #420), or if an "Enlist a computer" control is anything but the in-page button (issue #720). Docs are skipped; the home page is exempt from the single-primary limit (PRIMARY_EXEMPT), but not from old install labels or the Enlist rule.
 check-install-cta: site-build
 	python3 .github/scripts/check_install_cta.py $(BUILD_DIR)
+
+## Production build, then open every docs page in headless Chrome at real screen sizes from 1440x900 to 320x568 and fail if a page scrolls sideways, code in a table cell wraps, a table is narrower than the content column, a key (first) column is wider than its widest cell, a paragraph has no measure, or (at 1440px) the content column is under 800px or out of line with the header (DESIGN.md "Tables and wide content"); also if the article title starts below the top half of the first screen, the docs nav is open on load or has no "Docs menu" button below 992px, the inline "On this page" is missing below 1280px, or below 992px the opened menu is too tall, hides the current page or does not close on Escape (DESIGN.md "Docs navigation on narrow screens"). Needs Google Chrome or Chromium (CHROME_BIN to pick one).
+check-docs-layout: site-build
+	python3 .github/scripts/check_docs_layout.py $(BUILD_DIR)
 
 ## Production build, then fail if the Brand page links a kit zip the build does not publish, or states its size wrong.
 check-brand-kits: site-build
@@ -453,7 +467,7 @@ check-no-internal: site-build
 test-activity-feed:
 	node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test assets/js/activity-feed.test.mjs
 
-## Unit tests for the download page's Windows waitlist form.
+## Unit tests for the download page's script: the Windows waitlist form, the setup step for the visitor's system, and the release lookup.
 test-download:
 	node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test assets/js/download.test.mjs
 
@@ -473,9 +487,20 @@ test-platforms-clip:
 test-support:
 	node --test signup-worker/worker.test.mjs assets/js/support-form.test.mjs
 
-## Run the unit tests for the check scripts in .github/scripts/, then the hero activity feed, download page, asset catalog, image lightbox and platforms clip tests.
-test-scripts: test-internal-worker test-activity-feed test-download test-asset-catalog test-image-lightbox test-platforms-clip test-support
-	python3 -m unittest discover -s .github/scripts -p 'test_*.py'
+## The check-script tests that read a workflow file, so a workflow change can break them. They run in workflow-checks.yml, with the workflow lint. Any other test_*.py in .github/scripts is a site test and runs in site.yml (a new test defaults to the site).
+WORKFLOW_TESTS ?= test_build_dmg test_build_windows test_internal_catalog_mounts test_product_ci_run test_product_ci_tip test_publish_dmg_workflow test_release_desktop test_reuse_linux_gates test_site_preview test_sync_docs_workflow
+SITE_TESTS ?= $(filter-out $(WORKFLOW_TESTS),$(sort $(basename $(notdir $(wildcard .github/scripts/test_*.py)))))
+
+## Unit tests for the check scripts that read a workflow file (WORKFLOW_TESTS). What workflow-checks.yml runs after the lint.
+test-scripts-workflows:
+	PYTHONPATH=.github/scripts python3 -m unittest $(WORKFLOW_TESTS)
+
+## The site's own tests: the other check-script tests in .github/scripts/, then the hero activity feed, download page, asset catalog, image lightbox, platforms clip, internal worker and support tests. What site.yml runs.
+test-scripts-site: test-internal-worker test-activity-feed test-download test-asset-catalog test-image-lightbox test-platforms-clip test-support
+	PYTHONPATH=.github/scripts python3 -m unittest $(SITE_TESTS)
+
+## Every check-script test: test-scripts-site, then test-scripts-workflows.
+test-scripts: test-scripts-site test-scripts-workflows
 
 ## Mark a Copilot draft PR ready and approve pending runs for its current head. Requires GH_TOKEN, GITHUB_REPOSITORY and PR_NUMBER.
 copilot-pr-handle:
@@ -496,9 +521,34 @@ pr-guards: pr-docs-sync pr-emdash
 ## Lint this repo's GitHub Actions workflows with actionlint.
 workflow-check:
 ifeq ($(ACTIONLINT),)
-	@test -x $(ACTIONLINT_DIR)/actionlint || (mkdir -p $(ACTIONLINT_DIR) && cd $(ACTIONLINT_DIR) && \
-		curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v$(ACTIONLINT_VERSION)/scripts/download-actionlint.bash | \
-		TAR_OPTIONS="--no-same-owner" bash -s -- $(ACTIONLINT_VERSION) .)
+	@if [ ! -x "$(ACTIONLINT_DIR)/actionlint" ]; then \
+		set -e; \
+		os=$$(uname -s | tr '[:upper:]' '[:lower:]'); \
+		arch=$$(uname -m); \
+		case "$$arch" in \
+			x86_64|amd64) arch=amd64 ;; \
+			arm64|aarch64) arch=arm64 ;; \
+			*) echo "Unsupported arch: $$arch" >&2; exit 1 ;; \
+		esac; \
+		case "$${os}_$${arch}" in \
+			linux_amd64) sha=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8 ;; \
+			linux_arm64) sha=325e971b6ba9bfa504672e29be93c24981eeb1c07576d730e9f7c8805afff0c6 ;; \
+			darwin_amd64) sha=5b44c3bc2255115c9b69e30efc0fecdf498fdb63c5d58e17084fd5f16324c644 ;; \
+			darwin_arm64) sha=aba9ced2dee8d27fecca3dc7feb1a7f9a52caefa1eb46f3271ea66b6e0e6953f ;; \
+			*) echo "Unsupported platform: $${os}_$${arch}" >&2; exit 1 ;; \
+		esac; \
+		tarball="actionlint_$(ACTIONLINT_VERSION)_$${os}_$${arch}.tar.gz"; \
+		url="https://github.com/rhysd/actionlint/releases/download/v$(ACTIONLINT_VERSION)/$$tarball"; \
+		mkdir -p "$(ACTIONLINT_DIR)"; \
+		curl -fsSL "$$url" -o "$(ACTIONLINT_DIR)/$$tarball"; \
+		if command -v sha256sum >/dev/null 2>&1; then \
+			echo "$$sha  $(ACTIONLINT_DIR)/$$tarball" | sha256sum -c -; \
+		else \
+			echo "$$sha  $(ACTIONLINT_DIR)/$$tarball" | shasum -a 256 -c -; \
+		fi; \
+		tar -xzf "$(ACTIONLINT_DIR)/$$tarball" --no-same-owner -C "$(ACTIONLINT_DIR)" actionlint; \
+		rm -f "$(ACTIONLINT_DIR)/$$tarball"; \
+	fi
 	$(ACTIONLINT_DIR)/actionlint -color $(WORKFLOWS)
 else
 	$(ACTIONLINT) -color $(WORKFLOWS)
@@ -507,7 +557,7 @@ endif
 ## Run every check: site-check, test-scripts and workflow-check.
 check: site-check test-scripts workflow-check
 
-## Reproduce site.yml's check job: setup-ci, workflow-check, test-scripts and site-check, in that order.
+## Run every CI check in one go: setup-ci, workflow-check, test-scripts and site-check. site.yml runs the site part, workflow-checks.yml the workflow part.
 ci:
 	$(MAKE) setup-ci
 	$(MAKE) workflow-check
@@ -606,9 +656,13 @@ docs-sync-merge:
 # publish-dmg.yml steps. Each reads its inputs from the environment, as the
 # workflow sets them; see the script headers in .github/scripts/publish-dmg/.
 
-## publish-dmg step 1: validate IN_VERSION, IN_URL, IN_ARCH, IN_DRAFT, IN_NOTARIZED, IN_NOTES into GITHUB_OUTPUT.
+## publish-dmg step 1: validate IN_VERSION, IN_URL, IN_ARCH, IN_DRAFT, IN_NOTES, IN_WINDOWS_RUN_ID into GITHUB_OUTPUT.
 dmg-resolve:
 	.github/scripts/publish-dmg/resolve.sh
+
+## publish-dmg step 1b: with WINDOWS_RUN_ID, verify that build-windows.yml run (version, desktop-v tag commit, build and smoke, sha256, signer) and stage its installer, .sha256 and Blowhorn-Preview.cer in dist/windows/; without it, do nothing.
+dmg-windows:
+	python3 .github/scripts/publish-dmg/windows.py
 
 ## publish-dmg step 2: download DMG_URL to dist/source.dmg over HTTPS (DMG_SOURCE_TOKEN only to GitHub hosts).
 dmg-download:
@@ -618,19 +672,19 @@ dmg-download:
 dmg-package:
 	.github/scripts/publish-dmg/package.sh
 
-## publish-dmg step 4 (macOS): verify integrity, signature, Gatekeeper and stapled notarization of dist/*.dmg.
+## Optional local macOS check: integrity, signature, Gatekeeper and stapled notarization of dist/*.dmg. Not a publish-dmg.yml step.
 dmg-verify:
 	.github/scripts/publish-dmg/verify-macos.sh
 
-## publish-dmg step 5: create a draft GitHub Release VERSION from dist/ (never overwrites); when not staying a draft, wait for the CLI tarball then publish.
+## publish-dmg step 4: create a draft GitHub Release VERSION from dist/ (never overwrites), with dist/windows/ when staged and its digests read back; when not staying a draft, wait for the CLI tarball then publish.
 dmg-release:
 	.github/scripts/publish-dmg/release.sh
 
-## publish-dmg step 6: after a public release, pin data/download.json on master to VERSION and start site.yml (a draft, prerelease or older version changes nothing).
+## publish-dmg step 5: after a public release, pin data/download.json on master to VERSION (and its Windows installer when the release carries one) and start site.yml (a draft, prerelease or older version changes nothing).
 dmg-pin-download:
 	.github/scripts/publish-dmg/pin-download.sh
 
-## publish-dmg step 7: after a public release, start sync-docs.yml at the product tag desktop-$(VERSION) (a draft starts nothing).
+## publish-dmg step 6: after a public release, start sync-docs.yml at the product tag desktop-$(VERSION) (a draft starts nothing).
 dmg-sync-docs:
 	.github/scripts/publish-dmg/sync-docs.sh
 
@@ -665,6 +719,7 @@ clean:
 	check-brand-kits \
 	check-naming \
 	check-download-links \
+	check-download-page \
 	check-feeds \
 	check-tips \
 	check-tells \
@@ -711,6 +766,8 @@ clean:
 	preview-internal \
 	check-blowhorn \
 	test-scripts \
+	test-scripts-site \
+	test-scripts-workflows \
 	copilot-pr-handle \
 	pr-docs-sync \
 	pr-emdash \
@@ -726,6 +783,7 @@ clean:
 	build-dmg-encrypt-log \
 	build-dmg-log \
 	dmg-resolve \
+	dmg-windows \
 	dmg-download \
 	dmg-package \
 	dmg-verify \

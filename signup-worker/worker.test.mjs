@@ -22,6 +22,9 @@ import worker, {
   safeHtml,
   pageResponse,
   MAX_BODY_BYTES,
+  CLOUD_EMAIL_CONTRACT,
+  confirmationTemplate,
+  parseRetryAfter,
 } from './src/worker.js';
 
 function fakeDb() {
@@ -37,7 +40,7 @@ function fakeDb() {
       return rows.get(key(email, kind, topic)) || null;
     },
     async insertSignup(row) {
-      const full = { ...row, unsubscribed_at: null };
+      const full = { ...row, id: rows.size + 1, unsubscribed_at: null };
       rows.set(key(row.email, row.kind, row.topic), full);
       byToken.set(row.token, full);
     },
@@ -1405,4 +1408,489 @@ test('the deployed scheduled entry point retries with the runtime fetch', async 
   assert.equal(calls[0].headers['x-client-key'], 'website-key');
   assert.equal(getRow(sqlite, id).forwarded_at, new Date(NOW).toISOString());
   sqlite.close();
+});
+
+// ---------------------------------------------------------------------------
+// Confirmation emails (issue #4084): the Worker asks Cloud to send a receipt
+// after a new signup or a re-subscribe. Cloud is a mocked fetch here.
+// ---------------------------------------------------------------------------
+
+const EMAIL_CONFIG = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'email.config.json'), 'utf8'));
+const VENDORED_SCHEMA = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'schemas', 'defs', 'confirmation-email.schema.json'), 'utf8'));
+const ORG_ID = 'ee19e922-5696-405b-b1e9-4df80fdd17f4';
+const MESSAGES_URL = `https://cloud.blowhorn.ai/api/orgs/${ORG_ID}/email/messages`;
+const SECRET = 'secret-token-value-for-tests';
+
+// A hand-written JSON Schema subset, so these tests need no npm install. It
+// covers only what the vendored schema uses: type, properties, required,
+// additionalProperties, minLength, maxLength, pattern, dependentRequired,
+// anyOf and a $ref to #/properties/<slot>. Returns a list of error strings.
+function validateSubset(schema, data, root = schema) {
+  const errors = [];
+  if (schema.$ref) {
+    const m = /^#\/properties\/([A-Za-z]+)$/.exec(schema.$ref);
+    if (!m || !root.properties[m[1]]) return [`unsupported $ref ${schema.$ref}`];
+    return validateSubset(root.properties[m[1]], data, root);
+  }
+  if (schema.type === 'string') {
+    if (typeof data !== 'string') return ['not a string'];
+    if (schema.minLength !== undefined && data.length < schema.minLength) errors.push('too short');
+    if (schema.maxLength !== undefined && data.length > schema.maxLength) errors.push('too long');
+    if (schema.pattern !== undefined && !new RegExp(schema.pattern).test(data)) errors.push(`pattern ${schema.pattern}`);
+  }
+  if (schema.type === 'object' || schema.required || schema.dependentRequired) {
+    if (data === null || typeof data !== 'object' || Array.isArray(data)) return ['not an object'];
+    for (const r of schema.required || []) if (!(r in data)) errors.push(`missing ${r}`);
+    for (const [k, v] of Object.entries(data)) {
+      if (schema.properties && schema.properties[k]) {
+        for (const e of validateSubset(schema.properties[k], v, root)) errors.push(`${k}: ${e}`);
+      } else if (schema.additionalProperties === false) {
+        errors.push(`unknown key ${k}`);
+      }
+    }
+    for (const [k, needs] of Object.entries(schema.dependentRequired || {})) {
+      if (k in data) for (const n of needs) if (!(n in data)) errors.push(`${k} needs ${n}`);
+    }
+    if (schema.anyOf && !schema.anyOf.some((alt) => validateSubset(alt, data, root).length === 0)) errors.push('anyOf');
+  }
+  return errors;
+}
+
+// Cloud mock: statuses is a list of responses served in order (the last
+// repeats). An entry may be a number, { status, headers, body } or an Error.
+function cloudMock(statuses = [{ status: 202, body: { messageId: 'msg-1', status: 'queued' } }]) {
+  const calls = [];
+  const fetchImpl = async (url, init) => {
+    calls.push({ url, init, body: JSON.parse(init.body) });
+    const entry = statuses[Math.min(calls.length - 1, statuses.length - 1)];
+    if (entry instanceof Error) throw entry;
+    const spec = typeof entry === 'number' ? { status: entry } : entry;
+    return new Response(spec.body === undefined ? '{}' : JSON.stringify(spec.body), {
+      status: spec.status,
+      headers: spec.headers || {},
+    });
+  };
+  return { calls, fetchImpl };
+}
+
+function emailHarness(statuses, overrides = {}) {
+  const db = fakeDb();
+  const cloud = cloudMock(statuses);
+  const sleeps = [];
+  const waited = [];
+  const ctx = { waitUntil: (p) => { waited.push(p); } };
+  const email = {
+    token: SECRET,
+    fetchImpl: cloud.fetchImpl,
+    sleep: async (ms) => { sleeps.push(ms); },
+    now: () => Date.parse('2026-12-04T08:00:00.000Z'),
+    ...overrides,
+  };
+  const handle = createHandler(db, { email });
+  return { db, cloud, sleeps, waited, ctx, handle };
+}
+
+// Runs fn with console.log and console.error captured; returns the lines.
+async function captureLogs(t, fn) {
+  const lines = [];
+  const grab = (...args) => { lines.push(args.map(String).join(' ')); };
+  t.mock.method(console, 'log', grab);
+  t.mock.method(console, 'error', grab);
+  await fn();
+  return lines;
+}
+
+const confirmationLines = (lines) => lines.filter((l) => l.startsWith('confirmation_email'))
+  .map((l) => JSON.parse(l.slice(l.indexOf('{'))));
+
+test('config: slugs, routes and the Cloud org are the contract', () => {
+  assert.deepEqual(Object.keys(EMAIL_CONFIG.templates).sort(), ['newsletter-confirm', 'waitlist-windows-confirm']);
+  assert.deepEqual(EMAIL_CONFIG.templates['newsletter-confirm'].route, { kind: 'newsletter' });
+  assert.deepEqual(EMAIL_CONFIG.templates['waitlist-windows-confirm'].route, { kind: 'waitlist', topic: 'windows' });
+  assert.equal(EMAIL_CONFIG.cloud.orgId, ORG_ID);
+  assert.equal(EMAIL_CONFIG.cloud.baseUrl, 'https://cloud.blowhorn.ai');
+  assert.equal(EMAIL_CONFIG.cloud.maxRetryAfterSeconds, 5);
+  assert.equal(EMAIL_CONFIG.cloud.timeoutMs, 10000);
+  assert.equal(EMAIL_CONFIG.unsubscribeUrlBase, 'https://api.blowhorn.ai/api/unsubscribe');
+  assert.equal(confirmationTemplate('newsletter', null).slug, 'newsletter-confirm');
+  assert.equal(confirmationTemplate('waitlist', 'windows').slug, 'waitlist-windows-confirm');
+  assert.equal(confirmationTemplate('waitlist', 'tiktok'), null);
+  assert.equal(confirmationTemplate('waitlist', null), null);
+});
+
+test('the subset validator is not vacuous: it rejects a dash, an unknown key and a half-filled block', () => {
+  const good = { ...EMAIL_CONFIG.templates['newsletter-confirm'].copy, unsubscribeUrl: 'https://api.blowhorn.ai/api/unsubscribe?token=abc_-1', year: '2026' };
+  assert.deepEqual(validateSubset(VENDORED_SCHEMA, good), []);
+  assert.ok(validateSubset(VENDORED_SCHEMA, { ...good, intro: 'one \u2014 two' }).length > 0);
+  assert.ok(validateSubset(VENDORED_SCHEMA, { ...good, intro: 'one \u2013 two' }).length > 0);
+  assert.ok(validateSubset(VENDORED_SCHEMA, { ...good, extra: 'x' }).length > 0);
+  const half = { ...good };
+  delete half.majorUrl;
+  assert.ok(validateSubset(VENDORED_SCHEMA, half).length > 0);
+  const noBlock = { ...good };
+  for (const k of Object.keys(noBlock)) if (/^(fieldManual|major|tip)/.test(k)) delete noBlock[k];
+  assert.ok(validateSubset(VENDORED_SCHEMA, noBlock).length > 0);
+  assert.ok(validateSubset(VENDORED_SCHEMA, { ...good, year: '26' }).length > 0);
+  assert.ok(validateSubset(VENDORED_SCHEMA, { ...good, unsubscribeUrl: 'https://evil.example/x?token=a' }).length > 0);
+});
+
+test('newsletter signup asks Cloud for newsletter-confirm with the exact draft contract', async (t) => {
+  const h = emailHarness();
+  let res;
+  const lines = await captureLogs(t, async () => {
+    res = await h.handle(post('/api/subscribe', { email: ' Priya@Example.com ' }), h.ctx);
+  });
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: true });
+  assert.equal(h.waited.length, 1, 'ctx.waitUntil received the promise');
+  await Promise.all(h.waited);
+  assert.equal(h.cloud.calls.length, 1);
+  const call = h.cloud.calls[0];
+  const row = await h.db.getSignup('priya@example.com', 'newsletter', null);
+  assert.equal(call.url, MESSAGES_URL);
+  assert.equal(call.init.method, 'POST');
+  assert.equal(call.init.headers.authorization, `Bearer ${SECRET}`);
+  assert.equal(call.init.headers['content-type'], 'application/json');
+  assert.equal(call.init.headers.accept, 'application/json');
+  assert.deepEqual(Object.keys(call.body).sort(), ['idempotencyKey', 'to', 'templateSlug', 'variables'].sort());
+  assert.equal(call.body.templateSlug, 'newsletter-confirm');
+  assert.equal(call.body.to, 'priya@example.com');
+  assert.equal(call.body.idempotencyKey, `newsletter-confirm:${row.id}`);
+  assert.equal(call.body.variables.unsubscribeUrl, `https://api.blowhorn.ai/api/unsubscribe?token=${row.token}`);
+  assert.equal(call.body.variables.year, '2026');
+  assert.ok(call.init.signal instanceof AbortSignal);
+  assert.deepEqual(confirmationLines(lines), [{ slug: 'newsletter-confirm', outcome: 'sent', httpStatus: 202, cloudStatus: 'queued', retryAfter: null }]);
+});
+
+test('the variables sent for both slugs validate against the vendored schema', async (t) => {
+  for (const [path, body, slug] of [
+    ['/api/subscribe', { email: 'marcus@example.com' }, 'newsletter-confirm'],
+    ['/api/waitlist', { email: 'elena@example.com', topic: 'windows' }, 'waitlist-windows-confirm'],
+  ]) {
+    const h = emailHarness();
+    await captureLogs(t, async () => { await h.handle(post(path, body), undefined); });
+    assert.equal(h.cloud.calls.length, 1);
+    const { variables, templateSlug } = h.cloud.calls[0].body;
+    assert.equal(templateSlug, slug);
+    assert.deepEqual(validateSubset(VENDORED_SCHEMA, variables), []);
+    const copy = EMAIL_CONFIG.templates[slug].copy;
+    for (const [k, v] of Object.entries(copy)) assert.equal(variables[k], v);
+    assert.deepEqual(Object.keys(variables).sort(), [...Object.keys(copy), 'unsubscribeUrl', 'year'].sort());
+  }
+});
+
+test('windows waitlist sends waitlist-windows-confirm; other topics send nothing', async (t) => {
+  const h = emailHarness();
+  await captureLogs(t, async () => {
+    await h.handle(post('/api/waitlist', { email: 'kenji@example.com', topic: 'windows' }));
+    await h.handle(post('/api/waitlist', { email: 'kenji@example.com', topic: 'tiktok' }));
+  });
+  assert.equal(h.cloud.calls.length, 1);
+  assert.equal(h.cloud.calls[0].body.templateSlug, 'waitlist-windows-confirm');
+  const row = await h.db.getSignup('kenji@example.com', 'waitlist', 'windows');
+  assert.equal(h.cloud.calls[0].body.idempotencyKey, `waitlist-windows-confirm:${row.id}`);
+});
+
+test('form posts send the email and still redirect to the thanks page', async (t) => {
+  const h = emailHarness();
+  let res;
+  await captureLogs(t, async () => { res = await h.handle(formPost('/api/subscribe', { email: 'priya@example.com' }), h.ctx); });
+  assert.equal(res.status, 303);
+  assert.equal(res.headers.get('location'), THANKS_URL);
+  await Promise.all(h.waited);
+  assert.equal(h.cloud.calls.length, 1);
+});
+
+test('without ctx the send is awaited inline', async (t) => {
+  const h = emailHarness();
+  await captureLogs(t, async () => { await h.handle(post('/api/subscribe', { email: 'marcus@example.com' })); });
+  assert.equal(h.cloud.calls.length, 1);
+});
+
+test('429 with a short Retry-After sleeps that long and retries once', async (t) => {
+  const h = emailHarness([{ status: 429, headers: { 'retry-after': '3' } }, { status: 200, body: { messageId: 'm', status: 'sent' } }]);
+  let lines;
+  let res;
+  lines = await captureLogs(t, async () => { res = await h.handle(post('/api/subscribe', { email: 'elena@example.com' })); });
+  assert.equal(res.status, 200);
+  assert.equal(h.cloud.calls.length, 2);
+  assert.deepEqual(h.sleeps, [3000]);
+  assert.deepEqual(h.cloud.calls[1].body, h.cloud.calls[0].body, 'same idempotency key on the retry');
+  assert.deepEqual(confirmationLines(lines), [{ slug: 'newsletter-confirm', outcome: 'sent', httpStatus: 200, cloudStatus: 'sent', retryAfter: null }]);
+});
+
+test('429 with an HTTP-date Retry-After inside the cap also retries once', async (t) => {
+  const date = new Date(Date.parse('2026-12-04T08:00:00.000Z') + 2000).toUTCString();
+  const h = emailHarness([{ status: 429, headers: { 'retry-after': date } }, 200]);
+  await captureLogs(t, async () => { await h.handle(post('/api/subscribe', { email: 'elena@example.com' })); });
+  assert.equal(h.cloud.calls.length, 2);
+  assert.deepEqual(h.sleeps, [2000]);
+});
+
+test('429 twice retries only once and logs rate_limited', async (t) => {
+  const h = emailHarness([{ status: 429, headers: { 'retry-after': '1' } }]);
+  let lines;
+  lines = await captureLogs(t, async () => { await h.handle(post('/api/subscribe', { email: 'elena@example.com' })); });
+  assert.equal(h.cloud.calls.length, 2);
+  assert.equal(confirmationLines(lines)[0].outcome, 'rate_limited');
+});
+
+test('429 with a long or missing Retry-After makes one call and logs it', async (t) => {
+  for (const [headers, expected] of [[{ 'retry-after': '60' }, 60], [{}, null], [{ 'retry-after': 'soon' }, null]]) {
+    const h = emailHarness([{ status: 429, headers }]);
+    let res;
+    const lines = await captureLogs(t, async () => { res = await h.handle(post('/api/subscribe', { email: 'kenji@example.com' })); });
+    assert.equal(res.status, 200);
+    assert.equal(h.cloud.calls.length, 1);
+    assert.deepEqual(h.sleeps, []);
+    assert.deepEqual(confirmationLines(lines), [{ slug: 'newsletter-confirm', outcome: 'rate_limited', httpStatus: 429, cloudStatus: null, retryAfter: expected }]);
+  }
+});
+
+test('a 400 from Cloud is not retried and the signup still succeeds', async (t) => {
+  const h = emailHarness([{ status: 400, body: { error: 'bad template' } }]);
+  let res;
+  const lines = await captureLogs(t, async () => { res = await h.handle(post('/api/subscribe', { email: 'priya@example.com' })); });
+  assert.equal(res.status, 200);
+  assert.equal(h.cloud.calls.length, 1);
+  assert.deepEqual(h.sleeps, []);
+  assert.deepEqual(confirmationLines(lines), [{ slug: 'newsletter-confirm', outcome: 'rejected', httpStatus: 400, cloudStatus: null, retryAfter: null }]);
+});
+
+test('a 201 with status sent is logged as sent', async (t) => {
+  const h = emailHarness([{ status: 201, body: { messageId: 'm1', status: 'sent' } }]);
+  let res;
+  const lines = await captureLogs(t, async () => { res = await h.handle(post('/api/subscribe', { email: 'priya@example.com' })); });
+  assert.equal(res.status, 200);
+  assert.equal(h.cloud.calls.length, 1);
+  assert.deepEqual(confirmationLines(lines), [{ slug: 'newsletter-confirm', outcome: 'sent', httpStatus: 201, cloudStatus: 'sent', retryAfter: null }]);
+});
+
+test('a 200 with status deduplicated is accepted and the signup still succeeds', async (t) => {
+  const h = emailHarness([{ status: 200, body: { messageId: 'm1', status: 'deduplicated' } }]);
+  let res;
+  const lines = await captureLogs(t, async () => { res = await h.handle(post('/api/subscribe', { email: 'priya@example.com' })); });
+  assert.equal(res.status, 200);
+  assert.equal(h.cloud.calls.length, 1);
+  assert.deepEqual(confirmationLines(lines), [{ slug: 'newsletter-confirm', outcome: 'sent', httpStatus: 200, cloudStatus: 'deduplicated', retryAfter: null }]);
+});
+
+test('a 412 from Cloud is not retried and the signup still succeeds', async (t) => {
+  const h = emailHarness([{ status: 412, body: { error: 'no verified domain' } }]);
+  let res;
+  const lines = await captureLogs(t, async () => { res = await h.handle(post('/api/subscribe', { email: 'priya@example.com' })); });
+  assert.equal(res.status, 200);
+  assert.equal(h.cloud.calls.length, 1);
+  assert.deepEqual(h.sleeps, []);
+  assert.deepEqual(confirmationLines(lines), [{ slug: 'newsletter-confirm', outcome: 'rejected', httpStatus: 412, cloudStatus: null, retryAfter: null }]);
+});
+
+test('a missing or blank token skips the send entirely and says so', async (t) => {
+  for (const token of [undefined, '', '   ']) {
+    const h = emailHarness(undefined, { token });
+    let res;
+    const lines = await captureLogs(t, async () => { res = await h.handle(post('/api/subscribe', { email: 'marcus@example.com' }), h.ctx); });
+    assert.equal(res.status, 200);
+    await Promise.all(h.waited);
+    assert.equal(h.cloud.calls.length, 0);
+    assert.deepEqual(confirmationLines(lines), [{ slug: 'newsletter-confirm', outcome: 'skipped_no_token', httpStatus: null, cloudStatus: null, retryAfter: null }]);
+  }
+});
+
+test('no email options at all (the old call shape) stores and skips', async (t) => {
+  const db = fakeDb();
+  let res;
+  const lines = await captureLogs(t, async () => { res = await createHandler(db)(post('/api/subscribe', { email: 'priya@example.com' })); });
+  assert.equal(res.status, 200);
+  assert.equal(confirmationLines(lines)[0].outcome, 'skipped_no_token');
+});
+
+test('the base URL override is used when https, and an unusable one skips the send', async (t) => {
+  let h = emailHarness(undefined, { baseUrl: 'https://cloud.staging.example' });
+  await captureLogs(t, async () => { await h.handle(post('/api/subscribe', { email: 'priya@example.com' })); });
+  assert.equal(h.cloud.calls[0].url, `https://cloud.staging.example/api/orgs/${ORG_ID}/email/messages`);
+  for (const baseUrl of ['http://cloud.staging.example', 'not a url', 'ftp://x.example']) {
+    h = emailHarness(undefined, { baseUrl });
+    let lines;
+    lines = await captureLogs(t, async () => { await h.handle(post('/api/subscribe', { email: 'priya@example.com' })); });
+    assert.equal(h.cloud.calls.length, 0);
+    assert.equal(confirmationLines(lines)[0].outcome, 'skipped_no_base_url');
+  }
+});
+
+test('the deployed entry point wires the secret, the override var, ctx and the runtime fetch', async (t) => {
+  const calls = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => { calls.push({ url, init }); return new Response('{"status":"sent"}', { status: 200 }); };
+  t.after(() => { globalThis.fetch = realFetch; });
+  const db = fakeDb();
+  const waited = [];
+  const fakeD1 = {
+    prepare(sql) {
+      return {
+        bind: (...args) => ({
+          first: async () => (/FROM signups WHERE email/.test(sql) ? await db.getSignup(...args) : null),
+          all: async () => ({ results: [{ count: 1 }] }),
+          run: async () => { if (/INSERT INTO signups/.test(sql)) await db.insertSignup({ email: args[0], kind: args[1], topic: args[2], remark: args[3], token: args[4], created_at: args[5], source_page: args[6] }); },
+        }),
+      };
+    },
+  };
+  await captureLogs(t, async () => {
+    const res = await worker.fetch(post('/api/subscribe', { email: 'kenji@example.com' }), { SIGNUPS_DB: fakeD1, CLOUD_EMAIL_TOKEN: SECRET, CLOUD_EMAIL_BASE_URL: 'https://cloud.staging.example' }, { waitUntil: (p) => waited.push(p) });
+    assert.equal(res.status, 200);
+    await Promise.all(waited);
+  });
+  assert.equal(waited.length, 1);
+  assert.equal(calls.length, 1);
+  assert.ok(calls[0].url.startsWith('https://cloud.staging.example/api/orgs/'));
+  assert.equal(calls[0].init.headers.authorization, `Bearer ${SECRET}`);
+});
+
+test('the signup succeeds when the send throws, times out, returns 500 or waitUntil throws', async (t) => {
+  const timeout = new DOMException('The operation timed out.', 'TimeoutError');
+  const cases = [
+    ['fetch throws', [new Error('boom')], undefined, 'error'],
+    ['fetch times out', [timeout], undefined, 'error'],
+    ['cloud 500', [500], undefined, 'error'],
+    ['waitUntil throws', [200], { waitUntil: () => { throw new Error('no ctx'); } }, null],
+  ];
+  for (const [name, statuses, ctx, outcome] of cases) {
+    for (const [mk, check] of [
+      [() => post('/api/subscribe', { email: 'elena@example.com' }), async (res) => assert.deepEqual(await res.json(), { ok: true })],
+      [() => formPost('/api/subscribe', { email: 'elena@example.com' }), async (res) => { assert.equal(res.status, 303); assert.equal(res.headers.get('location'), THANKS_URL); }],
+    ]) {
+      const h = emailHarness(statuses);
+      let res;
+      const lines = await captureLogs(t, async () => { res = await h.handle(mk(), ctx || h.ctx); await Promise.all(h.waited); });
+      if (res.status === 200) assert.equal(res.status, 200, name);
+      await check(res);
+      if (outcome) assert.equal(confirmationLines(lines)[0].outcome, outcome, name);
+      assert.ok(await h.db.getSignup('elena@example.com', 'newsletter', null), `${name}: row stored`);
+    }
+  }
+});
+
+test('the signup succeeds when the row cannot be read back, and the send is skipped', async (t) => {
+  const h = emailHarness();
+  const realGet = h.db.getSignup;
+  let n = 0;
+  h.db.getSignup = async (...a) => { n += 1; if (n > 1) throw new Error('d1 down'); return realGet(...a); };
+  let res;
+  const lines = await captureLogs(t, async () => { res = await h.handle(post('/api/subscribe', { email: 'marcus@example.com' })); });
+  assert.equal(res.status, 200);
+  assert.equal(h.cloud.calls.length, 0);
+  assert.equal(confirmationLines(lines)[0].outcome, 'error');
+  h.db.getSignup = async (...a) => { n += 1; return n % 2 === 0 ? null : realGet(...a); };
+  const lines2 = await captureLogs(t, async () => { await h.handle(post('/api/subscribe', { email: 'kenji@example.com' })); });
+  assert.equal(h.cloud.calls.length, 0);
+  assert.equal(confirmationLines(lines2)[0].outcome, 'skipped_no_row');
+});
+
+test('a row whose token would not be a safe URL part is not mailed', async (t) => {
+  const h = emailHarness();
+  const realInsert = h.db.insertSignup;
+  h.db.insertSignup = async (row) => realInsert({ ...row, token: 'bad token&x=1' });
+  const lines = await captureLogs(t, async () => { await h.handle(post('/api/subscribe', { email: 'priya@example.com' })); });
+  assert.equal(h.cloud.calls.length, 0);
+  assert.equal(confirmationLines(lines)[0].outcome, 'skipped_no_row');
+});
+
+test('checks that come before the send: honeypot, validation, size and rate limit send nothing', async (t) => {
+  const h = emailHarness();
+  await captureLogs(t, async () => {
+    const trap = await h.handle(post('/api/subscribe', { email: 'priya@example.com', website: 'http://spam.example' }), h.ctx);
+    assert.equal(trap.status, 200);
+    const bad = await h.handle(post('/api/subscribe', { email: 'not-an-email' }), h.ctx);
+    assert.equal(bad.status, 400);
+    const badTopic = await h.handle(post('/api/waitlist', { email: 'priya@example.com', topic: 'Not A Topic!' }), h.ctx);
+    assert.equal(badTopic.status, 400);
+    const big = await h.handle(post('/api/subscribe', { email: 'priya@example.com', remark: 'x'.repeat(MAX_BODY_BYTES) }), h.ctx);
+    assert.equal(big.status, 413);
+  });
+  assert.equal(h.cloud.calls.length, 0);
+  assert.equal(h.waited.length, 0);
+  assert.equal(h.db.rows.size, 0);
+
+  const limited = emailHarness();
+  const win = Math.floor(Date.now() / 60000);
+  for (const w of [win - 1, win, win + 1]) limited.db.hits.set(`unknown|${w}`, 30);
+  let res;
+  await captureLogs(t, async () => { res = await limited.handle(post('/api/subscribe', { email: 'priya@example.com' }), limited.ctx); });
+  assert.equal(res.status, 429);
+  assert.equal(limited.cloud.calls.length, 0);
+  assert.equal(limited.waited.length, 0);
+});
+
+test('a repeat submit of an active row sends nothing, a re-subscribe sends one', async (t) => {
+  const h = emailHarness();
+  await captureLogs(t, async () => {
+    await h.handle(post('/api/subscribe', { email: 'marcus@example.com' }));
+    assert.equal(h.cloud.calls.length, 1);
+    for (let i = 0; i < 3; i += 1) await h.handle(post('/api/subscribe', { email: 'marcus@example.com' }));
+    assert.equal(h.cloud.calls.length, 1, 'repeats never mail again');
+    const row = await h.db.getSignup('marcus@example.com', 'newsletter', null);
+    const unsub = await h.handle(new Request(`https://api.blowhorn.ai/api/unsubscribe?token=${row.token}`, { method: 'POST' }));
+    assert.equal(unsub.status, 200);
+    await h.handle(post('/api/subscribe', { email: 'marcus@example.com' }));
+    assert.equal(h.cloud.calls.length, 2, 're-subscribe mails once');
+    assert.equal(h.cloud.calls[1].body.variables.unsubscribeUrl, `https://api.blowhorn.ai/api/unsubscribe?token=${row.token}`);
+    assert.notEqual(h.cloud.calls[1].body.idempotencyKey, h.cloud.calls[0].body.idempotencyKey, 'a re-subscribe must not replay the signup key');
+    assert.ok(h.cloud.calls[1].body.idempotencyKey.startsWith(`newsletter-confirm:${row.id}:`));
+    await h.handle(post('/api/subscribe', { email: 'marcus@example.com' }));
+    assert.equal(h.cloud.calls.length, 2);
+  });
+});
+
+test('logs never contain the address, the token, the unsubscribe URL or the secret', async (t) => {
+  for (const statuses of [[{ status: 202, body: { messageId: 'msg-private-id', status: 'queued' } }], [{ status: 400, body: { error: 'priya@example.com is bad' } }], [new Error('failed for priya@example.com')], [{ status: 429, headers: { 'retry-after': '1' } }, 200]]) {
+    const h = emailHarness(statuses);
+    const lines = await captureLogs(t, async () => { await h.handle(post('/api/subscribe', { email: 'priya@example.com' }), h.ctx); await Promise.all(h.waited); });
+    const row = await h.db.getSignup('priya@example.com', 'newsletter', null);
+    assert.ok(lines.length > 0);
+    for (const line of lines) {
+      for (const secret of ['priya@example.com', 'priya', row.token, '/api/unsubscribe', SECRET, 'Bearer', 'msg-private-id', 'authorization']) {
+        assert.ok(!line.toLowerCase().includes(secret.toLowerCase()), `log leaked ${secret}: ${line}`);
+      }
+    }
+  }
+});
+
+test('parseRetryAfter reads seconds and HTTP dates and rejects the rest', () => {
+  const now = Date.parse('2026-12-04T08:00:00.000Z');
+  assert.equal(parseRetryAfter('4', now), 4);
+  assert.equal(parseRetryAfter(' 0 ', now), 0);
+  assert.equal(parseRetryAfter(new Date(now + 3500).toUTCString(), now), 3);
+  assert.equal(parseRetryAfter(new Date(now - 9000).toUTCString(), now), 0);
+  assert.equal(parseRetryAfter('-1', now), null);
+  assert.equal(parseRetryAfter('later', now), null);
+  assert.equal(parseRetryAfter(null, now), null);
+});
+
+test('the draft contract names live in one object', () => {
+  assert.deepEqual(CLOUD_EMAIL_CONTRACT.requestFields, { templateSlug: 'templateSlug', to: 'to', variables: 'variables', idempotencyKey: 'idempotencyKey' });
+  assert.deepEqual(CLOUD_EMAIL_CONTRACT.responseStatuses, ['sent', 'queued', 'suppressed', 'deduplicated']);
+});
+
+// The URL in the email must work with the Worker's existing unsubscribe route.
+test('the unsubscribe URL in the email works for GET and for the RFC 8058 one-click POST', async (t) => {
+  const h = emailHarness();
+  await captureLogs(t, async () => { await h.handle(post('/api/subscribe', { email: 'elena@example.com' })); });
+  const link = h.cloud.calls[0].body.variables.unsubscribeUrl;
+  const row = await h.db.getSignup('elena@example.com', 'newsletter', null);
+  assert.equal(link, `https://api.blowhorn.ai/api/unsubscribe?token=${row.token}`);
+
+  const confirm = await h.handle(new Request(link, { method: 'GET' }));
+  assert.equal(confirm.status, 200);
+  assert.match(await confirm.text(), /Confirm unsubscribe/);
+  assert.equal(row.unsubscribed_at, null, 'GET changes no state');
+
+  const oneClick = await h.handle(new Request(link, {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: 'List-Unsubscribe=One-Click',
+  }));
+  assert.equal(oneClick.status, 200);
+  assert.match(await oneClick.text(), /You are unsubscribed/);
+  assert.ok(row.unsubscribed_at, 'the row is marked unsubscribed');
 });

@@ -113,6 +113,9 @@ logo, then slide each cap), and the other limits below it, including typing and
 pointer timing. Each change saves as you make it. The header reads "Custom, based on Weapons tight, 3 dials changed" once
 dials move, and **reset to preset** puts every dial back. No dial may exceed a
 built-in ceiling: your own cap can only lower a ceiling, never raise it.
+**Require approval before publishing**, under when and who says yes, is a Team
+plan feature: it is off, and you cannot turn it on until your plan includes it.
+Hover it, or move focus to it, and choose **See plans** to compare plans.
 Two dials carry a driver note: pauses and mistakes run on the Playwright
 driver only. The extension driver, which types through the Blowhorn
 extension in Google Chrome, sends one key per message and runs no

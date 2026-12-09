@@ -4,7 +4,6 @@
    <details> disclosures; the script only filters and opens a fragment. Layer5's
    skin for the viewer it was adapted from (THIRD-PARTY-NOTICES.md) is not used. */
 
-.api-page { max-width: none; }
 .api-ref [hidden] { display: none !important; }
 .api-ref { margin-top: var(--head-gap); }
 .api-ref > * + * { margin-top: var(--stack-gap); }

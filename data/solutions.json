@@ -119,7 +119,7 @@
       "gets": [
         {
           "t": "A sound wave from your team",
-          "b": "Schedule one post and every profile you add amplifies it at the moment you pick, each posting as itself."
+          "b": "Schedule one post and every profile you add amplifies it at the moment you pick, each posting as itself. On YouTube, teammates can like the launch video from their own profiles in a run you start."
         },
         {
           "t": "Teammates bring their own profiles",
@@ -185,7 +185,7 @@
       "title": "Blowhorn for distributed teams",
       "weight": 25,
       "headline": "One queue for your whole team. No proxies.",
-      "lead": "Teammates anywhere run Blowhorn on their own computers and work from one shared queue. Every post goes out over the poster's own internet connection, so there is no proxy to buy, run or explain.",
+      "lead": "Teammates anywhere run Blowhorn on their own computers and work from one shared queue, YouTube uploads included. Every post goes out over the poster's own internet connection, so there is no proxy to buy, run or explain.",
       "description": "Blowhorn for distributed teams: one shared queue across your teammates' computers, each posting from its own internet connection and IP address. No proxy to buy or run.",
       "art": {
         "src": "assets/brand/cast/recruit-chick-laptop-lap.webp",
@@ -465,7 +465,7 @@
       "title": "Blowhorn for many profiles",
       "weight": 50,
       "headline": "Many profiles. A real browser. No disguises.",
-      "lead": "Every brand, founder and project you speak for, from one menu bar. Each profile runs in its own real browser profile, signed in as itself.",
+      "lead": "Every brand, founder and project you speak for, from one menu bar, YouTube channels included. Each profile runs in its own real browser profile, signed in as itself.",
       "description": "Run many brand, founder and project profiles from one desk: each in its own real browser profile, no fake fingerprints, from one coordinated queue.",
       "art": {
         "src": "assets/brand/cast/mouse-marine-base.webp",

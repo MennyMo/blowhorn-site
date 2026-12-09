@@ -1,0 +1,22 @@
+{
+  "$schema": "../schemas/app_links.schema.json",
+  "links": [
+    { "route": "open", "opens": "your console" },
+    { "route": "view/home", "opens": "Home" },
+    { "route": "view/content", "opens": "Activity" },
+    { "route": "view/jobs", "opens": "Activity" },
+    { "route": "view/runs", "opens": "Activity" },
+    { "route": "view/profiles", "opens": "Profiles" },
+    { "route": "view/analytics", "opens": "Performance" },
+    { "route": "view/safety", "opens": "Posture" },
+    { "route": "view/service", "opens": "This computer" },
+    { "route": "view/settings", "opens": "Settings" },
+    { "route": "view/setup", "opens": "Setup" },
+    { "route": "view/diagnostics", "opens": "the Debug area" },
+    { "route": "view/debug", "opens": "the Debug area" },
+    { "route": "debug/support", "opens": "the Debug area's Support card" },
+    { "route": "debug/support/send", "opens": "the Send diagnostics dialog" },
+    { "route": "setup/chrome", "opens": "Setup, at the Chrome panel" },
+    { "route": "new", "opens": "New order" }
+  ]
+}

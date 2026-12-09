@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Verify each dist/Blowhorn-*-mac-*.dmg: image integrity, code signature,
-# Gatekeeper assessment and stapled notarization. macOS only.
-# Run through make (see the dmg-* targets); publish-dmg.yml calls the same targets.
+# Optional local check: verify each dist/Blowhorn-*-mac-*.dmg for image
+# integrity, code signature, Gatekeeper assessment and stapled notarization.
+# macOS only. Not part of publish-dmg.yml; signing, notarization and stapling
+# already ran when the DMG was built. Run with: make dmg-verify
 set -euo pipefail
 for dmg in dist/Blowhorn-*-mac-*.dmg; do
   hdiutil verify "$dmg"

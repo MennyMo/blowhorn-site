@@ -1,0 +1,59 @@
+name: Workflow checks
+
+# Lints every workflow with actionlint and runs the tests of the check scripts
+# that read a workflow file (WORKFLOW_TESTS in the Makefile), when a change
+# touches a workflow, those scripts, or a file the tests read. The site build
+# and the site's own script tests stay in site.yml and run only on website
+# changes.
+
+on:
+  pull_request:
+    paths:
+      - '.github/**'
+      - 'Makefile'
+      - 'README.md'
+      - 'docs/deploy.md'
+      - 'config/internal/**'
+  push:
+    branches:
+      - master
+    paths:
+      - '.github/**'
+      - 'Makefile'
+      - 'README.md'
+      - 'docs/deploy.md'
+      - 'config/internal/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workflow-checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: Lint workflows and test their scripts
+    runs-on: ubuntu-24.04
+    steps:
+      # actionlint is downloaded from github.com by `make workflow-check`.
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Lint workflows
+        run: make workflow-check
+
+      - name: Test the scripts that read a workflow
+        run: make test-scripts-workflows

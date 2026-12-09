@@ -20,6 +20,30 @@ class BuildWindowsWorkflowTest(unittest.TestCase):
         triggers = self.doc.get(True) or self.doc.get("on")
         self.assertEqual(set(triggers), {"workflow_dispatch"})
 
+    def test_no_linux_gates_and_no_separate_validate_job(self):
+        # No Linux gates anywhere: the workflow is the Windows build and its smoke, one job each,
+        # with no needs on a validate job and no skip_linux_gates input.
+        self.assertEqual(set(self.doc["jobs"]), {"build-windows", "smoke-windows"})
+        self.assertNotIn("needs", self.job)
+        self.assertNotIn("if", self.job)
+        triggers = self.doc.get(True) or self.doc.get("on")
+        self.assertNotIn("skip_linux_gates", triggers["workflow_dispatch"]["inputs"])
+        self.assertNotIn("skip_linux_gates", WORKFLOW.read_text())
+
+    def test_the_payload_is_checked_in_the_job_before_the_product_checkout(self):
+        names = [s.get("name") or s.get("uses") for s in self.job["steps"]]
+        check = names.index("Validate ref and version")
+        product = names.index("./.github/actions/checkout-product")
+        self.assertLess(check, product)
+        self.assertEqual(self.job["steps"][check]["id"], "resolve")
+        self.assertIn("steps.resolve.outputs.ref", str(self.job["steps"][product]))
+
+    def test_time_caps_follow_the_measured_runtimes(self):
+        self.assertEqual(self.job["timeout-minutes"], 40)
+        text = WORKFLOW.read_text()
+        self.assertIn("--timeout-minutes 25", text)
+        self.assertIn("--timeout-minutes 5", text)
+
     def test_signing_secrets_reach_only_the_build_step(self):
         self.assertNotIn("env", self.job)
         carrying = [s["name"] for s in self.job["steps"] if "WINDOWS_PREVIEW" in str(s.get("env", {}))]
@@ -45,6 +69,11 @@ class BuildWindowsWorkflowTest(unittest.TestCase):
         text = str(smoke)
         for forbidden in ("secrets.", "checkout-product", "DMG_SOURCE_TOKEN", "WINDOWS_PREVIEW"):
             self.assertNotIn(forbidden, text)
+
+    def test_the_chrome_lab_runs_whatever_the_engine_smoke_said(self):
+        steps = {step.get("name"): step for step in self.doc["jobs"]["smoke-windows"]["steps"]}
+        self.assertEqual(steps["Chrome, the app and the uninstaller"].get("if"), "${{ !cancelled() }}")
+        self.assertNotIn("if", steps["Install, run the engine, uninstall"])
 
     def test_the_smoke_script_prints_labels_never_program_output(self):
         script = (WORKFLOW.parents[1] / "scripts" / "build-windows" / "smoke.py").read_text()

@@ -5,12 +5,13 @@ weight: 225
 ---
 
 Clients connect to the hosted server at `https://mcp.blowhorn.ai`.
-`https://mcp.blowhorn.ai/mcp` still works for setups saved before
-December 2026, with its own metadata at
-`https://mcp.blowhorn.ai/.well-known/oauth-protected-resource/mcp`.
 The steps are in [Connect an AI assistant over
-MCP](/docs/how-to/set-up/connect-mcp-client/). That server is read-only
-today. The rest of this page describes the process the desktop app
+MCP](/docs/how-to/set-up/connect-mcp-client/). That server reads your
+queue, writes content items and media, and can create or change
+schedules and pause or stop an organization's scheduled work. It never
+publishes, approves or runs anything (see
+[The hosted gateway](#the-hosted-gateway) below). The rest of this page
+describes the process the desktop app
 ships, which speaks stdio and is not a client configuration.
 
 That process is generated, not hand-written. The app's
@@ -221,7 +222,9 @@ The server refuses to start on a bundle in which any operation has no
 Note the limit of this transport: there is no desktop-app approval
 step here. On this server, `confirm` true is the approval. If you want
 a person to approve each write in the app, use the queue and the
-approval mode, not a confirmed MCP call.
+approval mode, not a confirmed MCP call. Approval mode is a Team plan
+feature and stays `off` until your plan includes it (see
+[Configuration](/docs/reference/configuration/#approval-mode)).
 
 Tool results never carry secrets. A string, number, object or array
 under a secret-named key (for example `access_token` or `GH_TOKEN`) is
@@ -395,10 +398,11 @@ Every command the server runs gets `BLOWHORN_ACTOR=agent`, whatever
 the server's own environment says. `BLOWHORN_ACTOR=human` (or any
 other value) in the client's `env` is ignored, and the server says so
 in one line on stderr when it starts. No tool takes an argument that
-names the caller. Under approval mode `agent` or `all`, the queue
+names the caller. Under approval mode `agent` or `all`, on a plan that
+includes approval before publishing, the queue
 rules in [You are in control](/docs/explanation/youre-in-control/)
 therefore apply to MCP calls exactly as they apply to any other agent
-caller. `content_approve` is a tool like any other, but
+caller. No plan includes it yet, so for now every run's mode is `off`. `content_approve` is a tool like any other, but
 `content approve` refuses an agent caller in every approval mode, so
 an agent can never approve its own content through this server. Under
 `off` that refusal protects little: an agent's content writes keep the
@@ -571,7 +575,7 @@ scrape_configs:
 | Methods | `initialize`, `ping`, `tools/list` and `tools/call`. Notifications get no reply. Any other method, `resources/*` and `prompts/*` included, answers `-32601` (method not found). |
 | Batches | A JSON-RPC batch (an array) is refused with `-32600` (invalid request). |
 | Protocol versions | `2024-11-05`, `2025-03-26`, `2025-06-18` and `2025-11-25`. A client asking for one of these gets it; any other request gets `2025-11-25`. |
-| Server info | Name `blowhorn-mcp`; version is the Blowhorn release, or `0.0.0` when it cannot be read. |
+| Server info | Name `blowhorn-mcp`; version is the Blowhorn release. |
 | Annotations | Each tool's four hints come from its operation's `x-mcp` in the bundle (or, for a split tool, from its own variant), never from a list in the server. A tool whose `x-mcp` says `readOnly`: `readOnlyHint` and `idempotentHint` true, `destructiveHint` and `openWorldHint` false. Any other tool: `readOnlyHint` and `idempotentHint` false, `openWorldHint` true, and `destructiveHint` true only when `x-mcp` also says `destructive`; see [Destructive and additive tools](#destructive-and-additive-tools). A tool with `expose` false is no tool unless it is [opted in](#hidden-tools); one with no `x-mcp`, or one that does not match `McpOperation`, stops the server from starting. |
 | Results | A text content item with the command's output; a `--json` command's output is the JSON text. A session on `2025-06-18` or later also gets `outputSchema` on each JSON tool and `structuredContent` in its results; see [Structured output](#structured-output). |
 | Errors | A command that exits nonzero returns `isError` true with its exit code and its stderr (or stdout), redacted and cut to 4000 characters. A command that runs past the timeout returns `isError` true with a timed-out message only, no exit code or output. An unknown tool name also returns `isError` true, not a protocol error. |
@@ -592,7 +596,9 @@ refuses at startup:
 A permanent transport proxy runs at `https://mcp.blowhorn.ai`
 (`hosted/` in blowhorn-ai/blowhorn-mcp). It is the public edge of the
 hosted server. `https://mcp.blowhorn.ai/mcp` still works for setups saved
-before December 2026.
+before December 2026, with its own metadata at
+`/.well-known/oauth-protected-resource/mcp` (resource
+`https://mcp.blowhorn.ai/mcp`).
 It forwards each MCP request to Cloud's `/mcp` and Cloud's answer
 back. Cloud owns the tools, token checks and activity events. The Worker
 serves RFC 9728 protected-resource metadata locally (both
@@ -613,21 +619,42 @@ Blowhorn desktop app has no screen for creating one.
 as a Remote MCP and leaves the OAuth client fields empty so dynamic
 client registration can run.
 
-Cloud serves 14 tools through the gateway at Cloud 1.0.405 and later.
-Ten reads: `listContentItems`, `getContentItem`, `getEvents`,
-`getConnections`, `listSchedules`, `getScheduleById`,
-`getPlatformSessions`, `getMediaAssetQuota`, `listMediaAssets` and
-`getMediaAsset`. Four writes: `insertContentItem`, `updateContentItem`,
-`createMediaAsset` and `completeMediaAsset`. The first seven reads let
-a client review your queue, a post, your activity, your connections,
-where your social accounts are signed in and your schedules. The media
-reads and writes are for attaching an image or video, as in
-[Upload images and video](#upload-images-and-video). The writes need
-the `content:write` scope. `insertContentItem` and `updateContentItem`
-queue content for human approval and do not approve or publish: an
-insert lands `approved=false` with a pending approval request, and
-only a person approves it in the app. Send an `Idempotency-Key` on
-`insertContentItem` so a retry is safe. Send `expectedFingerprint`
+Cloud 1.0.415 serves 23 tools through the gateway. Newer Cloud versions add more tools; `tools/list` shows the current set.
+Thirteen reads: `listContentItems`, `getContentItem`, `getEvents`,
+`getConnections`, `getPlatformSessions`, `listSchedules`,
+`getScheduleById`, `getMediaAssetQuota`, `listMediaAssets`,
+`getMediaAsset`, `getChromeProfileMappings`, `getOrgSchedulePause` and
+`getOrgScheduleStop`. Ten writes: `insertContentItem`,
+`updateContentItem`, `updateContentItemFields`, `retractContentItem`,
+`createMediaAsset`, `completeMediaAsset`, `createSchedule`,
+`updateSchedule`, `updateOrgSchedulePause` and `updateOrgScheduleStop`.
+The reads let a client review your queue, a post, your activity, your
+connections, where your social accounts are signed in and your
+schedules. The media reads and writes are for attaching an image or
+video, as in [Upload images and video](#upload-images-and-video).
+The content and media writes need the `content:write` scope, the
+schedule writes `createSchedule` and `updateSchedule` need
+`schedule:write`, and `updateOrgSchedulePause` and
+`updateOrgScheduleStop` need `controls:write`. The content writes add, change
+or withdraw content items. No hosted tool publishes, approves or runs
+anything: the schedule tools can create or change schedules and pause
+or stop an organization's scheduled work, but the desktop app still
+does the posting from your computer. The hosted server also serves the
+resource `cloud://account/context` and two prompts, `draft-posts` and
+`weekly-results`. The
+desktop app posts an item only when it passes two
+gates: it is marked ready (`data.approved` true, the `Approved?`
+column) and it is not held for approval (the item's `approved` is not
+false). Approval before publishing is a plan entitlement
+([Pricing](https://blowhorn.ai/pricing)) that no plan includes yet:
+until the organization's plan includes it, an item they write is not
+held, so one written with `data.approved` true is posted on your own
+schedule and one written without it waits as a draft until a person
+marks it ready in the app. Once the plan includes it, those writes are
+held until a person approves them, whatever `data.approved` says, and
+read as `held` in the app and in `content list`. Each organization has a daily cap on
+items created by AI apps; a create past it answers `429`. Send an
+`idempotencyKey` argument on `insertContentItem` so a retry is safe. Send `expectedFingerprint`
 from the latest read on `updateContentItem`; a stale value answers 409
 and changes nothing. A token without `content:write` is refused with
 `403 insufficient_scope`. Where a tool needs an organization, pass it
@@ -673,8 +700,22 @@ The flow:
 5. `insertContentItem` or `updateContentItem` with `mediaAssetIds`: at
    most 20 distinct `ready` assets of the organization, or the write is
    `400` `meshery_cloud-3879`.
-6. A human approves. There is no hosted approve or post tool, and
-   approval stays with a person in the app.
+6. The desktop app posts the item on your own schedule once it is
+   marked ready (`data.approved` true) and not held for approval. There
+   is no hosted approve, post or run tool. Until the
+   organization's plan includes approval before publishing, the item is
+   not held, so `data.approved` alone decides.
+
+When the desktop app posts the item, it reads each asset again, downloads
+it and attaches it in place of the item's links: an item with
+`mediaAssetIds` posts those files, never its `image_url`, `video_url` or
+`gdrive_link`. One file per post on X, LinkedIn, Bluesky, Instagram,
+TikTok and YouTube; Reddit, Hacker News, Slack, GitHub and Facebook take
+none. An item whose assets cannot be posted (not completed, expired,
+deleted, too large or of a type the platform does not take) fails alone
+with a typed reason, such as `media_asset_not_ready`, stays queued and is
+never posted as text alone. The codes are in
+[Media assets on a post](/docs/reference/content-queue/#media-assets-on-a-post).
 
 `updateMediaAsset`, delete, download and the signed content relay are
 not hosted tools: changing retention can shorten it, which acts as a
@@ -805,7 +846,11 @@ connect to the hosted server.
 The server is listed in the
 [official MCP Registry](https://registry.modelcontextprotocol.io/) as
 `io.github.blowhorn-ai/blowhorn`, status `active`, and its launcher is on
-npm as [`blowhorn-mcp`](https://www.npmjs.com/package/blowhorn-mcp).
+npm as [`blowhorn-mcp`](https://www.npmjs.com/package/blowhorn-mcp). It is also
+in the [Gemini CLI extensions gallery](https://geminicli.com/extensions/?name=blowhorn-aiblowhorn-mcp)
+as `@blowhorn-ai/blowhorn-mcp`, built from the repository's
+`gemini-extension.json`; see
+[Gemini CLI](/docs/how-to/set-up/connect-mcp-client/#gemini-cli).
 The registry lists versions from 0.1.1 on, and npm from 0.1.0 on. As of
 2026-11-19 the latest on npm is 1.1.0, and the registry's latest row is
 1.1.0. That registry row still lists a stdio package beside the hosted
@@ -823,7 +868,7 @@ The listing input, `server.json`, lives in the public
 beside the source of the npm launcher. It carries the npm launcher's
 version, not the Blowhorn release's, and each registry publish pairs with
 an npm publish of the same version. Other public catalogs are not
-listed yet. Arcade does not list Blowhorn in its public catalog. An
+listed yet beyond the Gemini CLI gallery. Arcade does not list Blowhorn in its public catalog. An
 Arcade user adds the hosted URL as a Remote MCP; see
 [Arcade](/docs/how-to/set-up/connect-mcp-client/#arcade). A public Arcade
 partner or Registry listing has not been submitted.

@@ -5,9 +5,12 @@ weight: 232
 ---
 
 Support diagnostics are opt-in. Collect and preview locally before sending anything.
-The commands ship with the desktop 2.16.x releases. The same collector backs the desktop app's
-Support card in the Debug area, which walks the same steps on screen; see [Use the desktop
-app](/docs/reference/use-the-desktop-app/#debug-area-and-support).
+The commands ship with the 3.0 desktop app and its bundled `blowhorn` command. The same collector
+backs the desktop app's Support card in the Debug area, which walks the same steps on screen; see
+[Use the desktop app](/docs/reference/use-the-desktop-app/#debug-area-and-support). The app's **Contact support**
+buttons (on a failed store read, a stopped service or a fleet read error) open that same card, so
+every way of writing to support goes through the review and shows its thanks only once the case
+has gone out.
 
 ## Collect and inspect
 
@@ -57,6 +60,8 @@ steps and expected/actual behavior must come from the person reporting the probl
 Limits: 30 seconds collection time, 5 MiB included data, 2 MiB compressed archive, bounded reads,
 fixed archive member names, no symlink traversal below the folder you name, and no archive extraction.
 Local output directories are owner-only (0700), files 0600. Collection never overwrites an earlier package.
+On Windows the folder and its files take the permissions of the folder you make them in, so keep
+the package and the case's state file under your own user folder.
 
 The folder you name (the log directory, or the folder holding a file you pass) may itself be a link,
 as `/tmp` and every temporary folder are on macOS. Below it, nothing is read through a link: a log
@@ -96,8 +101,22 @@ creation proof and later upload token. Never paste, attach or commit that file.
 ## Send only after approval
 
 The Cloud support-case API and archive adapter must be deployed and configured before this step
-can succeed. A packaged client supplies its provisioned diagnostics client key. A source CLI with
-no key cannot create a case; it keeps the local package. No customer GitHub credential is required.
+can succeed. `case-send` needs the diagnostics client key, and finds it itself: first
+`BLOWHORN_DIAGNOSTICS_KEY` when you set it, then the `diagnostics-key.json` file the release
+build puts beside the app's `engine` folder (inside the app, next to the bundled `blowhorn`
+command), so the `blowhorn` command that ships inside the macOS app sends with nothing to
+configure. A source checkout and a build with neither cannot create a case: `case-send` stops with
+`no-client-key` before it sends anything, which no retry fixes, and the local package stays where
+it is. No customer GitHub credential is required.
+
+The Windows preview runs all four commands and reads the key from the same two places (the file
+is `resources\diagnostics-key.json` in the app's folder). Windows previews up to 3.0.5 make the
+package with `bundle` and answer that the other three commands are not available. A later Windows
+preview whose installer was built without the key file stops at `case-send` with `no-client-key`.
+In either case write to [support@blowhorn.ai](mailto:support@blowhorn.ai) or use the web form at
+[blowhorn.ai/support](https://blowhorn.ai/support/), and attach nothing you have not read. The
+steps in PowerShell are in
+[Install the Windows preview](/docs/how-to/set-up/install-on-windows-preview/#send-a-support-package).
 
 ```sh
 blowhorn diagnostics case-send --state-file ./support-review/case.json \
@@ -105,17 +124,21 @@ blowhorn diagnostics case-send --state-file ./support-review/case.json \
 ```
 
 This is the explicit upload/submission action. It creates a Cloud support case and sends the exact
-approved archive over HTTPS. Cloud creates the adjoining private GitHub issue and verifies remote
-package persistence before returning `submitted`. The destination is server-owned and configured
-by the operator, never selected by an untrusted report or arbitrary URL. The CLI does not promise
-that a local file id is a successful upload receipt.
+approved archive over HTTPS. The upload succeeds once Cloud answers with the case id, the approved
+checksum and a `packageReference`, which means the package is stored. Its `state` is then `pending`
+while the team's private issue for the case is still being filed, which is usual right after a
+send, or `submitted` once that issue exists. Both are a delivered case, and the CLI prints the one
+Cloud gave. The destination is server-owned and configured by the operator, never selected by an
+untrusted report or arbitrary URL. The CLI does not promise that a local file id is a successful
+upload receipt.
 
 A failure leaves the package and private retry state intact. Retry the same command and state file;
 do not run case-prepare again to create a duplicate. A changed feedback request or archive needs a
-new review. Creation and upload have separate idempotency handling. Pending intake is not claimed
-as submitted. A checksum mismatch, bad receipt, redirect or rejected request never counts as success.
+new review. Creation and upload have separate idempotency handling. A case is never reported as
+`submitted` before Cloud says so. A checksum mismatch, a receipt without a package reference, a
+redirect or a rejected request never counts as success.
 
-After verified submission, `packageReference`, case id and SHA256 can be shared with support.
+After a verified upload, `packageReference`, case id and SHA256 can be shared with support.
 The management token cannot read message bodies or reply identity and is never placed in a URL.
 Future customer case visibility requires its own authenticated Cloud UI; a receipt does not grant
 access to the private repository or the support-team case detail route.

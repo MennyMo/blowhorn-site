@@ -54,10 +54,16 @@ In a new chat, ask:
 
 > Which Blowhorn tools do you have?
 
-You should see nine: seven reads, `listContentItems`, `getContentItem`,
-`getEvents`, `getConnections`, `listSchedules`, `getScheduleById` and
-`getPlatformSessions`, and two writes, `insertContentItem` and
-`updateContentItem`.
+Cloud 1.0.415 serves 23 tools, so you should see 23 tools: 13 reads,
+`listContentItems`, `getContentItem`, `getEvents`, `getConnections`,
+`getPlatformSessions`, `listSchedules`, `getScheduleById`,
+`getMediaAssetQuota`, `listMediaAssets`, `getMediaAsset`,
+`getChromeProfileMappings`, `getOrgSchedulePause` and
+`getOrgScheduleStop`, and 10 writes, `insertContentItem`,
+`updateContentItem`, `updateContentItemFields`, `retractContentItem`,
+`createMediaAsset`, `completeMediaAsset`, `createSchedule`,
+`updateSchedule`, `updateOrgSchedulePause` and `updateOrgScheduleStop`.
+Newer Cloud versions add more tools; `tools/list` shows the current set.
 If the list is empty, or the client says it cannot connect, check the
 URL and the token, then restart Claude Desktop. A `401` means the
 header is missing, the token is no longer valid, or you need to sign
@@ -70,13 +76,31 @@ Ask:
 > List my content items and tell me the status of each one you can see.
 
 The assistant calls `listContentItems` and answers from that result.
-The two write tools can queue a draft for your approval; they need the
-`content:write` scope and do not approve or publish. An insert lands
-`approved=false` with a pending approval request. Send an
-`Idempotency-Key` on insert, and `expectedFingerprint` from the latest
-read on update. A token without `content:write` is refused with
-`403 insufficient_scope`. If you ask it to publish something, it
-should tell you that only a person can approve and publish in the app.
+This step writes nothing.
+
+## 4. Before you let it write {#section-4-before-you-let-it-write}
+
+Stop here for this lesson, and read this before you ask the assistant
+to write anything. The 10 write tools each need a write scope: the
+content and media writes need `content:write`, `createSchedule` and
+`updateSchedule` need `schedule:write`, and `updateOrgSchedulePause`
+and `updateOrgScheduleStop` need `controls:write`. A content item an
+assistant writes stays a draft unless it is marked ready. Your desktop
+app posts a ready item on your own schedule, so a post your assistant
+adds and marks ready goes out when your schedule picks it up. The assistant cannot publish
+directly, approve or run a job; the app does the posting. Approval before publishing is a plan feature
+([Pricing](https://blowhorn.ai/pricing)), and no plan includes it yet.
+
+So when you want a post from it later:
+
+1. Ask the assistant to show you the draft in the chat first, and read
+   it before you say yes.
+2. Then let it write the post, and check it in the app's Content
+   screen before your schedule runs. Pause your schedule in the app if
+   you want more time.
+
+A token without `content:write` is refused with
+`403 insufficient_scope`, so a token without that scope can only read.
 
 ## Related
 
