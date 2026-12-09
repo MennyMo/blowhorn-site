@@ -16,6 +16,8 @@ from __future__ import annotations
 import contextlib
 import io
 import os
+import signal
+import subprocess
 import tempfile
 import unittest
 from unittest import mock
@@ -174,6 +176,21 @@ class CheckDocsLayoutTest(unittest.TestCase):
             code, err = run([str(self.site), "--page", "docs/good/index.html"])
         self.assertEqual(code, 2)
         self.assertIn("CHROME_BIN", err)
+
+    def test_stop_chrome_signals_the_whole_process_group(self) -> None:
+        # Helpers left writing into the profile raced the temporary
+        # directory cleanup ("Directory not empty") in CI, so stopping
+        # Chrome must signal its process group, escalating to SIGKILL
+        # only when SIGTERM does not end it.
+        proc = mock.Mock(pid=4242)
+        proc.poll.return_value = None
+        proc.wait.side_effect = [subprocess.TimeoutExpired("chrome", 20), 0]
+        with mock.patch.object(layout.os, "killpg") as killpg:
+            layout.stop_chrome(proc)
+        self.assertEqual(
+            killpg.call_args_list,
+            [mock.call(4242, signal.SIGTERM), mock.call(4242, signal.SIGKILL)],
+        )
 
     def test_layout_that_holds_the_rules_passes(self) -> None:
         chrome_or_skip(self)

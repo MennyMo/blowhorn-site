@@ -49,6 +49,7 @@ import http.server
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -410,6 +411,35 @@ def chrome_command(chrome: str, profile: str, url: str) -> list[str]:
     return cmd
 
 
+def stop_chrome(proc: subprocess.Popen) -> None:
+    """Stop Chrome and every helper it spawned.
+
+    Terminating only the main process leaves helpers (renderer, GPU,
+    crashpad) writing into the profile directory, and the temporary
+    directory cleanup then races them and can fail with "Directory not
+    empty" after the measurement itself succeeded. Chrome runs in its
+    own session, so signal the whole process group.
+    """
+    # Signal the group even when the main process already exited: its
+    # helpers can outlive it and still hold the profile.
+    kill_sig = getattr(signal, "SIGKILL", signal.SIGTERM)
+    for sig, timeout in ((signal.SIGTERM, 20), (kill_sig, 20)):
+        try:
+            if hasattr(os, "killpg"):
+                os.killpg(proc.pid, sig)
+            elif sig == signal.SIGTERM:
+                proc.terminate()
+            else:
+                proc.kill()
+        except (ProcessLookupError, PermissionError):
+            pass
+        try:
+            proc.wait(timeout=timeout)
+            return
+        except subprocess.TimeoutExpired:
+            continue
+
+
 def measure(build_dir: Path, pages: list[str], chrome: str) -> list[dict]:
     run = Run()
     handler_class = type("RunHandler", (Handler,), {"harness": harness_html(pages), "run": run})
@@ -421,12 +451,17 @@ def measure(build_dir: Path, pages: list[str], chrome: str) -> list[dict]:
     stderr = ""
     try:
         url = f"http://127.0.0.1:{server.server_address[1]}{HARNESS_PATH}"
-        with tempfile.TemporaryDirectory(prefix="docs-layout-chrome-") as profile:
+        with tempfile.TemporaryDirectory(prefix="docs-layout-chrome-", ignore_cleanup_errors=True) as profile:
             log_path = Path(profile) / "chrome-stderr.log"
             with open(log_path, "w", encoding="utf-8") as log:
                 # stderr goes to a file, never a pipe nobody reads: a chatty
                 # Chrome would otherwise block on a full pipe buffer.
-                proc = subprocess.Popen(chrome_command(chrome, profile, url), stdout=subprocess.DEVNULL, stderr=log)
+                proc = subprocess.Popen(
+                    chrome_command(chrome, profile, url),
+                    stdout=subprocess.DEVNULL,
+                    stderr=log,
+                    start_new_session=hasattr(os, "killpg"),
+                )
                 try:
                     deadline = time.monotonic() + TIMEOUT_SECONDS
                     while not run.done.wait(1):
@@ -434,12 +469,7 @@ def measure(build_dir: Path, pages: list[str], chrome: str) -> list[dict]:
                         if exited is not None or time.monotonic() > deadline:
                             break
                 finally:
-                    proc.terminate()
-                    try:
-                        proc.wait(timeout=20)
-                    except subprocess.TimeoutExpired:
-                        proc.kill()
-                        proc.wait()
+                    stop_chrome(proc)
             if not run.done.is_set():
                 stderr = log_path.read_text(encoding="utf-8", errors="replace")
     finally:
