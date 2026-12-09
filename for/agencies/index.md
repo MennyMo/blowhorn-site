@@ -1,6 +1,6 @@
 # Show the client the dry-run. Then send it once.
 
-> Run several clients' profiles from one desk, in real browser profiles on your own computer. Dry-run every action, pause one client instantly, and never hand a vendor a client's 2FA secret.
+> Run several clients' profiles from one desk, in real browser profiles on your own computer. Upload a client's video to YouTube from the same queue, dry-run every action, pause one client instantly, and never hand a vendor a client's 2FA secret.
 
 ## Sound familiar?
 

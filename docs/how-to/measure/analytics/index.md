@@ -215,8 +215,10 @@ blowhorn report
 blowhorn report --no-open
 ```
 
-`report` builds `data/analytics/analytics_report.html` and opens it;
-`--no-open` writes the file and leaves it closed. Its LinkedIn page figures
+`report` builds `analytics_report.html` in your account's analytics folder
+(`data/accounts/<user id>/analytics/`, or `data/machine/analytics/` when you
+are signed out) and opens it; `--no-open` writes the file and leaves it
+closed. Its LinkedIn page figures
 come from the store. When the store has none, the report says so in one line
 and still writes the rest, including X history. Collect first when you want
 fresh numbers.

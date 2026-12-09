@@ -55,7 +55,7 @@ Exit codes:
 | [`blowhorn-axi slack react`](#blowhorn-axi-slack-react) | Add (or with `--remove` take back) an emoji reaction to any message as each profile. |
 | [`blowhorn-axi setup hooks`](#blowhorn-axi-setup-hooks) | Install or repair the SessionStart hooks that show this home view to Claude Code, Codex and OpenCode. |
 | [`blowhorn-axi store`](#blowhorn-axi-store) | Report whether this computer can use Blowhorn, and say why not when it cannot: signed in, a client the server still accepts, and a member of the organization. |
-| [`blowhorn-axi analytics`](#blowhorn-axi-analytics) | Export analytics data into the repository-root data/analytics/ directory for the selected profile. |
+| [`blowhorn-axi analytics`](#blowhorn-axi-analytics) | Export analytics data for the selected profile into your account's analytics folder, data/accounts/&lt;user id&gt;/analytics/ (data/machine/analytics/ when signed out). |
 | [`blowhorn-axi analytics activities`](#blowhorn-axi-analytics-activities) | Print several activities' results at once, from one set of store reads: the same result `analytics activity` prints for each. |
 | [`blowhorn-axi analytics activity`](#blowhorn-axi-analytics-activity) | Print one activity's result, read from the store. |
 | [`blowhorn-axi analytics history`](#blowhorn-axi-analytics-history) | Print the follower history the collectors have already recorded, as one dated series read from the store. |
@@ -118,7 +118,7 @@ Exit codes:
 | [`blowhorn-axi follow`](#blowhorn-axi-follow) | Follow accounts on X, Bluesky, or GitHub. |
 | [`blowhorn-axi github squatters`](#blowhorn-axi-github-squatters) | Sweep a repository's assigned-but-stalled issues through GitHub's GraphQL API. |
 | [`blowhorn-axi post`](#blowhorn-axi-post) | Publish pending posts or amplify existing content across supported platforms. |
-| [`blowhorn-axi report`](#blowhorn-axi-report) | Write data/analytics/analytics_report.html. |
+| [`blowhorn-axi report`](#blowhorn-axi-report) | Write analytics_report.html into your account's analytics folder, data/accounts/&lt;user id&gt;/analytics/ (data/machine/analytics/ when signed out). |
 | [`blowhorn-axi source`](#blowhorn-axi-source) | GitHub lists one audience of one or more repositories and stores one row per login. |
 | [`blowhorn-axi star`](#blowhorn-axi-star) | Star GitHub repositories. |
 | [`blowhorn-axi unfollow`](#blowhorn-axi-unfollow) | Unfollow one Bluesky account (`--platform` bluesky `--target` &lt;handle&gt;) through the Bluesky API. |
@@ -1197,7 +1197,7 @@ Output: text.
 
 ## blowhorn-axi analytics
 
-Export analytics data into the repository-root data/analytics/ directory for the selected profile. LinkedIn exports honor `--lookback`; X and Bluesky append a follower/following trend row to the profile's CSV history.
+Export analytics data for the selected profile into your account's analytics folder, data/accounts/&lt;user id&gt;/analytics/ (data/machine/analytics/ when signed out). LinkedIn exports honor `--lookback`; X and Bluesky append a follower/following trend row to the profile's CSV history.
 
 ```text
 blowhorn-axi analytics [-h] [--lookback LOOKBACK] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run] {activities,activity,history,import-exports,operations,pages} ...
@@ -3262,7 +3262,7 @@ Output: text.
 
 ## blowhorn-axi report
 
-Write data/analytics/analytics_report.html. LinkedIn page figures come from the store. When the store has none, the report says so and still writes the X history and the rest. Run blowhorn analytics first if you want fresh numbers. Without `--confirm` the file is written and no browser opens; `--confirm` also opens the report.
+Write analytics_report.html into your account's analytics folder, data/accounts/&lt;user id&gt;/analytics/ (data/machine/analytics/ when signed out). LinkedIn page figures come from the store. When the store has none, the report says so and still writes the X history and the rest. Run blowhorn analytics first if you want fresh numbers. Without `--confirm` the file is written and no browser opens; `--confirm` also opens the report.
 
 ```text
 blowhorn-axi report [-h] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--confirm] [--dry-run]

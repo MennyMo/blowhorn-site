@@ -16,6 +16,21 @@ product repository's `marketing/cast/major-blowhorn/cutouts/major-6-hat-left.png
 copied unchanged; the `.webp` beside it is
 a lossy re-encode of that file for the home page hero, with no other change.
 
+The other four locked-6 Major Blowhorn cutouts (`mascot/locked-6/`: hat and feathers facing
+left and right, medals facing left, plain facing right) are the product repository's
+`marketing/cast/major-blowhorn/cutouts/major-6-*.png` files, copied unchanged, with a lossy
+WebP re-encode beside each.
+
+The cast (`troops/`) is the product repository's `marketing/cast/` art: the `.webp` files are
+the locked images on black, copied unchanged. Each `<name>-transparent.png` is the same
+image with the black ground removed, re-cut from the product repository's own transparent PNG
+of that character (`marketing/cast/<role>/<role>-base-transparent.png`, or
+`marketing/cast/barnyard/` and `marketing/cast/antagonists/`; the Corporal Clover and
+Staff Sergeant Red Flag cuts come from `original/`, to match the square WebP masters). The
+re-cut never redraws or recolours a character. It only trims the dark fringe and loose
+specks left on the outer edge of the earlier cut, and clears enclosed gaps where the black
+ground still showed (between spokes, through key rings, between limbs and props).
+
 Old Thunderlung (`mascot/thunderlung/`, PNG and WebP) is the product repository's
 `marketing/cast/major-blowhorn/thunderlung/brand-style/` cutouts of Major's bugle,
 with and without its red cord, approved 28 Oct 2026 and copied unchanged.
@@ -132,3 +147,5 @@ organisations of Blowhorn users and are not licensed for any other use.
 
 - Fraunces (`static/assets/alt-style/Fraunces-Variable.woff2`): Copyright 2018 The Fraunces Project Authors, SIL Open Font License 1.1 (`static/assets/alt-style/OFL-Fraunces.txt`).
 - The illustrations in `static/assets/alt-style/` are original Blowhorn artwork.
+
+- `static/assets/platforms/windows.svg`: the Windows logo, used to identify the Windows download card (nominative use; Microsoft trademark).

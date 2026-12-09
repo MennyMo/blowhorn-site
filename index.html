@@ -23,7 +23,7 @@
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/assets/brand/logo/blowhorn-favicon-32.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/assets/brand/logo/blowhorn-apple-touch-icon-180.png">
-<link rel="stylesheet" href="/css/site.min.b9e06bfdc032dc8dbfcf0808eef772437189687ca774a53cc6b7cb96117795a8.css">
+<link rel="stylesheet" href="/css/site.min.849c81ffaf3920e6096735a4ff278e561a71b015813ff591e106e9f4aaf3e64a.css">
 
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -138,7 +138,7 @@
         "url": "https://blowhorn.ai/",
         "description": "You did not start a company to copy-paste for a living. Blowhorn is a social media console. Write one post, and it posts, reposts and amplifies it across your LinkedIn, X, Reddit, Hacker News, Bluesky, GitHub, Slack, YouTube and more, from your own computers, as you.",
         "author": { "@type": "Organization", "name": "Blowhorn", "url": "https://blowhorn.ai/" },
-        "downloadUrl": "https://github.com/blowhorn-ai/blowhorn-site/releases/download/v2.19.3/Blowhorn-2.19.3-mac-universal.dmg"
+        "downloadUrl": "https://github.com/blowhorn-ai/blowhorn-site/releases/download/v3.0.7/Blowhorn-3.0.7-mac-universal.dmg"
       }
     </script>
 
@@ -609,7 +609,7 @@
   </ul>
 </div>
 
-  <p class="plat-clip-ctl"><button type="button" class="constellation-pause" data-plat-clip-pause aria-pressed="false" hidden>Pause motion</button></p>
+  <p class="plat-clip-ctl"><button type="button" class="constellation-pause" data-plat-clip-pause aria-pressed="false" aria-label="Pause motion" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></p>
 </figure>
 
           <p class="plat-count caption muted"><span data-count-activities>35</span> actions across more platforms than any screen can show.</p>
@@ -1584,6 +1584,75 @@
         </div>
       </section>
     </main>
+<section class="risk-profile-section" id="risk-profile" aria-labelledby="risk-profile-heading">
+  <div class="container">
+    <h2 id="risk-profile-heading">Risk Profile: full control over pace and risk</h2>
+    <p class="risk-profile-lead">Choose how conservatively or briskly Blowhorn runs across your profiles and platforms.</p>
+
+    <div class="risk-profile-slider-wrap">
+      <label for="risk-profile-range" class="risk-profile-label">
+        Preset: <strong id="risk-profile-name">Standard</strong>
+      </label>
+      <input
+        id="risk-profile-range"
+        type="range"
+        min="0"
+        max="2"
+        step="1"
+        value="1"
+        aria-valuetext="Standard"
+      >
+      <div class="risk-profile-ticks" aria-hidden="true">
+        <span>Cautious</span>
+        <span>Standard</span>
+        <span>Brisk</span>
+      </div>
+      <p id="risk-profile-summary" class="risk-profile-summary">
+        Balanced daily caps, quiet hours respected, and outreach enabled on established platforms.
+      </p>
+    </div>
+
+    <div class="risk-profile-faq">
+      <h3>Risk Profile FAQ</h3>
+      <details>
+        <summary>Can I set a different Risk Profile per platform or profile?</summary>
+        <p>Yes. You can configure a default Risk Profile globally, override it per profile, or set it per platform in Posture or via <code>blowhorn risk set</code>.</p>
+      </details>
+      <details>
+        <summary>What happens if a run hits a Risk Profile cap or quiet hours?</summary>
+        <p>Blowhorn holds the activity safely in the queue instead of forcing it, or you can override a single run with <code>--ignore-risk</code>.</p>
+      </details>
+    </div>
+  </div>
+</section>
+<script>
+  (function () {
+    var range = document.getElementById('risk-profile-range');
+    var nameEl = document.getElementById('risk-profile-name');
+    var summaryEl = document.getElementById('risk-profile-summary');
+    if (!range || !nameEl || !summaryEl) return;
+    var presets = [
+      {
+        name: 'Cautious',
+        summary: 'Lowest daily caps, strict quiet hours, at most 1 concurrent run, and outreach turned off.'
+      },
+      {
+        name: 'Standard',
+        summary: 'Balanced daily caps, quiet hours respected, and outreach enabled on established platforms.'
+      },
+      {
+        name: 'Brisk',
+        summary: 'Higher daily caps, per-profile concurrency, and outreach enabled across all supported platforms.'
+      }
+    ];
+    range.addEventListener('input', function () {
+      var p = presets[Number(range.value)] || presets[1];
+      nameEl.textContent = p.name;
+      summaryEl.textContent = p.summary;
+      range.setAttribute('aria-valuetext', p.name);
+    });
+  })();
+</script>
 
 
     <footer class="site-footer">
@@ -1653,13 +1722,27 @@
 
 <script>(function(){var m={"plat-panel-action":"/integrations/#plat-panel-action","plat-panel-category":"/integrations/#plat-panel-category","plat-panel-constellation":"/integrations/#plat-panel-constellation","plat-panel-role":"/integrations/#plat-panel-role"};var h=decodeURIComponent(location.hash.slice(1));if(h&&m[h]){location.replace(m[h]);}})();</script>
 
-    <script src="/js/home-signal.min.67b1850755b9cfa0879e8bfec30f25db292c9aa716610a70cbdcc6150f0379a1.js" defer></script>
+    <script src="/js/home-signal.min.bc55e5393d86826b0a449a94e139e7bd744e290d0f7e0e1152e8164bd75d36e1.js" defer></script>
     <script src="/js/ai-cards.97c5fe4cb62facec47facb6b6ee77f42c6b732db791afa2da549418d2f6ee341.js" defer></script>
     <script src="/js/home-reveal.03a637a508ac7569d7bfa078d7a390092b3d381ab18ed1ff540305ec5f93aa9c.js" defer></script>
     <script src="/js/hero-cycle.min.b12d0b4319439967cc3b3978b2c3ab38cc7c70efa930b7d7e6f2cb2df56b00f8.js" defer></script>
 
-    <script src="/js/code-card.min.681cde1d563b320da97fa3f2c094be9469b193e726a2734eb3eb264d3a5e33e4.js" defer></script>
+    <script src="/js/code-card.min.4c2fda39af25d3b3a223aadf8e3efc2e0e053f069721072f4e5f7eb7675226b5.js" defer></script>
     <script type="application/json" id="docs-events">{"$schema":"../schemas/docs_events.schema.json","attribution_params":["first_source","first_medium","first_campaign","first_content","first_term","first_referrer_host","landing_guide","landing_page"],"clients":{"chatgpt":"ChatGPT","claude-code":"Claude Code","claude-desktop":"Claude Desktop","cline":"Cline","cursor":"Cursor","gemini-cli":"Gemini CLI","goose":"Goose","openai-codex-cli":"OpenAI Codex CLI","vs-code":"VS Code with GitHub Copilot","vs-code-with-github-copilot":"VS Code with GitHub Copilot","windsurf-devin-desktop":"Windsurf (Devin Desktop)","zed":"Zed"},"consent_event":"blowhorn:consent","consent_key":"blowhorn-consent","default_client":"general","events":{"docs_guide_view":{"description":"A tracked guide was viewed after consent: once per page load.","params":["page_path","guide","client"]},"docs_outbound_click":{"description":"A link to npm, an MCP registry or a Blowhorn download was followed.","params":["page_path","client","link_kind","link_url"]},"docs_snippet_copy":{"description":"The copy button on a code card was pressed. Never carries the copied text.","params":["page_path","client","snippet_kind","snippet_title"]}},"internal_hosts":["blowhorn.ai","www.blowhorn.ai"],"outbound":[{"hosts":["npmjs.com","www.npmjs.com","registry.npmjs.org"],"kind":"npm"},{"hosts":["registry.modelcontextprotocol.io"],"kind":"registry"},{"hosts":["github.com"],"kind":"registry","paths":["^/mcp(/|$)"]},{"hosts":["github.com"],"kind":"download","paths":["^/blowhorn-ai/[^/]+/releases(/|$)"]},{"hosts":["blowhorn.ai","www.blowhorn.ai"],"kind":"download","paths":["^/download/"]}],"pages":["/docs/how-to/set-up/connect-mcp-client/","/docs/reference/mcp-server/","/docs/reference/python-client/","/docs/tutorials/first-mcp-connection/","/docs/explanation/mcp-and-safety/","/ai/mcp/"],"snippet_kinds":{"bash":"shell","console":"shell","json":"json","sh":"shell","shell":"shell","text":"text","toml":"toml","yaml":"yaml","yml":"yaml","zsh":"shell"},"storage_key":"blowhorn-docs-attribution","utm_params":["utm_source","utm_medium","utm_campaign","utm_content","utm_term"]}</script>
-    <script src="/js/docs-attribution.min.1be585bb90d12fd1bc9a08fea053d087e031b32eced81aeba9f8f18390a7c3ad.js" integrity="sha256-G&#43;WFu5DRL9G8mgj&#43;oFPQh&#43;Axsy7O2Brrqfjxg5Cnw60=" crossorigin="anonymous" defer></script>
+    <script src="/js/docs-attribution.min.1be585bb90d12fd1bc9a08fea053d087e031b32eced81aeba9f8f18390a7c3ad.js" integrity="sha256-G&#43;WFu5DRL9G8mgj&#43;oFPQh&#43;Axsy7O2Brrqfjxg5Cnw60=" crossorigin="anonymous" defer></script><div id="pagefind-search-modal" class="pagefind-modal" hidden role="dialog" aria-modal="true" aria-label="Search site">
+  <div class="pagefind-modal__backdrop" data-pagefind-close></div>
+  <div class="pagefind-modal__dialog">
+    <div class="pagefind-modal__header">
+      <span class="pagefind-modal__title">Search</span>
+      <div class="pagefind-modal__actions">
+        <kbd class="pagefind-modal__kbd">Esc</kbd>
+        <button type="button" class="pagefind-modal__close" data-pagefind-close aria-label="Close search">&times;</button>
+      </div>
+    </div>
+    <div id="pagefind-search-container" class="pagefind-modal__body"></div>
+  </div>
+</div>
+<script src="/js/pagefind-search.min.cdfa592c0e9f6ccfc38627d1202a85bcc87de961bdf7e8b10ea8a521ed3f4fc0.js" defer></script>
+
   </body>
 </html>

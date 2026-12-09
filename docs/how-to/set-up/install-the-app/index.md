@@ -8,8 +8,8 @@
 Download the signed Blowhorn app for macOS, verify it, install it, and open
 it.
 
-The app carries its own engine and Python, so you need no copy of the
-Blowhorn repository, no git and no Python on your computer.
+The app carries its own engine, so you need no copy of the Blowhorn
+repository, no git and no Python on your computer.
 
 ## Download
 

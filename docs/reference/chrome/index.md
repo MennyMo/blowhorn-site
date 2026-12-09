@@ -36,8 +36,11 @@ newer.
 ## What it reads, and what it never reads
 
 `blowhorn chrome` reads two files under Chrome's data directory,
-`Local State` and `DevToolsActivePort`, and nothing else: never
-cookies, saved passwords, storage, or the keychain. It writes nothing
+`Local State` and `DevToolsActivePort`, and nothing else, with one
+exception: `blowhorn chrome discover` also reads bsky.app's stored
+sign-in (its `BSKY_STORAGE` entry) in memory, to report who is signed in
+(see [its section](#blowhorn-chrome-discover)). It never reads cookies,
+saved passwords, any other storage, or the keychain. It writes nothing
 there and opens no browser, DevTools, or network connection. Whether
 Chrome is running is one bounded process lookup, scoped to that data
 directory: a Chrome on another tree (the attach-chrome Chrome, say) does
@@ -114,8 +117,33 @@ writes nothing there.
 ## The mapping
 
 Each Blowhorn profile maps to one real Chrome profile on this computer,
-kept in your account and keyed by hostname. The mapping does not follow
-you to another computer.
+keyed by hostname. The mapping is never applied on another computer, since
+Chrome's directory names differ from one computer to the next.
+
+Each change to the mappings (`chrome map`, `chrome unmap`, a real `chrome
+confirm`) sends this computer's whole list of mappings to your Blowhorn
+account: only the mappings you made, never a Chrome profile Blowhorn found
+but you did not map, and an empty list once you unmap the last one. The
+sign-ins each mapped Chrome profile holds follow it. A sign-in reads the list
+back: a computer whose mapping file is gone gets its own mappings again, and
+the newer of the file and your account's list wins. Your other computers list
+this one's mappings and sign-ins, read-only, in `blowhorn chrome suggest`. No
+cookie, token, path or Chrome profile email is sent. See
+[Chrome profile mappings in your account](/docs/reference/chrome-profile-mappings/) and
+[Platform sessions in your account](/docs/reference/platform-sessions/).
+
+Mappings are kept separately for each Blowhorn account signed in on this
+computer, and within an account for each organization it belongs to, in a
+folder of that account's own that only you can open. Another account
+signed in here never sees, changes or removes your mappings, even when it
+maps the same Chrome profile. When you switch organization
+(`blowhorn auth switch-organization`), you see and change only the
+mappings of the organization you switched to: a mapping you made in your
+other organization stays as it is, is never taken for a deleted profile's
+and released, and is there again when you switch back. Mappings made
+before Blowhorn kept them this way stay where they were: each organization
+reads its own profiles' rows from them until its first change, which
+starts its own copy from those rows alone.
 
 `blowhorn chrome profiles` lists every profile Chrome knows, with the
 directory name and the display identity. Chrome does not have to be
@@ -270,6 +298,16 @@ Codes 1011 to 1014 and 1018 come with the same sentence a terminal has always sh
 desktop app shows its own words instead of that sentence: for 1011 to 1013
 and 1018, with a button (**Choose a Chrome profile**, **Use this Chrome profile**
 or **Confirm**); for 1014, asking you to open Google Chrome once and try again.
+For 1004, 1005 and 1017 the app offers **Add the Blowhorn extension**, which opens the
+extension's Chrome Web Store page in that one Chrome profile (or turns it on there). It also
+checks before **Do it now**, and before scheduling a new browser activity, and asks you to add
+or turn on the extension first when it is missing or off in that profile.
+
+Every run through the extension says which Chrome profile it drives, once, on standard error
+(so a `--json` answer is untouched), for example
+`Driving Chrome profile Work (Profile 2, you@example.com) for kate.` The app shows the same
+name beside the activity's log as **Chrome profile: Work**.
+
 Codes 1015 and 1016 (you are signed out of Blowhorn; Blowhorn cannot reach its
 store) are given as `code` beside `error` in the `--json` answer of any command
 that needs your Blowhorn account and cannot reach it. For 1015 the desktop app
@@ -444,14 +482,33 @@ running its older Python native host is moved to `blowhorn-host` by the
 next install, setup or ensure, which says so. `--native-host python` is
 refused: that host is gone.
 
+### What the side panel says about your sign-in
+
+The extension asks the native host whether you are signed in to your
+Blowhorn account each time the side panel opens or comes back into view,
+whenever it reconnects to the host, and while the panel is checking. The
+host reads the answer from what this computer keeps for your sign-in
+(the saved token and the account it belongs to) at that moment, so it
+holds whether the Blowhorn app is running or not, and a sign-out shows
+as one as soon as `blowhorn auth logout` (or the app's Sign out) has
+finished. When a sign-in, sign-out or organization switch happens while
+the panel is open, the host tells the extension within a few seconds.
+
+If the host cannot read your sign-in (for example while your keychain is
+locked), the panel says "Blowhorn couldn't read your sign-in." and
+offers **Check again**; it never says you are signed out when it does
+not know. While the host restarts, the panel shows that it is checking
+rather than repeating its last answer.
+
 ### A host that reads as outdated
 
 Chrome starts the native host when the extension connects, and keeps
 that process until the extension disconnects. A host started by an
 earlier app can therefore outlive the app's replacement and answer
-`host_status` without the newer app's snapshot, which reads as "update
-the app". When `host_status` reads outdated (protocol below the minimum,
-or no snapshot) and no run is at work - no tab held, and the last run
+`host_status` at an older protocol, or refuse the newer app's snapshot,
+which reads as "update the app". When `host_status` reads outdated
+(protocol below the minimum, 6, or a snapshot the host refused) and no
+run is at work - no tab held, and the last run
 sent `input_release` (or, for a run that went away without one, the host
 sent it for that run) - the extension drops the port and connects again,
 so Chrome starts the host the current manifest names. A run in progress
@@ -536,11 +593,11 @@ With the extension driver, a run uses one of two behaviors:
 | | classic | background |
 | --- | --- | --- |
 | Blowhorn's tab | opens inactive beside the tab you are on, in a Blowhorn group that is collapsed by default, or in its own window, mostly behind yours (see below) | the same |
-| focus emulation | from the first action that takes the debugger | from the first page load |
-| Chrome's debugging bar | while an action holds the debugger, gone after a short idle period | for the whole run, from before the site loads, while Blowhorn's tab is on a supported site |
+| focus emulation | from the first action that takes the debugger | from the first action that takes the debugger; every later page of the run loads with it |
+| Chrome's debugging bar | from the first action that needs the debugger until the last one, or until the run ends | the same |
 | visible screenshot | captured through the debugger, without selecting the tab | captured through the debugger, without selecting the tab |
 | input | synthetic unless `BLOWHORN_EXTENSION_INPUT=trusted` | trusted unless `BLOWHORN_EXTENSION_INPUT=synthetic` |
-| bringing the tab forward | never. When Blowhorn needs you it turns the Blowhorn group red and opens it, posts a notification when "Tell me when something needs me" is on in Posture, and waits for you to click the tab | the same |
+| bringing the tab forward | never. When Blowhorn needs you it turns the Blowhorn group yellow and opens it, posts a notification when "Tell me when something needs me" is on in Posture, and waits for you to click the tab | the same |
 | no Chrome window open | that profile stops and you are asked to open a Chrome window. Opening one itself would bring Chrome in front of what you are doing. A post moves on to the next profile; other commands end there, and nothing that did not happen is recorded | the same |
 
 background is the default. classic keeps the input and debugger behavior of
@@ -681,20 +738,44 @@ US keyboard sends (Space arrives as a space, Control+A holds Control, and on a
 Mac as Command), which the site's key handling reads but which does nothing a
 real key would do on its own.
 
-In background mode Chrome's "started debugging this browser" bar stays up for
-the whole run, and it goes away when the run ends. It also goes away while
+Chrome shows its "started debugging this browser" bar, in every Chrome
+window, only while a Blowhorn run is acting, and hides it a few seconds after
+Blowhorn lets go; setup steps, health checks and session checks never show it.
+A run holds the debugger once, as briefly as it can: from right before its
+first click, key press or other step that needs the debugger (never while it
+only opens and reads a page) until the run ends. An X or Reddit post run lets
+go earlier, right after the press that publishes its last post, so the bar is
+gone while Blowhorn reads back what happened. It is never attached and
+detached between steps, so the bar does not flash. A run that has nothing to do for 90 seconds lets the debugger go, and
+its next step that needs it takes it again. The bar also goes away while
 Blowhorn's tab is on a site Blowhorn does not support - a redirect, a sign-in
 that passes through another site, or you browsing in that tab - and comes back
-if the tab returns to a supported site while the run is still driving it (not
-once you paused, took over or stopped it; the run's next step takes it again
-after you hand it back): the debugger never stays attached to a page Blowhorn
-does not act on. If the Blowhorn app's run
+with the run's next step that needs the debugger once the tab is on a
+supported site again (never while you have paused, taken over or stopped the
+run): the debugger never stays attached to a page Blowhorn does not act on. If the Blowhorn app's run
 stops without ending cleanly (it crashed or was stopped), the app's helper
-ends the attachment for it, so the bar does not wait for the next run. Closing it, opening
-developer tools on Blowhorn's tab, or closing that tab takes the debugger away:
-for the rest of that run every click, key press or quiet screenshot that needs
-it fails as `input_revoked`, and the error names which of the three happened.
-Run it again and leave the tab and the bar alone.
+ends the attachment for it, so the bar does not wait for the next run.
+
+If you press Cancel on the bar while a run is working, the run pauses and the
+Blowhorn side panel asks "Keep Blowhorn working?". **Keep working** goes on
+where the run was, and the bar comes back with its next step; **Stop** stops
+the run, as **Stop** in the side panel does. Until you answer, the run waits,
+however long that takes. The panel shows on every tab of that window while it
+asks, the Blowhorn tab included. If the side panel is closed, the Blowhorn
+button shows **!**; click it to open the panel and answer. A click or key press that was
+under way when you pressed Cancel is done again after **Keep working** only
+if none of it had reached the page; if some of it may have, Blowhorn does not
+repeat it and the run reports `input_paused`, so check the page. Pausing a run
+or taking it over in the side panel lets the debugger go as soon as the click
+or key press it is on has finished (at most about a second and a half later),
+so the bar leaves within a few seconds, and the run takes it again when you
+resume or give it back. What Blowhorn had already seen of the page's network
+traffic (such as the answer to a post) is kept, and it watches again from when
+you resume; it sees nothing while the run is paused.
+Opening developer tools on Blowhorn's tab, or closing that tab, takes the
+debugger away: for the rest of that run every click, key press or quiet
+screenshot that needs it fails as `input_revoked`, and the error names which
+happened. Run it again and leave the tab alone.
 
 ## `blowhorn chrome extension-mode`
 
@@ -929,7 +1010,12 @@ It reads only this allowlist, and nothing else in Chrome's directory:
 
 - `Local State` and each profile's `Preferences`: the profile's
   directory, display name and Google account identity fields (`name`,
-  `user_name`, `gaia_name`) - no other `account_info` field.
+  `user_name`, `gaia_name`) - no other `account_info` field. From
+  `Local State` alone it also reads which avatar Chrome shows
+  (`use_gaia_picture`, `is_using_default_avatar`,
+  `gaia_picture_file_name`) and the address Chrome downloaded the
+  Google account photo from (`last_downloaded_gaia_picture_url_with_size`);
+  it never opens the photo file itself.
 - Each profile's `Login Data` (read-only): the saved-login **username**
   for an allowlist of hosts only - LinkedIn, X, Reddit, Hacker News,
   GitHub, Bluesky and Slack. Never the password column, never form data.
@@ -942,12 +1028,33 @@ It reads only this allowlist, and nothing else in Chrome's directory:
   `expires_utc` **timestamp** of the session cookie, reported per
   platform as `session_expires_at` (ISO-8601 UTC, `null` when the
   cookie is a session cookie with no expiry, or when the platform has
-  no session cookie in the allowlist - Bluesky and Hacker News).
+  no session cookie in the allowlist - Hacker News, and Bluesky, whose
+  expiry comes from its stored sign-in below).
   The timestamp is metadata, never a cookie value: GitHub's expiry
   comes from `user_session`, not from `dotcom_user`.
+- Each profile's `Local Storage`: one entry only, the `BSKY_STORAGE`
+  value bsky.app keeps there, because bsky.app keeps its sign-in in
+  the browser's storage rather than in a cookie. From it discovery keeps
+  the account bsky.app is signed in as (Bluesky's `username`), whether
+  that sign-in is good (`signed_in`), when it ends
+  (`session_expires_at`; a sign-in past that time counts as signed out,
+  as bsky.app shows it), whether it was made with the account's own
+  password or with an app password (`session_kind`), and the handles of
+  any other Bluesky accounts signed in there (`other_handles`). The
+  sign-in's tokens are in that entry: discovery reads them only as far
+  as their expiry and scope, never prints, logs, stores or returns
+  them, and puts no token in `--json`. The storage files are copied
+  into memory and read there: Chrome's lock on them is never taken and
+  nothing in the folder is written.
 
-No history, no LevelDB, no other profile file. A database Chrome has
-locked or that does not parse reads as "not found", never as an error.
+No history, no other storage entry, no other profile file. A database
+Chrome has locked or that does not parse reads as "not found", never as
+an error. A locked SQLite database is waited on for one second at
+most. The Local Storage files are never locked and never waited on:
+they are copied into memory, and if the storage changes while it is
+copied it is read once more, then reads as "not found". Profiles are read a
+few at a time, so a computer with many Chrome profiles does not wait
+on each in turn.
 
 The text form prints one activity per profile: its identity, its mapping, and
 one line per platform (`username`, `signed in`, or `-`). With `--json`
@@ -958,12 +1065,29 @@ only), `several` (with the candidates), `none` (with the refusal's
 sentence) or `no-email` - plus `proposed_slug` and `slug_state` (`free`,
 `own`, `taken`, `invalid`) for the profile a confirm would create,
 and `mapped_to` and `mapped_platforms`, the profile the Chrome profile
-is mapped to and the platforms that mapping is chosen for. On a mapped
+is mapped to and the platforms that mapping is chosen for. When Chrome
+shows the Google account photo as the profile's avatar, the profile
+carries `avatar_url`, that photo's `https` address on
+`googleusercontent.com` (any other address is dropped); a profile that
+shows one of Chrome's own pictures, or has no photo, has no
+`avatar_url`, and the desktop shows its initial instead. On a mapped
 Chrome profile, GitHub carries `token_saved` and Bluesky carries
 `app_password_saved`: whether that Blowhorn profile already stores what
 a run needs there (a token; a handle with its app password) for the
 account Chrome shows, the same handle or login in any case. Neither
-secret is ever included. The document's `mappings` lists every mapping on this computer, each with
+secret is ever included. Bluesky's cell always carries `session_kind`
+and `other_handles`:
+
+| `session_kind` | Meaning |
+| --- | --- |
+| `full` | bsky.app is signed in with the account's own password. |
+| `app_password` | bsky.app is signed in with an app password. |
+| `unknown` | bsky.app's stored sign-in could not be read, or its account is deactivated, suspended or taken down; `signed_in` is then `false`. |
+| `null` | No Bluesky account is signed in to bsky.app in this Chrome profile, or its sign-in has expired; `signed_in` is then `false`, and for an expired sign-in `session_expires_at` says when it ended. |
+
+`other_handles` lists the other Bluesky accounts bsky.app holds signed
+in there, besides the one in `username`; it is reported only, and
+nothing is done with them. The document's `mappings` lists every mapping on this computer, each with
 its `profile`, `directory`, `platforms`, `identity` and `detail` (the
 sentence a run through it would be refused with, or `null`), including
 one whose Chrome profile is gone (`identity` `missing`): `profiles`
@@ -994,8 +1118,12 @@ picks this Chrome profile for:
 `--json` lists what was recorded in `accounts` (`profile`, `platform`,
 `outcome` - `created`, `reconnected`, `disconnected`, `unchanged` or
 `none` - and the `account`), and names each refusal in `account_errors`.
-`--local` and `--dry-run` record nothing. The desktop app's Discover
-runs this survey, which is how Home's Connect an account step and every
+`--local` and `--dry-run` record nothing. Without `--local`, `--json`
+also lists your organization's Blowhorn profile names (`profile_names`)
+and its members (`members`: `id`, `name`, `email`), the same lists
+`blowhorn profile list` and `blowhorn org members` give. The desktop
+app's setup shows a `--dry-run` survey first, then runs this one to
+record the sign-ins. The desktop app's Discover runs this survey, which is how Home's Connect an account step and every
 other computer learn the account is connected. `blowhorn profile status
 --check-sessions` records its LinkedIn, X and Reddit verdicts the same
 way.

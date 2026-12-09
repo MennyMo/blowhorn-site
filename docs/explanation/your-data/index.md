@@ -15,7 +15,13 @@ and your browser sessions.
 Browser sessions, meaning the cookies your browser keeps for LinkedIn, X,
 Reddit and Hacker News, live in your Chrome profiles, where you made
 them; Blowhorn reads them there and copies none of them elsewhere, with
-one exception: a Slack workspace session you capture is kept in your account, below. Every
+one exception: a Slack workspace session you capture is kept in your account, below.
+bsky.app keeps its sign-in in Chrome's storage instead of a cookie. When
+Blowhorn looks for your accounts in a Chrome profile, it reads that one
+stored sign-in in memory and keeps only who is signed in, whether the
+sign-in is good, when it ends, and whether it was made with your own
+password or an app password. The sign-in's tokens are never written,
+logged, shown, or sent to your account. Every
 password, token and app password a run signs in with is a credential in
 your account, never a file on your computer. Every action
 Blowhorn takes runs on one of your computers; Blowhorn never signs in or
@@ -33,7 +39,11 @@ the same queue, and the computers coordinate through it, so the same post
 isn't sent from two of them, and your analytics cover every computer. Your account holds platform credentials too: GitHub tokens, Hacker News
 passwords, and Slack tokens and captured sessions. For profiles set up
 before October 2026, it also holds the LinkedIn, X, Reddit and Bluesky
-passwords copied in when those profiles moved to your account. It records
+passwords copied in when those profiles moved to your account. A Bluesky app password
+that Blowhorn makes for you can read and send direct messages as well as post; it is kept
+only in the profile's Bluesky credential, and turning Bluesky off does not delete it on
+Bluesky (delete it in bsky.app, Settings, Privacy and security, App passwords). To make it,
+Blowhorn reads your bsky.app sign-in in memory for a moment and never keeps it. It records
 which Google Chrome profile each Blowhorn profile uses on each computer: the computer's
 name, the Chrome profile's folder and display name, and the Google
 account signed in to that Chrome profile. A computer that isn't signed in to your account runs nothing.

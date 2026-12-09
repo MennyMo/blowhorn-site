@@ -4,5 +4,5 @@
 > Your signup for Blowhorn notifications is saved.
 
 
-When the feature ships, one email goes to the address you gave. Every email carries an unsubscribe link.
+We will email the address you gave. Newsletter and Windows signups get a confirmation, and a waitlist signup gets an email when the feature ships. Every email carries an unsubscribe link.
 

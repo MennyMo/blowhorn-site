@@ -10,7 +10,7 @@
 
 ## What Blowhorn does instead
 
-- **A sound wave from your team.** Schedule one post and every profile you add amplifies it at the moment you pick, each posting as itself.
+- **A sound wave from your team.** Schedule one post and every profile you add amplifies it at the moment you pick, each posting as itself. On YouTube, teammates can like the launch video from their own profiles in a run you start.
 - **Teammates bring their own profiles.** Teammates and supporters add their own profiles to your account today. Team invites: Coming soon.
 - **Sent once, from one computer.** Coordinated so the same post isn't sent from two computers, however many your team runs.
 - **One pause for the whole wave.** Pause one action, one computer or every computer at once. Resume, and due times carry forward.

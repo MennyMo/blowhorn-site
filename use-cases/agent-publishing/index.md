@@ -1,6 +1,6 @@
 # Your agent drafts. You approve. Nothing posts itself.
 
-> Hand your coding agent the Blowhorn CLI and it drafts, dry-runs and schedules posts for you. Every action is scripted, every write is a dry run until you confirm, and only posts you approve go out.
+> Hand your coding agent the Blowhorn CLI and it drafts, dry-runs and schedules posts for you, YouTube uploads included. Every action is scripted, every write is a dry run until you confirm, and only posts you approve go out.
 
 ## Sound familiar?
 

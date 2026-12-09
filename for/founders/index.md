@@ -1,6 +1,6 @@
 # You're the company's voice. Keep its keys.
 
-> Every launch, across your personal, company and project profiles, from one queue on computers you own. Blowhorn does the typing and clicking in your own browser, so nobody else holds the sign-ins that are your company.
+> Every launch, across your personal, company and project profiles, from one queue on computers you own. Upload the launch video to YouTube, queue the announcement everywhere else, and Blowhorn does the typing and clicking in your own browser, so nobody else holds the sign-ins that are your company.
 
 ## Sound familiar?
 

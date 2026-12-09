@@ -26,7 +26,7 @@
 - **Review events**: What posted, when, and what needs a look.
 - **Browse content items**: Find drafts and past posts without opening the app.
 - **Check schedules**: Ask what's going out this week and when.
-- **Queue a draft**: Ask it to draft a post. It lands unapproved until you approve it in the app.
+- **Queue a draft**: Ask it to draft a post. It stays a draft until it is marked ready, and Grok Bot cannot approve it.
 
 ## What Grok Bot can do on each platform
 

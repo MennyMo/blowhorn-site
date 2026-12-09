@@ -1,6 +1,6 @@
 # The agent interface to Blowhorn
 
-Status: Version 0.2.0
+Status: On npm
 
 blowhorn-axi is a small command your AI agent runs to use Blowhorn for you. It speaks the agent's language, rehearses before it acts and always says what to do next.
 
@@ -16,7 +16,7 @@ profiles[2]{name,ready}:
 help[1]:
   Run `blowhorn-axi profile status --profile work`
 ```
-Needs Node.js 18 or later and the Blowhorn app. Run it once with npx, nothing to install first.
+Needs Node.js 20 or later and the Blowhorn app. Run it once with npx, nothing to install first.
 
 ## What makes it agent friendly
 

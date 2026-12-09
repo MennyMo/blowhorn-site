@@ -1,6 +1,6 @@
 # Many profiles. A real browser. No disguises.
 
-> Every brand, founder and project you speak for, from one menu bar. Each profile runs in its own real browser profile, signed in as itself.
+> Every brand, founder and project you speak for, from one menu bar, YouTube channels included. Each profile runs in its own real browser profile, signed in as itself.
 
 ## Sound familiar?
 

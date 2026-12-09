@@ -8,21 +8,41 @@ Connect an MCP client to Blowhorn's hosted MCP server at
 `https://mcp.blowhorn.ai`. `https://mcp.blowhorn.ai/mcp` still works for
 setups saved before December 2026, with its own metadata at
 `https://mcp.blowhorn.ai/.well-known/oauth-protected-resource/mcp`. The
-server is Streamable HTTP. At Cloud
-1.0.405 and later it serves 14 tools. Ten reads: `listContentItems`,
-`getContentItem`, `getEvents`, `getConnections`, `listSchedules`,
-`getScheduleById`, `getPlatformSessions`, `getMediaAssetQuota`,
-`listMediaAssets` and `getMediaAsset`. Four writes: `insertContentItem`,
-`updateContentItem`, `createMediaAsset` and `completeMediaAsset`. The
-writes need the `content:write` scope. `insertContentItem` and
-`updateContentItem` queue content for human approval and do not approve
-or publish: an insert lands `approved=false` with a pending approval
-request. Send an `Idempotency-Key` on insert, and
-`expectedFingerprint` from the latest read on update. A token without
-`content:write` is refused with `403 insufficient_scope`. The media
-writes upload an image or video through your Google Drive, as in
-[Upload images and video](#upload-images-and-video). The server serves
-tools only: no prompts, resources, or sampling. Where a tool needs an
+server is Streamable HTTP. Cloud
+1.0.415 serves 23 tools. Thirteen reads: `listContentItems`,
+`getContentItem`, `getEvents`, `getConnections`, `getPlatformSessions`,
+`listSchedules`, `getScheduleById`, `getMediaAssetQuota`,
+`listMediaAssets`, `getMediaAsset`, `getChromeProfileMappings`,
+`getOrgSchedulePause` and `getOrgScheduleStop`. Ten writes:
+`insertContentItem`, `updateContentItem`, `updateContentItemFields`,
+`retractContentItem`, `createMediaAsset`, `completeMediaAsset`,
+`createSchedule`, `updateSchedule`, `updateOrgSchedulePause` and
+`updateOrgScheduleStop`. Newer Cloud versions add more tools; `tools/list` shows the current set.
+The content and media writes need the `content:write` scope, the
+schedule writes `createSchedule` and `updateSchedule` need
+`schedule:write`, and `updateOrgSchedulePause` and
+`updateOrgScheduleStop` need `controls:write`.
+`insertContentItem`, `updateContentItem`, `updateContentItemFields` and
+`retractContentItem` add, change or withdraw content in your queue. An
+item the assistant writes stays a draft unless it marks the item ready
+(`data.approved` true). A ready item is not held for a person's
+approval, because approval before publishing is a plan entitlement no
+plan includes yet ([Pricing](https://blowhorn.ai/pricing)): your
+desktop app posts it on your own schedule. The assistant cannot
+approve. No hosted tool publishes, approves or runs anything. The
+schedule tools can create or change schedules and pause or stop an
+organization's scheduled work, but the desktop app still does the
+posting from your computer. Have the assistant show you a draft before
+it writes. An organization's daily cap on items created by AI apps
+answers `429` once reached. Send an `idempotencyKey` argument on
+`insertContentItem`, and `expectedFingerprint` from the latest read on
+update. A token without `content:write` is refused with
+`403 insufficient_scope`. The media writes upload an image or video
+through your Google Drive, as in
+[Upload images and video](#upload-images-and-video). The server also
+serves one resource, `cloud://account/context` (your account,
+organizations, selected organization, plan and desktop check-ins), and
+two prompts, `draft-posts` and `weekly-results`. Where a tool needs an
 organization, pass it as the `organizationId` argument.
 
 Sign in with OAuth when the client can. A client that supports MCP
@@ -254,12 +274,16 @@ Blowhorn's local server on your Mac. It connects to the hosted server
 at `https://mcp.blowhorn.ai`. No token or header is needed for the
 add step: you sign in with OAuth.
 
-The hosted server has the 14 tools named at the top of this page, so
+The hosted server has the 23 tools named at the top of this page, so
 your bot can read your queue, a post, your activity, your connections,
 where your social accounts are signed in and your schedules, can
-queue a draft for your approval, and can upload an image or video
-through your Google Drive. The writes need `content:write`. They
-do not approve or publish. To publish after you approve, use the
+add or change a post in your queue, can create or change schedules,
+and can upload an image or video through your Google Drive. The writes
+need `content:write`. They do not publish, approve or run anything. A
+post the bot writes without marking it ready stays a draft. If it
+marks the post ready and your plan has no approval step yet, your
+desktop app posts it on your own schedule; the bot cannot approve it.
+To publish right away instead, use the
 [CLI](/docs/how-to/publish/post-content/) or
 [blowhorn-axi](/docs/reference/cli/blowhorn-axi/) on the Mac where
 Blowhorn runs, or the desktop app's own process described in the
@@ -281,13 +305,19 @@ Blowhorn runs, or the desktop app's own process described in the
    > Which Blowhorn tools do you have? Then list my Blowhorn
    > connections.
 
-   The bot should list the 14 tools above and answer from
+   The bot should list the 23 tools above and answer from
    `getConnections`. Where a tool needs an organization, it is passed
    as the `organizationId` argument.
 
 If a client cannot finish OAuth, send a Blowhorn API token as
 `Authorization: Bearer <token>` instead. The steps are in
 [Get a Blowhorn API token](#get-a-blowhorn-api-token).
+
+To connect a second Blowhorn account, such as a demo account, without
+replacing an existing connector, add another custom MCP server under a
+different name, for example `blowhorn-demo`, at the same URL. If the
+connector dialog offers a header, send `Authorization: Bearer <token>`
+with an API token made while signed in to that account.
 
 If the bot reports `401 Unauthorized` when it connects, the OAuth
 sign-in did not finish, or a Bearer header is missing or malformed.
@@ -316,7 +346,7 @@ MCP.
 5. Save, then complete the Blowhorn OAuth sign-in.
 6. Pick the tools in an MCP Gateway.
 
-The tools are the 14 tools named at the top of this page.
+The tools are the 23 tools named at the top of this page.
 This is a connection in your Arcade account. Blowhorn is not listed in
 Arcade's public catalog.
 
@@ -343,8 +373,17 @@ to Google. Only the `gdrive` backend is served.
    `meshery_cloud-3881`; retry after the upload finishes.
 5. `insertContentItem` or `updateContentItem` with `mediaAssetIds` (at
    most 20 distinct ready assets).
-6. A human approves in the app. There is no hosted approve or post
-   tool.
+6. Your desktop app posts an item only when it is marked ready
+   (`data.approved` true) and not held for approval. No plan includes
+   approval before publishing yet, so an item left unmarked stays a
+   draft. There is no hosted approve or post tool.
+
+The posted item carries the asset, not any link in `image_url`,
+`video_url` or `gdrive_link`. Name one asset per item: a post takes one
+file. An item whose asset is not ready, has expired or does not suit
+the platform fails alone with a reason and stays queued; it is never
+posted as text alone
+([codes](/docs/reference/content-queue/#media-assets-on-a-post)).
 
 Limits, error codes (`meshery_cloud-3870` to `meshery_cloud-3882`) and
 the optional `connectionId` rules are in the
@@ -378,9 +417,15 @@ account's web page:
    new token appears in the list.
 4. In that token's row, click the **Download** icon. The download saves
    a file named `token_<id>.json`.
-5. Open the file. The value of its `"token"` field is the API token.
-   Give a client that value, and nothing else, where it asks for the
-   Bearer token; the client sends it as `Authorization: Bearer <token>`.
+5. Open the file. Its `"token"` field is not the API token itself: it
+   holds a base64-encoded JSON object. Decode it and take the
+   `access_token` value inside. For example,
+   `jq -r .token token_<id>.json | base64 -d | jq -r .access_token`
+   does it; base64 may be unpadded, so use a decoder that tolerates
+   missing padding, or add `=` signs to the end. Give a client the
+   `access_token` value, and nothing else, where it asks for the Bearer
+   token; the client sends it as `Authorization: Bearer <token>`. The
+   undecoded `"token"` value is refused with `401 invalid_token`.
 
 Make one token per client, so you can revoke one without breaking the
 others, and delete the downloaded file once the token is in the
@@ -444,8 +489,11 @@ ask for another:
 
 > What events do you see, and which connections are set up?
 
-A request to post, schedule, or change anything has no tool on this
-server. The assistant should say so.
+There is no hosted tool that posts or publishes; the desktop app posts
+on your own schedule. There are tools that queue, change or withdraw
+content items and that create, change, pause or stop schedules. The
+assistant should say which of those a request needs, and say so when it
+needs a post.
 
 ## Troubleshooting
 
@@ -461,7 +509,7 @@ server. The assistant should say so.
 - **A tool call returns 401 after the client connected.** The sign-in
   expired, or the token was revoked. Sign in again, or create a new
   token and update the header.
-- **The tool list is not the 14 tools.** The client is pointed
+- **The tool list is not the 23 tools.** The client is pointed
   at a different server. Set the URL to `https://mcp.blowhorn.ai`
   and remove any command that starts a local process.
 - **A browser shows a JSON error at `/mcp`.** That is expected. See

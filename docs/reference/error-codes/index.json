@@ -1,0 +1,1097 @@
+{
+  "schemaVersion": 2,
+  "errors": [
+    {
+      "code": "blowhorn-desktop-1000",
+      "numericCode": "1000",
+      "moniker": "ErrDutyReadTimedOut",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-desktop"
+      },
+      "severity": "warning",
+      "shortDescription": "Reading which computers are paused took too long.",
+      "longDescription": "The desktop asks the engine for the fleet's duty state and gives the read a bounded time. The read did not finish in time, so the current state is unknown. The last known state is shown with its age while Blowhorn retries in the background; this card appears only after repeated failures.",
+      "probableCauses": [
+        {
+          "id": "read-too-slow",
+          "description": "The engine answered too slowly, most often because an older engine builds the answer from a long run history instead of the dedicated duty read.",
+          "remediations": [
+            {
+              "id": "retry-read",
+              "description": "Try the read again now.",
+              "action": "duty.retry-read",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "update-app",
+              "description": "Update Blowhorn: current engines answer the duty read without touching run history.",
+              "action": "app.update",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "send-diagnostics",
+              "description": "Send diagnostics to Blowhorn support so the failure is on record.",
+              "action": "support.contact",
+              "actionPolicy": "requiresApproval"
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-desktop-1000/"
+    },
+    {
+      "code": "blowhorn-desktop-1001",
+      "numericCode": "1001",
+      "moniker": "ErrServiceUnreachableAfterUpgrade",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-desktop"
+      },
+      "severity": "error",
+      "shortDescription": "The Blowhorn service cannot be reached after the update.",
+      "longDescription": "The app updated, and the service that does the work has not answered since. During the update window the app shows Finishing update and no error; this state means that window has passed and the service still does not answer.",
+      "probableCauses": [
+        {
+          "id": "service-still-starting",
+          "description": "The service is still finishing its first start on the new version.",
+          "remediations": [
+            {
+              "id": "wait-for-service",
+              "description": "Wait a moment: the app finishes the update and reconnects on its own."
+            }
+          ]
+        },
+        {
+          "id": "registration-stale",
+          "description": "The service registration points at the build from before the update, so the new app and the running service never meet.",
+          "remediations": [
+            {
+              "id": "re-register-service",
+              "description": "Re-register the service with the updated app.",
+              "action": "service.register",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "restart-service",
+              "description": "Restart the Blowhorn service.",
+              "action": "service.restart",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "send-diagnostics",
+              "description": "Send diagnostics to Blowhorn support so the failure is on record.",
+              "action": "support.contact",
+              "actionPolicy": "requiresApproval"
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-desktop-1001/"
+    },
+    {
+      "code": "blowhorn-desktop-1002",
+      "numericCode": "1002",
+      "moniker": "ErrServiceRegistrationStale",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-desktop"
+      },
+      "severity": "warning",
+      "shortDescription": "The service registration belongs to an older Blowhorn build.",
+      "longDescription": "The registration that starts the Blowhorn service still names the build from before the update, so the service that runs is not the one the updated app expects.",
+      "probableCauses": [
+        {
+          "id": "upgrade-left-old-registration",
+          "description": "The update installed a new build but the service registration was not refreshed.",
+          "remediations": [
+            {
+              "id": "re-register-service",
+              "description": "Re-register the service with the updated app.",
+              "action": "service.register",
+              "actionPolicy": "requiresApproval"
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-desktop-1002/"
+    },
+    {
+      "code": "blowhorn-desktop-1003",
+      "numericCode": "1003",
+      "moniker": "ErrNativeHostLauncherStale",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-desktop"
+      },
+      "severity": "warning",
+      "shortDescription": "The browser's native-host launcher points at an older Blowhorn build.",
+      "longDescription": "Google Chrome starts Blowhorn's native host through a launcher written at install time. The update put a new build in place but the launcher still names the old one, so the native host fails to start and the extension reports the app is too old.",
+      "probableCauses": [
+        {
+          "id": "launcher-not-refreshed",
+          "description": "The update did not refresh the native-host launcher the browser reads.",
+          "remediations": [
+            {
+              "id": "re-register-native-host",
+              "description": "Re-register the native host with the updated app.",
+              "action": "native-host.register",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "send-diagnostics",
+              "description": "Send diagnostics to Blowhorn support so the failure is on record.",
+              "action": "support.contact",
+              "actionPolicy": "requiresApproval"
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-desktop-1003/"
+    },
+    {
+      "code": "blowhorn-engine-1000",
+      "numericCode": "1000",
+      "moniker": "ErrChromeNotRunning",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "warning",
+      "shortDescription": "Google Chrome is installed but not running.",
+      "longDescription": "A run needs the Blowhorn extension, which talks through a bridge that exists only while Chrome runs with the extension loaded. Chrome was not running, so there was no bridge to connect to. Blowhorn opens Chrome on the run's mapped profile itself, and the run resumes when the extension reports in.",
+      "probableCauses": [
+        {
+          "id": "chrome-closed",
+          "description": "Chrome was quit, or it has not been opened since the computer started.",
+          "remediations": [
+            {
+              "id": "open-chrome",
+              "description": "Open Chrome on the activity's mapped profile. Blowhorn does this on its own and never closes Chrome.",
+              "action": "chrome.open-profile",
+              "actionPolicy": "automatic"
+            },
+            {
+              "id": "open-chrome-yourself",
+              "description": "Open Google Chrome yourself, then run the activity again."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1000/"
+    },
+    {
+      "code": "blowhorn-engine-1001",
+      "numericCode": "1001",
+      "moniker": "ErrChromeNotInstalled",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "error",
+      "shortDescription": "Google Chrome is not installed on this computer.",
+      "longDescription": "Blowhorn drives Google Chrome through the Blowhorn extension. Chrome was not found where this platform keeps it, so nothing was opened. Playwright's bundled Chromium is never used in its place.",
+      "probableCauses": [
+        {
+          "id": "chrome-missing",
+          "description": "Google Chrome is not installed, or it is installed somewhere Blowhorn does not look.",
+          "remediations": [
+            {
+              "id": "install-chrome",
+              "description": "Install Google Chrome from google.com/chrome, then run the activity again."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1001/"
+    },
+    {
+      "code": "blowhorn-engine-1002",
+      "numericCode": "1002",
+      "moniker": "ErrChromeLaunchFailed",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "error",
+      "shortDescription": "Google Chrome could not be opened for the run.",
+      "longDescription": "Blowhorn asked the system to open Chrome on the run's mapped profile, and Chrome did not open: the launch command could not start, or it exited with an error, or this session was refused a start it cannot make safely. Nothing was closed or restarted.",
+      "probableCauses": [
+        {
+          "id": "launch-command-failed",
+          "description": "The system could not start Google Chrome, or the launch exited with an error before the extension connected: on macOS the open command failed, on Linux Chrome itself exited with an error.",
+          "remediations": [
+            {
+              "id": "open-chrome-yourself",
+              "description": "Open Google Chrome on the mapped profile yourself, keep it open, then run the activity again."
+            }
+          ]
+        },
+        {
+          "id": "keychain-blind-session",
+          "description": "This session cannot reach your login keychain: it came in over SSH, it is a CI job, or nobody is signed in at this computer's desktop as you. Chrome would start without it and sign your profiles out, so Blowhorn refuses the start.",
+          "remediations": [
+            {
+              "id": "run-from-desktop",
+              "description": "Use Blowhorn from this computer's desktop session while you are signed in to your account there, then run the activity again."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1002/"
+    },
+    {
+      "code": "blowhorn-engine-1003",
+      "numericCode": "1003",
+      "moniker": "ErrChromeExitedDuringStartup",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "error",
+      "shortDescription": "Google Chrome quit before the Blowhorn extension connected.",
+      "longDescription": "Chrome was opened for the run, its launch ended cleanly, and no Chrome was running afterwards, so it quit before the extension's bridge came up. Blowhorn does not restart it, because a Chrome that quits during startup usually needs a person to look at it.",
+      "probableCauses": [
+        {
+          "id": "chrome-quit",
+          "description": "Chrome quit during startup: it was closed, by a person or by the system, before the Blowhorn extension connected.",
+          "remediations": [
+            {
+              "id": "keep-chrome-open",
+              "description": "Open Chrome on the mapped profile and keep it open, then run the activity again."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1003/"
+    },
+    {
+      "code": "blowhorn-engine-1004",
+      "numericCode": "1004",
+      "moniker": "ErrExtensionUnavailableInProfile",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "error",
+      "shortDescription": "The Blowhorn extension is turned off or removed in this Google Chrome profile.",
+      "longDescription": "Blowhorn runs through the Blowhorn extension in the Chrome profile the activity is mapped to. In that profile the extension is turned off or is no longer installed, so nothing was opened.",
+      "probableCauses": [
+        {
+          "id": "extension-disabled",
+          "description": "The Blowhorn extension is turned off in the mapped Chrome profile.",
+          "remediations": [
+            {
+              "id": "enable-extension",
+              "description": "Turn the Blowhorn extension on at chrome://extensions in that profile, then run the activity again."
+            },
+            {
+              "id": "open-extension-page",
+              "description": "Open the mapped Chrome profile's Blowhorn extension page so the extension can be added or turned on there.",
+              "action": "chrome.open-extension",
+              "actionPolicy": "requiresApproval"
+            }
+          ]
+        },
+        {
+          "id": "extension-removed",
+          "description": "The Blowhorn extension was removed from the mapped Chrome profile.",
+          "remediations": [
+            {
+              "id": "add-extension",
+              "description": "Add the Blowhorn extension back from the Chrome Web Store in that profile, then run the activity again."
+            },
+            {
+              "id": "open-extension-page",
+              "description": "Open the mapped Chrome profile's Blowhorn extension page so the extension can be added or turned on there.",
+              "action": "chrome.open-extension",
+              "actionPolicy": "requiresApproval"
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1004/"
+    },
+    {
+      "code": "blowhorn-engine-1005",
+      "numericCode": "1005",
+      "moniker": "ErrChromeReadyBackstop",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "error",
+      "shortDescription": "Google Chrome opened, but the Blowhorn extension did not connect in time.",
+      "longDescription": "The run waits for the native host to announce that its bridge is up, and that announcement is what resumes it. The last-resort limit of 90 seconds ended the wait without one. The limit is a safety net and never decides readiness.",
+      "probableCauses": [
+        {
+          "id": "chrome-hung",
+          "description": "Chrome opened but is hung, or it is blocked by a page or dialog that stops the extension from starting.",
+          "remediations": [
+            {
+              "id": "check-chrome",
+              "description": "Look at Chrome on the mapped profile, clear whatever blocks it, then run the activity again."
+            }
+          ]
+        },
+        {
+          "id": "install-offer-not-accepted",
+          "description": "Chrome offered to install or update the Blowhorn extension, and nobody accepted the offer.",
+          "remediations": [
+            {
+              "id": "accept-install-offer",
+              "description": "Accept the extension's install or update prompt in that profile, then run the activity again."
+            },
+            {
+              "id": "open-extension-page",
+              "description": "Open the mapped Chrome profile's Blowhorn extension page so the extension can be added or turned on there.",
+              "action": "chrome.open-extension",
+              "actionPolicy": "requiresApproval"
+            }
+          ]
+        },
+        {
+          "id": "older-native-host",
+          "description": "The native host is from an older Blowhorn, which does not announce when its bridge is up, so the run can only wait for the limit.",
+          "remediations": [
+            {
+              "id": "reload-extension",
+              "description": "Reload the Blowhorn extension in Google Chrome (open chrome://extensions), then run the activity again."
+            },
+            {
+              "id": "update-blowhorn",
+              "description": "Update Blowhorn, so its native host announces itself when the bridge is up."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1005/"
+    },
+    {
+      "code": "blowhorn-engine-1006",
+      "numericCode": "1006",
+      "moniker": "ErrBridgeReadyInvalid",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "error",
+      "shortDescription": "The native host sent a ready message that does not validate.",
+      "longDescription": "The native host announces its bridge with a BridgeReady frame. This frame did not match the checked-in schema, so the run does not trust it and stops rather than connecting to a bridge it cannot vouch for.",
+      "probableCauses": [
+        {
+          "id": "host-build-mismatch",
+          "description": "The native host and the engine come from different Blowhorn builds, so their frames disagree.",
+          "remediations": [
+            {
+              "id": "reload-extension",
+              "description": "Reload the Blowhorn extension in Google Chrome (open chrome://extensions), then run the activity again."
+            }
+          ]
+        },
+        {
+          "id": "frame-damaged",
+          "description": "The frame was cut short or damaged on its way to the engine.",
+          "remediations": [
+            {
+              "id": "run-again",
+              "description": "Run the activity again. If it keeps failing, reinstall Blowhorn."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1006/"
+    },
+    {
+      "code": "blowhorn-engine-1007",
+      "numericCode": "1007",
+      "moniker": "ErrServiceKeepsExiting",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "error",
+      "shortDescription": "Blowhorn's background service keeps exiting as soon as it starts.",
+      "longDescription": "macOS starts the background service again each time it exits, so it keeps restarting and never stays up long enough to look at the schedule. Nothing scheduled goes out from this computer until it stays running. The last lines the service wrote before it exited name the reason.",
+      "probableCauses": [
+        {
+          "id": "socket-path-too-long",
+          "description": "The path of the service's control connection is longer than macOS allows. Blowhorn 1.100.0 through 2.0.1 kept it inside your account's log folder, which is too deep.",
+          "remediations": [
+            {
+              "id": "update-blowhorn",
+              "description": "Update Blowhorn. Newer versions keep that path short, and the service starts on its own after the update.",
+              "action": "app.update",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "install-latest-yourself",
+              "description": "Install the latest Blowhorn over this one, then open it once."
+            }
+          ]
+        },
+        {
+          "id": "engine-not-recorded",
+          "description": "The service could not find the Blowhorn engine it runs: the app has not recorded it yet, or the app moved.",
+          "remediations": [
+            {
+              "id": "register-service",
+              "description": "Register the service again from This computer. Blowhorn records the engine the service runs, starts it, and reads its status back.",
+              "action": "service.register",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "open-blowhorn",
+              "description": "Open Blowhorn from your Applications folder. It records the engine each time it starts, and the service picks it up within a minute."
+            }
+          ]
+        },
+        {
+          "id": "another-service-running",
+          "description": "Another Blowhorn background service already runs for the same log folder, so this one exits.",
+          "remediations": [
+            {
+              "id": "quit-other-copies",
+              "description": "Quit any other copy of Blowhorn on this computer, such as a second install or a development build, then register the service again from this app."
+            },
+            {
+              "id": "register-service",
+              "description": "Register the service again from This computer. Blowhorn records the engine the service runs, starts it, and reads its status back.",
+              "action": "service.register",
+              "actionPolicy": "requiresApproval"
+            }
+          ]
+        },
+        {
+          "id": "engine-crashed",
+          "description": "The engine stopped with an unexpected error while the service was starting.",
+          "remediations": [
+            {
+              "id": "open-service-log",
+              "description": "Open the service log from This computer. Its last lines name the reason the service exited.",
+              "action": "service.open-log",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "contact-support",
+              "description": "Contact Blowhorn support from the app and include the last lines of the service log.",
+              "action": "support.contact",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "send-the-log",
+              "description": "If the log does not make the cause clear, send its last lines to Blowhorn support."
+            }
+          ]
+        },
+        {
+          "id": "unrecognized",
+          "description": "The service exited for a reason Blowhorn does not recognize yet.",
+          "remediations": [
+            {
+              "id": "open-service-log",
+              "description": "Open the service log from This computer. Its last lines name the reason the service exited.",
+              "action": "service.open-log",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "send-the-log",
+              "description": "If the log does not make the cause clear, send its last lines to Blowhorn support."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1007/"
+    },
+    {
+      "code": "blowhorn-engine-1008",
+      "numericCode": "1008",
+      "moniker": "ErrChromeOutdated",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "error",
+      "shortDescription": "Google Chrome is older than this Blowhorn supports.",
+      "longDescription": "Blowhorn drives Google Chrome through the Blowhorn extension, and this Blowhorn needs a Chrome at or above the version it was built for. The Chrome on this computer is older, so nothing was opened. Playwright's bundled Chromium is never used in its place.",
+      "probableCauses": [
+        {
+          "id": "chrome-outdated",
+          "description": "Google Chrome is installed, and its version is below the one this Blowhorn supports.",
+          "remediations": [
+            {
+              "id": "update-chrome",
+              "description": "Update Google Chrome to the version this Blowhorn supports or newer, then relaunch it."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1008/"
+    },
+    {
+      "code": "blowhorn-engine-1009",
+      "numericCode": "1009",
+      "moniker": "ErrChromeNeverOpened",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "warning",
+      "shortDescription": "Google Chrome is installed but has never been opened.",
+      "longDescription": "Chrome writes its local state the first time it opens. That file is missing, so Chrome has not set itself up on this computer yet and Blowhorn cannot read its profiles. Nothing was opened.",
+      "probableCauses": [
+        {
+          "id": "chrome-never-opened",
+          "description": "Google Chrome is installed, and it has not been opened, so it has not written its local state.",
+          "remediations": [
+            {
+              "id": "open-chrome-once",
+              "description": "Open Google Chrome once so it can set itself up, then come back to Blowhorn."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1009/"
+    },
+    {
+      "code": "blowhorn-engine-1010",
+      "numericCode": "1010",
+      "moniker": "ErrExtensionOutdated",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "error",
+      "shortDescription": "The Blowhorn extension in this Google Chrome profile is older than this Blowhorn supports.",
+      "longDescription": "Blowhorn runs through the Blowhorn extension in the Chrome profile the activity is mapped to. The extension in that profile is an older version than this Blowhorn accepts, so nothing was opened.",
+      "probableCauses": [
+        {
+          "id": "extension-outdated",
+          "description": "The Blowhorn extension is installed in the mapped Chrome profile, and its version is below the one this Blowhorn accepts.",
+          "remediations": [
+            {
+              "id": "update-extension",
+              "description": "Update the Blowhorn extension from the Chrome Web Store in that profile, then run the activity again."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1010/"
+    },
+    {
+      "code": "blowhorn-engine-1011",
+      "numericCode": "1011",
+      "moniker": "ErrChromeProfileNotChosen",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "error",
+      "shortDescription": "This person isn't set up to use a Google Chrome profile on this computer yet.",
+      "longDescription": "Blowhorn opens a site in the Chrome profile it has mapped to the person on this computer. None is mapped, so nothing was opened. When several are mapped and none is chosen for the site, the answer is blowhorn-engine-1018.",
+      "probableCauses": [
+        {
+          "id": "no-profile-mapped",
+          "description": "No Chrome profile is mapped to this person on this computer.",
+          "remediations": [
+            {
+              "id": "choose-chrome-profile",
+              "description": "Choose a Chrome profile for this person from the Browser tab of their profile window.",
+              "action": "chrome.choose-profile",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "pick-in-profile-window",
+              "description": "Open the person's profile window in Blowhorn, go to its Browser tab and choose a Chrome profile there."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1011/"
+    },
+    {
+      "code": "blowhorn-engine-1012",
+      "numericCode": "1012",
+      "moniker": "ErrChromeProfileMissing",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "error",
+      "shortDescription": "The Google Chrome profile this person used is no longer in Chrome.",
+      "longDescription": "The Chrome profile mapped to this person on this computer is not in Chrome's profile list any more, so nothing was opened.",
+      "probableCauses": [
+        {
+          "id": "profile-removed-from-chrome",
+          "description": "The Chrome profile was removed or renamed in Chrome.",
+          "remediations": [
+            {
+              "id": "choose-chrome-profile",
+              "description": "Choose a Chrome profile for this person from the Browser tab of their profile window.",
+              "action": "chrome.choose-profile",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "pick-in-profile-window",
+              "description": "Open the person's profile window in Blowhorn, go to its Browser tab and choose a Chrome profile there."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1012/"
+    },
+    {
+      "code": "blowhorn-engine-1013",
+      "numericCode": "1013",
+      "moniker": "ErrChromeProfileChanged",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "error",
+      "shortDescription": "The Google Chrome profile this person uses has changed.",
+      "longDescription": "The name or the signed-in account of the Chrome profile mapped to this person is not the one Blowhorn saw when it was mapped, so nothing was opened until a person confirms it.",
+      "probableCauses": [
+        {
+          "id": "profile-identity-changed",
+          "description": "The Chrome profile's name or signed-in account changed after it was mapped.",
+          "remediations": [
+            {
+              "id": "choose-chrome-profile",
+              "description": "Choose a Chrome profile for this person from the Browser tab of their profile window.",
+              "action": "chrome.choose-profile",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "pick-in-profile-window",
+              "description": "Open the person's profile window in Blowhorn, go to its Browser tab and choose a Chrome profile there."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1013/"
+    },
+    {
+      "code": "blowhorn-engine-1014",
+      "numericCode": "1014",
+      "moniker": "ErrChromeProfileUnreadable",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "error",
+      "shortDescription": "Blowhorn can't read Google Chrome's list of profiles.",
+      "longDescription": "Blowhorn checks that the mapped Chrome profile is still the one it was mapped to before it opens anything. Chrome's profile list could not be read, so the check could not be made and nothing was opened.",
+      "probableCauses": [
+        {
+          "id": "chrome-profile-list-unreadable",
+          "description": "Chrome's local state file is missing, unreadable or not what Blowhorn expects.",
+          "remediations": [
+            {
+              "id": "open-chrome-then-retry",
+              "description": "Open Google Chrome once, close it, then try again."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1014/"
+    },
+    {
+      "code": "blowhorn-engine-1015",
+      "numericCode": "1015",
+      "moniker": "ErrSignedOut",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "error",
+      "shortDescription": "You're signed out of Blowhorn.",
+      "longDescription": "Blowhorn keeps your content, schedule and profiles in your Blowhorn account. This computer is not signed in to it, so nothing could be read or written.",
+      "probableCauses": [
+        {
+          "id": "not-signed-in",
+          "description": "This computer has no Blowhorn sign-in, or the sign-in ended.",
+          "remediations": [
+            {
+              "id": "sign-in",
+              "description": "Sign in to Blowhorn from the app.",
+              "action": "auth.sign-in",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "open-blowhorn-and-sign-in",
+              "description": "Open Blowhorn and sign in to your account."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1015/"
+    },
+    {
+      "code": "blowhorn-engine-1016",
+      "numericCode": "1016",
+      "moniker": "ErrStoreUnreachable",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "error",
+      "shortDescription": "Blowhorn can't reach its store right now.",
+      "longDescription": "Blowhorn keeps your content, schedule and profiles in your Blowhorn account over the network. The account did not answer, so nothing could be read or written.",
+      "probableCauses": [
+        {
+          "id": "store-not-answering",
+          "description": "This computer is offline, or your Blowhorn account is not answering.",
+          "remediations": [
+            {
+              "id": "retry",
+              "description": "Try again.",
+              "action": "store.retry",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "check-network",
+              "description": "Check the network connection, then try again."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1016/"
+    },
+    {
+      "code": "blowhorn-engine-1017",
+      "numericCode": "1017",
+      "moniker": "ErrExtensionUnreachable",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "error",
+      "shortDescription": "Blowhorn can't reach its Google Chrome extension.",
+      "longDescription": "Blowhorn runs through the Blowhorn extension in the Chrome profile an activity is mapped to. The extension did not answer, so nothing was done.",
+      "probableCauses": [
+        {
+          "id": "extension-not-connected",
+          "description": "Chrome is closed, or the Blowhorn extension is not installed or turned on in the mapped Chrome profile.",
+          "remediations": [
+            {
+              "id": "open-chrome-and-extension",
+              "description": "Open the mapped Chrome profile and its extension page so the Blowhorn extension can be installed or turned on.",
+              "action": "chrome.open-extension",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "turn-on-extension",
+              "description": "Open Chrome, make sure the Blowhorn extension is installed and turned on in that profile, then try again."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1017/"
+    },
+    {
+      "code": "blowhorn-engine-1018",
+      "numericCode": "1018",
+      "moniker": "ErrChromeProfileAmbiguous",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "error",
+      "shortDescription": "Choose which Google Chrome profile this person uses for this site.",
+      "longDescription": "Several Chrome profiles are mapped to this person on this computer, and none is chosen for this site (or more than one is), so Blowhorn does not know which one to open and nothing was opened.",
+      "probableCauses": [
+        {
+          "id": "several-profiles-none-chosen",
+          "description": "Several Chrome profiles are mapped to this person on this computer and none is chosen for this site, or more than one is.",
+          "remediations": [
+            {
+              "id": "choose-chrome-profile",
+              "description": "Choose a Chrome profile for this person from the Browser tab of their profile window.",
+              "action": "chrome.choose-profile",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "pick-in-profile-window",
+              "description": "Open the person's profile window in Blowhorn, go to its Browser tab and choose a Chrome profile there."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1018/"
+    },
+    {
+      "code": "blowhorn-engine-1019",
+      "numericCode": "1019",
+      "moniker": "ErrCredentialRejected",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "error",
+      "shortDescription": "This sign-in was not accepted.",
+      "longDescription": "Blowhorn checked the app password or token without storing it. The platform refused it, so it cannot be used yet.",
+      "probableCauses": [
+        {
+          "id": "secret-refused",
+          "description": "The app password or token is wrong, expired, or is the account password instead of an app password.",
+          "remediations": [
+            {
+              "id": "retry-secret",
+              "description": "Try the check again with a current app password or token.",
+              "action": "credential.retry",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "check-secret",
+              "description": "Check the app password or token and try again."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1019/"
+    },
+    {
+      "code": "blowhorn-engine-1020",
+      "numericCode": "1020",
+      "moniker": "ErrCredentialWrongAccount",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "error",
+      "shortDescription": "This sign-in is for a different account.",
+      "longDescription": "Blowhorn checked the app password or token without storing it. The platform accepted it, but it signs in as a different account than the one that was expected.",
+      "probableCauses": [
+        {
+          "id": "different-account",
+          "description": "The secret belongs to a different account than the one already on this row.",
+          "remediations": [
+            {
+              "id": "use-observed",
+              "description": "Use the account this secret signs in as.",
+              "action": "credential.use-observed",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "try-other-secret",
+              "description": "Use the account this secret signs in as, or try a different secret."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1020/"
+    },
+    {
+      "code": "blowhorn-engine-1021",
+      "numericCode": "1021",
+      "moniker": "ErrCredentialUnreachable",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "error",
+      "shortDescription": "The platform could not be reached.",
+      "longDescription": "Blowhorn checked the app password or token without storing it. The platform did not answer, so nothing about the secret is known yet.",
+      "probableCauses": [
+        {
+          "id": "platform-not-answering",
+          "description": "This computer is offline, the platform is not answering, or the platform asked us to wait.",
+          "remediations": [
+            {
+              "id": "retry-check",
+              "description": "Try the check again in a moment.",
+              "action": "credential.retry",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "check-network",
+              "description": "Check the network connection, then try again in a moment."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1021/"
+    },
+    {
+      "code": "blowhorn-engine-1022",
+      "numericCode": "1022",
+      "moniker": "ErrCredentialRequired",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "error",
+      "shortDescription": "This account needs a checked app password or token before it can be turned on.",
+      "longDescription": "A Google Chrome profile was confirmed with Bluesky or GitHub turned on, but no app password or token came with it and the Blowhorn profile has none stored for that account (a stored one for another handle or login does not count). Nothing was written for that Chrome profile, so a handle alone is never kept as a connected account.",
+      "probableCauses": [
+        {
+          "id": "secret-missing",
+          "description": "Bluesky was turned on without an app password, or GitHub without a token.",
+          "remediations": [
+            {
+              "id": "add-secret",
+              "description": "Check the app password or token first, or turn the platform off."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1022/"
+    },
+    {
+      "code": "blowhorn-engine-1023",
+      "numericCode": "1023",
+      "moniker": "ErrUnsendableApiBase",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "error",
+      "shortDescription": "Blowhorn won't send your sign-in to that address.",
+      "longDescription": "The address Blowhorn was told to use for your account is not one your sign-in may be sent to: it is not a web address, names no computer, or is plain http to another computer. Nothing was sent.",
+      "probableCauses": [
+        {
+          "id": "unsendable-api-base",
+          "description": "BLOWHORN_CLOUD_API_BASE, or api_base in cloud.yaml, is not an https:// address (or http:// to this computer).",
+          "remediations": [
+            {
+              "id": "fix-the-api-base",
+              "description": "Set BLOWHORN_CLOUD_API_BASE, or api_base in cloud.yaml, to an https:// address, or remove it to use Blowhorn's own."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1023/"
+    },
+    {
+      "code": "blowhorn-engine-1024",
+      "numericCode": "1024",
+      "moniker": "ErrDutyReadFailed",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "warning",
+      "shortDescription": "Which computers are paused could not be read.",
+      "longDescription": "The fleet card and the tray read the fleet's duty state - which computers and schedules are paused - with a dedicated read that never touches run history. That read failed, so the current state is unknown. The last known state is shown with its age while Blowhorn retries in the background.",
+      "probableCauses": [
+        {
+          "id": "store-unreachable",
+          "description": "The Blowhorn service or the account store did not answer, or answered with an error.",
+          "remediations": [
+            {
+              "id": "retry-read",
+              "description": "Try the read again now.",
+              "action": "duty.retry-read",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "restart-service",
+              "description": "Restart the Blowhorn service, then try the read again.",
+              "action": "service.restart",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "send-diagnostics",
+              "description": "Send diagnostics to Blowhorn support so the failure is on record.",
+              "action": "support.contact",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "reopen-app",
+              "description": "Quit Blowhorn and open it again, then try the read once more."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1024/"
+    },
+    {
+      "code": "blowhorn-engine-1025",
+      "numericCode": "1025",
+      "moniker": "ErrRunHistoryUnreadable",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "warning",
+      "shortDescription": "The run-history ledger could not be read.",
+      "longDescription": "The risk gate reads recent run history before a schedule runs. That read failed. An unreadable ledger is never treated as an empty history: a new profile's warm-up hold cannot come from a read failure, so a schedule is neither held nor freed on the strength of history that was never read.",
+      "probableCauses": [
+        {
+          "id": "ledger-unreadable",
+          "description": "The local ledger file or the events read behind it failed, or returned something unreadable.",
+          "remediations": [
+            {
+              "id": "retry-read",
+              "description": "Try the read again now.",
+              "action": "history.retry-read",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "send-diagnostics",
+              "description": "Send diagnostics to Blowhorn support so the failure is on record.",
+              "action": "support.contact",
+              "actionPolicy": "requiresApproval"
+            },
+            {
+              "id": "reopen-app",
+              "description": "Quit Blowhorn and open it again, then run the read once more."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1025/"
+    },
+    {
+      "code": "blowhorn-engine-1026",
+      "numericCode": "1026",
+      "moniker": "ErrRunHistoryTruncated",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "informational",
+      "shortDescription": "Run history is longer than the window Blowhorn reads, so the oldest runs were not read.",
+      "longDescription": "The risk gate reads run history newest first inside a bounded window. This history is longer than the window, so the gate read the newest runs and stopped. Scheduling decisions use what was read and say the history was truncated; the unread tail is never treated as absent.",
+      "probableCauses": [
+        {
+          "id": "history-exceeds-window",
+          "description": "The account's run history is longer than the bounded window the risk gate reads.",
+          "remediations": [
+            {
+              "id": "no-action-needed",
+              "description": "Nothing to fix: the newest runs were read and scheduling goes on. Ask Blowhorn support if you need decisions based on older runs."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1026/"
+    },
+    {
+      "code": "blowhorn-engine-1027",
+      "numericCode": "1027",
+      "moniker": "ErrCredentialNoDirectMessages",
+      "component": {
+        "type": "blowhorn",
+        "name": "blowhorn-engine"
+      },
+      "severity": "error",
+      "shortDescription": "This Bluesky app password can't reach direct messages.",
+      "longDescription": "Blowhorn checked the Bluesky app password without storing it. Bluesky accepted it for the expected account but refused to read the account's direct messages with it, so it was made without direct message access. Blowhorn sends direct messages as the account, so it only uses an app password that can reach them.",
+      "probableCauses": [
+        {
+          "id": "app-password-without-direct-messages",
+          "description": "The app password was made without \"Allow access to your direct messages\" turned on, as app passwords made before Blowhorn needed direct messages often were.",
+          "remediations": [
+            {
+              "id": "make-app-password-with-direct-messages",
+              "description": "Make a new app password on bsky.app with \"Allow access to your direct messages\" turned on, then paste it and check again."
+            }
+          ]
+        }
+      ],
+      "referenceUrl": "https://blowhorn.ai/docs/reference/error-codes/blowhorn-engine-1027/"
+    }
+  ]
+}

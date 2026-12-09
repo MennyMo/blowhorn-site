@@ -1,6 +1,6 @@
 # One post, every teammate, in the first hour.
 
-> Teammates and supporters add their own profiles to your account and join the wave, each posting as themselves. Schedule one post and every profile you add amplifies it at the moment you pick. No 100-seat minimum.
+> Teammates and supporters add their own profiles to your account and join the wave, each posting as themselves. Schedule one post and every profile you add amplifies it at the moment you pick, and on YouTube they can like the video in a run you start. No 100-seat minimum.
 
 ## Sound familiar?
 

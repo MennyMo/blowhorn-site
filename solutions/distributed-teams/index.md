@@ -1,6 +1,6 @@
 # One queue for your whole team. No proxies.
 
-> Teammates anywhere run Blowhorn on their own computers and work from one shared queue. Every post goes out over the poster's own internet connection, so there is no proxy to buy, run or explain.
+> Teammates anywhere run Blowhorn on their own computers and work from one shared queue, YouTube uploads included. Every post goes out over the poster's own internet connection, so there is no proxy to buy, run or explain.
 
 ## Sound familiar?
 

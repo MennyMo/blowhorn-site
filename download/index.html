@@ -16,14 +16,14 @@
     </script>
 
     <title>Download: Blowhorn</title>
-    <meta name="description" content="Download Blowhorn for Mac, add the Blowhorn extension to Google Chrome, and set up the Blowhorn command. One macOS disk image for Apple silicon and Intel.">
+    <meta name="description" content="Download Blowhorn for Mac, add its Google Chrome extension, and set up the Blowhorn CLI and blowhorn-axi. One macOS disk image for Apple silicon and Intel.">
     <link rel="canonical" href="https://blowhorn.ai/download/">
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF">
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1E2117">
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/assets/brand/logo/blowhorn-favicon-32.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/assets/brand/logo/blowhorn-apple-touch-icon-180.png">
-<link rel="stylesheet" href="/css/site.min.b9e06bfdc032dc8dbfcf0808eef772437189687ca774a53cc6b7cb96117795a8.css">
+<link rel="stylesheet" href="/css/site.min.849c81ffaf3920e6096735a4ff278e561a71b015813ff591e106e9f4aaf3e64a.css">
 
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -41,7 +41,7 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Blowhorn">
     <meta property="og:title" content="Download: Blowhorn">
-    <meta property="og:description" content="Download Blowhorn for Mac, add the Blowhorn extension to Google Chrome, and set up the Blowhorn command. One macOS disk image for Apple silicon and Intel.">
+    <meta property="og:description" content="Download Blowhorn for Mac, add its Google Chrome extension, and set up the Blowhorn CLI and blowhorn-axi. One macOS disk image for Apple silicon and Intel.">
     <meta property="og:url" content="https://blowhorn.ai/download/">
     <meta property="og:image" content="https://blowhorn.ai/assets/brand/marketing/blowhorn-og-1200x630.png">
     <meta property="og:image:type" content="image/png">
@@ -51,7 +51,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@blowhorn_ai">
     <meta name="twitter:title" content="Download: Blowhorn">
-    <meta name="twitter:description" content="Download Blowhorn for Mac, add the Blowhorn extension to Google Chrome, and set up the Blowhorn command. One macOS disk image for Apple silicon and Intel.">
+    <meta name="twitter:description" content="Download Blowhorn for Mac, add its Google Chrome extension, and set up the Blowhorn CLI and blowhorn-axi. One macOS disk image for Apple silicon and Intel.">
     <meta name="twitter:image" content="https://blowhorn.ai/assets/brand/marketing/blowhorn-og-1200x630.png">
     <meta name="twitter:image:alt" content="The Blowhorn logo: the Crowhorn icon beside the Blowhorn wordmark">
 
@@ -237,65 +237,102 @@
 
     <main id="main" class="page download-page">
       <div class="wrap">
-        <header class="section-head download-head">
+        <header class="download-hero section-head section-head-center">
           <p class="label">Download</p>
-          <h1 id="download-title" class="display-xl">Blowhorn for Mac</h1>
-          <p class="body-lg muted">One macOS disk image for Apple silicon and Intel, plus a Chrome extension, the Blowhorn command and a capture bookmarklet. Setup takes about a minute.</p>
+          <h1 id="download-title" class="display-xl">Download Blowhorn</h1>
+          <p class="body-lg muted">Get the app, then add the browser extension. Setup takes about a minute.</p>
         </header>
-        <div class="download-grid section-body">
-          <div id="download-status" class="download-card card-paper" data-repo="blowhorn-ai/blowhorn-site" data-asset="Blowhorn-mac.dmg" aria-live="polite">
-            <img class="download-icon" src="/assets/brand/logo/blowhorn-app-icon.svg" alt="" width="72" height="72">
-            <h2 class="h3">Blowhorn for Mac</h2>
-            <p>The Mac app runs your activities and installs the Blowhorn command.</p>
-            <p class="download-req caption">Requires macOS 13 or newer</p>
-            <p class="actions">
-              <a class="button button-secondary" href="/download/thanks/">Download</a>
-              <span class="caption muted">Blowhorn-2.19.3-mac-universal.dmg</span>
-            </p>
-            <p class="download-fallback caption muted">After you click Download, your download starts on the next page. If it doesn't, <a href="https://github.com/blowhorn-ai/blowhorn-site/releases/download/v2.19.3/Blowhorn-2.19.3-mac-universal.dmg">download Blowhorn Desktop manually</a>.</p>
-            <p class="meta caption"><span><a href="https://github.com/blowhorn-ai/blowhorn-site/releases/tag/v2.19.3">Release notes</a></span></p>
+
+        <section class="download-start glass" aria-labelledby="start-title">
+          <h2 id="start-title" class="visually-hidden">Get started</h2>
+          <ol class="download-steps">
+            <li class="download-step" data-os-switch>
+              <div class="download-step-os" data-os="mac">
+                <img class="download-step-icon" src="/assets/brand/logo/blowhorn-app-icon.svg" alt="" width="56" height="56">
+                <div class="download-step-copy">
+                  <p class="label">Step 1</p>
+                  <h3 class="h3">Blowhorn for Mac</h3>
+                  <ul class="download-facts caption"><li>Version 3.0.7</li><li data-release="mac-size" hidden></li><li>Apple silicon and Intel</li></ul>
+                  <p class="actions"><a class="button button-secondary" href="/download/thanks/"><svg class="button-glyph" aria-hidden="true" focusable="false"><use href="#glyph-download"></use></svg>Download</a></p>
+                  <p class="download-req caption">Requires macOS 13 or newer</p>
+                </div>
+              </div>
+              <div class="download-step-os" data-os="windows" hidden>
+                <img class="download-step-icon" src="/assets/brand/logo/blowhorn-app-icon.svg" alt="" width="56" height="56">
+                <div class="download-step-copy">
+                  <p class="label">Step 1</p>
+                  <h3 class="h3">Blowhorn for Windows <span class="download-badge">Preview</span></h3>
+                  <ul class="download-facts caption"><li>Version 3.0.7</li><li>139&nbsp;MB</li><li>64-bit</li></ul>
+                  <p class="actions"><a class="button button-secondary" href="https://github.com/blowhorn-ai/blowhorn-site/releases/download/v3.0.7/Blowhorn-3.0.7-x64-setup.exe"><svg class="button-glyph" aria-hidden="true" focusable="false"><use href="#glyph-download"></use></svg>Download</a></p>
+                  <p class="download-req caption">Requires 64-bit Windows 10 or 11&nbsp;&nbsp;·&nbsp; <a href="/docs/how-to/set-up/install-on-windows-preview/">Install guide</a></p>
+                </div>
+              </div>
+            </li>
+            <li class="download-step">
+              <img class="download-step-icon" src="/assets/platforms/google-chrome-logo.svg" alt="Google Chrome logo" width="56" height="56">
+              <div class="download-step-copy">
+                <p class="label">Step 2</p>
+                <h3 class="h3">The Blowhorn browser extension</h3>
+                <ul class="download-facts caption"><li>Posts from your own signed-in browser</li></ul>
+                <p class="actions"><a class="button button-primary" href="https://chromewebstore.google.com/detail/fcflpiagmpcfifgknledeknedfopnapf">Add to browser</a></p>
+                <p class="download-req caption">Requires Google Chrome 142 or newer&nbsp;&nbsp;·&nbsp; <a href="/docs/how-to/set-up/install-the-chrome-extension/">Install guide</a></p>
+              </div>
+            </li>
+          </ol>
+        </section>
+        <p class="download-elsewhere ui" data-os-switch>
+          <span data-os="mac">Not on a Mac? <a href="#platforms">See every platform</a></span>
+          <span data-os="windows" hidden>Not on Windows? <a href="#platforms">See every platform</a></span>
+        </p>
+
+        <section id="platforms" class="section download-section" aria-labelledby="platforms-title">
+          <div class="section-head">
+            <p class="label">Desktop app</p>
+            <h2 id="platforms-title" class="h2">Every platform</h2>
+            <p class="muted">The app runs your activities on your own computer. Every file comes with a checksum to verify it.</p>
           </div>
-          <div class="download-card card-field">
-            <img class="download-icon" src="/assets/platforms/google-chrome-logo.svg" alt="Google Chrome logo" width="72" height="72">
-            <h2 class="h3">The Blowhorn browser extension</h2>
-            <p>Blowhorn posts from your own signed-in browser through its extension. Add it to each browser profile you post from.</p>
-            <p class="download-req caption">Requires Google Chrome 142 or newer</p>
-            <p class="actions"><a class="button button-primary" href="https://chromewebstore.google.com/detail/fcflpiagmpcfifgknledeknedfopnapf">Add to browser</a></p>
-            <p class="meta caption"><a href="/docs/how-to/set-up/install-the-chrome-extension/">Install guide</a></p>
-          </div>
-          <div class="download-card card-plain">
-            <img class="download-icon" src="/assets/icons/blowhorn-terminal.svg" alt="Terminal prompt" width="72" height="72">
-            <h2 class="h3">The Blowhorn command</h2>
-            <p>The Mac app installs the Blowhorn command, so there is nothing else to download. Set it up from the install guide.</p>
-            <p class="actions"><a class="button button-secondary" href="/docs/how-to/set-up/install-the-app/#the-blowhorn-command">Set up the command</a></p>
-            <p class="meta caption"><a href="/docs/reference/cli/">CLI reference</a></p>
-          </div>
-          <div class="download-card card-dispatch">
-            <img class="download-icon" src="/assets/icons/blowhorn-bookmark.svg" alt="Bookmark" width="72" height="72">
-            <h2 class="h3">The Blowhorn bookmarklet</h2>
-            <p>Click it on any page to start a Blowhorn post from that page, its title and the text you selected.</p>
-            <p class="download-req caption">Requires the Blowhorn Mac app and Google Chrome</p>
-            <p class="actions">
-              <a class="button button-secondary" href="javascript:(function(w,d){var s=String((w.getSelection&amp;&amp;w.getSelection())||&#34;&#34;).slice(0,4000);var u=&#34;blowhorn://content/new?url=&#34;+encodeURIComponent(String(w.location.href).slice(0,2048))+&#34;&amp;title=&#34;+encodeURIComponent(String(d.title||&#34;&#34;).slice(0,300))+&#34;&amp;text=&#34;+encodeURIComponent(s);var left=false;function gone(){left=true}w.addEventListener(&#34;blur&#34;,gone);d.addEventListener(&#34;visibilitychange&#34;,gone);w.setTimeout(function(){w.removeEventListener(&#34;blur&#34;,gone);d.removeEventListener(&#34;visibilitychange&#34;,gone);if(left||d.visibilityState===&#34;hidden&#34;||(d.hasFocus&amp;&amp;!d.hasFocus()))return;var n=d.createElement(&#34;div&#34;);n.setAttribute(&#34;role&#34;,&#34;alert&#34;);n.textContent=&#34;Blowhorn did not open. Install or start the Blowhorn desktop app, then try the bookmarklet again.&#34;;n.style.cssText=&#34;position:fixed;top:16px;right:16px;z-index:2147483647;max-width:360px;padding:10px 14px;background:#111;color:#f5f5f5;font:13px/1.4 -apple-system,system-ui,sans-serif;border:1px solid #444;border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,.4);cursor:pointer&#34;;n.onclick=function(){n.parentNode&amp;&amp;n.parentNode.removeChild(n)};d.body.appendChild(n);w.setTimeout(function(){n.parentNode&amp;&amp;n.parentNode.removeChild(n)},8000);},2000);w.location.href=u;})(window,document)">Blowhorn: capture</a>
-              <span class="caption muted">Drag to your Google Chrome bookmarks bar</span>
-            </p>
-            <p class="meta caption"><a href="/docs/how-to/publish/manage-the-content-worksheet/#capture-a-page-from-the-browser">How to add it</a></p>
-          </div>
-          <div class="download-card card-stamp download-card-soon" aria-labelledby="windows-title">
-            <svg class="soon-sign" viewBox="0 0 200 100" aria-hidden="true" focusable="false">
-              <path class="soon-sign-string" d="M100 9 22 52M100 9l78 43" />
-              <rect class="soon-sign-edge" x="6" y="44" width="188" height="52" rx="12" />
-              <rect class="soon-sign-face" x="6" y="40" width="188" height="50" rx="12" />
-              <rect class="soon-sign-rim" x="11" y="45" width="178" height="40" rx="8" />
-              <text class="soon-sign-text" x="100" y="66" text-anchor="middle" dominant-baseline="middle">COMING SOON</text>
-              <circle class="soon-sign-nail" cx="100" cy="9" r="6" />
-              <circle class="soon-sign-glint" cx="98" cy="7" r="2" />
-            </svg>
-            <img class="download-icon" src="/assets/brand/logo/blowhorn-app-icon.svg" alt="" width="72" height="72">
-            <h2 id="windows-title" class="h3">Blowhorn for Windows<span class="visually-hidden">, coming soon</span></h2>
-            <p>We're working on it. Really.</p>
-            <p class="actions"><button class="button button-secondary windows-notify-toggle" type="button" id="windows-notify-toggle" hidden>Notify me when available</button></p>
-            <form id="windows-notify-form" class="newsletter windows-notify" method="post" action="https://api.blowhorn.ai/api/waitlist">
+          <div class="download-grid section-body">
+            <article id="download-status" class="card card-paper download-card download-card-mac" data-repo="blowhorn-ai/blowhorn-site" data-asset="Blowhorn-mac.dmg" data-version="3.0.7" aria-labelledby="mac-title">
+              <div class="download-card-head">
+                <img class="download-icon" src="/assets/brand/logo/blowhorn-app-icon.svg" alt="" width="56" height="56">
+                <div>
+                  <h3 id="mac-title" class="h3">Blowhorn for Mac</h3>
+                  <ul class="download-facts caption"><li>Version 3.0.7</li><li data-release="mac-date" hidden></li></ul>
+                </div>
+              </div>
+              <p>The Mac app runs your activities and installs the Blowhorn CLI and <span class="download-name">blowhorn-axi</span>.</p>
+              <div class="download-file">
+                <div class="download-file-name">
+                  <p class="download-req">Requires macOS 13 or newer</p>
+                  <ul class="download-facts caption"><li>Apple silicon and Intel</li><li data-release="mac-size" hidden></li></ul>
+                </div>
+                <a class="button button-secondary" href="/download/thanks/">Download</a>
+              </div>
+              <p class="download-fallback caption muted">After you click Download, your download starts on the next page. If it doesn't, <a href="https://github.com/blowhorn-ai/blowhorn-site/releases/download/v3.0.7/Blowhorn-3.0.7-mac-universal.dmg">download Blowhorn-3.0.7-mac-universal.dmg manually</a>.</p>
+              <div class="download-card-foot">
+                <p class="meta caption"><span><a href="https://github.com/blowhorn-ai/blowhorn-site/releases/tag/v3.0.7">Release notes</a></span><span><a href="https://github.com/blowhorn-ai/blowhorn-site/releases/download/v3.0.7/SHA256SUMS.txt">SHA256SUMS.txt</a></span><span><a href="/docs/how-to/set-up/install-the-app/#download">How to verify</a></span></p>
+              </div>
+            </article>
+            <article id="windows" class="card card-stamp download-card download-card-windows" aria-labelledby="windows-title">
+              <div class="download-card-head">
+                <img class="download-icon" src="/assets/brand/logo/blowhorn-app-icon.svg" alt="" width="56" height="56">
+                <div>
+                  <h3 id="windows-title" class="h3"><img class="windows-logo" src="/assets/platforms/windows.svg" alt="" width="20" height="20"> Blowhorn for Windows <span class="download-badge">Preview</span></h3>
+                  <ul class="download-facts caption"><li>Version 3.0.7</li></ul>
+                </div>
+              </div>
+              <p>An early build to try. It is signed with our own preview certificate, so Windows SmartScreen asks you to confirm once.</p>
+              <div class="download-file">
+                <div class="download-file-name">
+                  <p class="download-req">Requires 64-bit Windows 10 or 11</p>
+                  <ul class="download-facts caption"><li>Blowhorn-3.0.7-x64-setup.exe</li><li>139&nbsp;MB</li></ul>
+                </div>
+                <a class="button button-secondary" href="https://github.com/blowhorn-ai/blowhorn-site/releases/download/v3.0.7/Blowhorn-3.0.7-x64-setup.exe">Download</a>
+              </div>
+              <p class="meta caption"><span><a href="/docs/how-to/set-up/install-on-windows-preview/">Install guide</a></span><span><a href="https://github.com/blowhorn-ai/blowhorn-site/releases/download/v3.0.7/Blowhorn-3.0.7-x64-setup.exe.sha256">SHA-256</a></span></p>
+              <div class="download-card-foot">
+                <p class="actions windows-notify-actions"><button class="button button-secondary windows-notify-toggle" type="button" id="windows-notify-toggle" hidden>Notify me of the full release</button></p>
+            <form id="windows-notify-form" class="newsletter windows-notify" method="post" action="https://api.blowhorn.ai/api/waitlist" data-done="You are on the list! We will email you when the full Windows release is ready.">
               <label class="visually-hidden" for="windows-notify-email">Email address</label>
               <div class="newsletter-row">
                 <input type="email" id="windows-notify-email" name="email" autocomplete="email" placeholder="Email address" required maxlength="254">
@@ -307,11 +344,138 @@
                 <label for="windows-notify-website">Website</label>
                 <input id="windows-notify-website" name="website" type="text" tabindex="-1" autocomplete="off">
               </p>
-              <p class="caption muted">One email when Windows support ships, nothing else. Your address is only used for that, and every email carries an unsubscribe link.</p>
+              <p class="caption muted">We will email you to confirm, and when the full Windows release ships. Your address is only used for that, and every email carries an unsubscribe link.</p>
               <p id="windows-notify-status" class="windows-notify-status" role="status" tabindex="-1"></p>
             </form>
+
+              </div>
+            </article>
           </div>
-        </div>
+        </section>
+
+        <section id="tools" class="section download-section" aria-labelledby="tools-title">
+          <div class="section-head">
+            <p class="label">Tools</p>
+            <h2 id="tools-title" class="h2">Command line and extras</h2>
+            <p class="muted">Run Blowhorn from a terminal or an AI agent, start a post from any page, and give Windows a Blowhorn pointer.</p>
+          </div>
+          <div class="download-tools section-body">
+            <article class="card card-dispatch download-card download-card-cli" aria-labelledby="cli-title">
+              <div class="download-card-head">
+                <img class="download-icon" src="/assets/icons/blowhorn-terminal.svg" alt="" width="56" height="56">
+                <div>
+                  <p class="label">For your terminal</p>
+                  <h3 id="cli-title" class="h3">The Blowhorn CLI</h3>
+                  <ul class="download-facts caption"><li>Installed with the Mac app</li></ul>
+                </div>
+              </div>
+              <p>The <code>blowhorn</code> command runs the same engine, profiles and settings as the app, with nothing else to download.</p>
+              <figure class="term term-prompt" data-lang="bash">
+  <figcaption class="term-bar">
+    <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="term-title">terminal</span>
+    <span class="term-lang" aria-hidden="true">Shell</span>
+    <button type="button" class="term-copy" aria-label="Copy terminal to clipboard" hidden>
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>
+      <span class="term-copy-text">Copy</span>
+    </button>
+  </figcaption>
+  <div class="term-body"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="term-ps" aria-hidden="true">$ </span>blowhorn --help
+</span></span></code></pre></div></div>
+  <span class="term-status visually-hidden" role="status" aria-live="polite"></span>
+</figure>
+              <div class="download-card-foot">
+                <p class="download-req caption">Requires the Blowhorn Mac app</p>
+                <div class="actions">
+                  <a class="button button-secondary" href="/docs/how-to/set-up/install-the-app/#the-blowhorn-command">Set up the CLI</a>
+                  <p class="meta caption"><span><a href="/docs/reference/cli/">CLI reference</a></span></p>
+                </div>
+              </div>
+            </article>
+            <article class="card card-field download-card download-card-axi" aria-labelledby="axi-title">
+              <div class="download-card-head">
+                <img class="download-icon" src="/assets/icons/blowhorn-axi.svg" alt="" width="56" height="56">
+                <div>
+                  <p class="label">For AI agents</p>
+                  <h3 id="axi-title" class="h3">blowhorn-axi</h3>
+                  <ul class="download-facts caption"><li data-release="axi-version">On npm</li></ul>
+                </div>
+              </div>
+              <p>The command your AI agent runs to use Blowhorn: compact answers, a dry run before every action, and the next commands to try.</p>
+              <figure class="term term-prompt" data-lang="bash">
+  <figcaption class="term-bar">
+    <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="term-title">terminal</span>
+    <span class="term-lang" aria-hidden="true">Shell</span>
+    <button type="button" class="term-copy" aria-label="Copy terminal to clipboard" hidden>
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>
+      <span class="term-copy-text">Copy</span>
+    </button>
+  </figcaption>
+  <div class="term-body"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="term-ps" aria-hidden="true">$ </span>npm install -g blowhorn-axi
+</span></span></code></pre></div></div>
+  <span class="term-status visually-hidden" role="status" aria-live="polite"></span>
+</figure>
+              <p class="caption muted">The Mac app installs it too. Or run it once, with nothing to install: <code data-copy>npx blowhorn-axi</code></p>
+              <div class="download-card-foot">
+                <p class="download-req caption">Requires Node.js 20 or newer and the Blowhorn Mac app</p>
+                <div class="actions">
+                  <a class="button button-secondary" href="/docs/reference/cli/blowhorn-axi/">Read the docs</a>
+                  <p class="meta caption"><span><a href="https://www.npmjs.com/package/blowhorn-axi">npm package</a></span><span data-release="axi-notes" hidden><a href="https://github.com/blowhorn-ai/blowhorn-site/releases">Release notes</a></span></p>
+                </div>
+              </div>
+            </article>
+            <article class="card card-plain download-card download-card-wide download-card-bookmarklet" aria-labelledby="bookmarklet-title">
+              <div class="download-card-body">
+                <div class="download-card-head">
+                  <img class="download-icon" src="/assets/icons/blowhorn-bookmark.svg" alt="" width="56" height="56">
+                  <div>
+                    <p class="label">For your browser</p>
+                    <h3 id="bookmarklet-title" class="h3">The Blowhorn bookmarklet</h3>
+                  </div>
+                </div>
+                <p>Click it on any page to start a Blowhorn post from that page, its title and the text you selected.</p>
+                <p class="download-req caption">Requires the Blowhorn Mac app and Google Chrome</p>
+                <p class="actions">
+                  <a class="button button-secondary" href="javascript:(function(w,d){var s=String((w.getSelection&amp;&amp;w.getSelection())||&#34;&#34;).slice(0,4000);var u=&#34;blowhorn://content/new?url=&#34;+encodeURIComponent(String(w.location.href).slice(0,2048))+&#34;&amp;title=&#34;+encodeURIComponent(String(d.title||&#34;&#34;).slice(0,300))+&#34;&amp;text=&#34;+encodeURIComponent(s);var left=false;function gone(){left=true}w.addEventListener(&#34;blur&#34;,gone);d.addEventListener(&#34;visibilitychange&#34;,gone);w.setTimeout(function(){w.removeEventListener(&#34;blur&#34;,gone);d.removeEventListener(&#34;visibilitychange&#34;,gone);if(left||d.visibilityState===&#34;hidden&#34;||(d.hasFocus&amp;&amp;!d.hasFocus()))return;var n=d.createElement(&#34;div&#34;);n.setAttribute(&#34;role&#34;,&#34;alert&#34;);n.textContent=&#34;Blowhorn did not open. Install or start the Blowhorn desktop app, then try the bookmarklet again.&#34;;n.style.cssText=&#34;position:fixed;top:16px;right:16px;z-index:2147483647;max-width:360px;padding:10px 14px;background:#111;color:#f5f5f5;font:13px/1.4 -apple-system,system-ui,sans-serif;border:1px solid #444;border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,.4);cursor:pointer&#34;;n.onclick=function(){n.parentNode&amp;&amp;n.parentNode.removeChild(n)};d.body.appendChild(n);w.setTimeout(function(){n.parentNode&amp;&amp;n.parentNode.removeChild(n)},8000);},2000);w.location.href=u;})(window,document)">Blowhorn: capture</a>
+                  <span class="caption muted">Drag to your Google Chrome bookmarks bar</span>
+                </p>
+                <p class="meta caption"><span><a href="/docs/how-to/publish/manage-the-content-worksheet/#capture-a-page-from-the-browser">How to add it</a></span></p>
+              </div>
+              <div class="download-card-media">
+                <button type="button" class="video-card-poster download-video" data-play-video data-title="How to use the Blowhorn bookmarklet" data-sources="[{&#34;src&#34;:&#34;/assets/video/blowhorn-bookmarklet.webm&#34;,&#34;type&#34;:&#34;video/webm&#34;},{&#34;src&#34;:&#34;/assets/video/blowhorn-bookmarklet.mp4&#34;,&#34;type&#34;:&#34;video/mp4&#34;}]" data-poster="/assets/video/blowhorn-bookmarklet-poster.webp" aria-label="Play video: How to use the Blowhorn bookmarklet, 0:28" aria-describedby="bookmarklet-video-desc">
+                  <img src="/assets/video/blowhorn-bookmarklet-poster.webp" alt="" width="1920" height="1080" loading="lazy">
+                  <span class="video-card-play" aria-hidden="true"><span class="play-disc">&#9654;</span></span>
+                  <span class="video-card-duration">0:28</span>
+                </button>
+                <p id="bookmarklet-video-desc" class="visually-hidden">A 28-second video with on-screen captions. On the download page, Blowhorn: capture is dragged to the Google Chrome bookmarks bar. On an article, one sentence is selected and the bookmark is clicked. The Blowhorn Mac app opens Add to the queue with the selected text, the link and the page title filled in, ready for a platform and a profile.</p>
+              </div>
+            </article>
+            <article class="card card-stamp download-card download-card-wide download-card-pointers" aria-labelledby="pointers-title">
+              <div class="download-card-body">
+                <div class="download-card-head">
+                  <img class="download-icon" src="/assets/icons/blowhorn-pointer.svg" alt="" width="56" height="56">
+                  <div>
+                    <p class="label">For Windows</p>
+                    <h3 id="pointers-title" class="h3">Blowhorn pointers for Windows</h3>
+                  </div>
+                </div>
+                <p>Mouse pointers in Blowhorn colors. Extract the ZIP, right-click install.inf, choose Install, then pick Blowhorn in your pointer settings.</p>
+              </div>
+              <div class="download-card-body">
+                <div class="download-file">
+                  <div class="download-file-name">
+                    <p class="download-req">Requires Windows 11</p>
+                    <ul class="download-facts caption"><li>blowhorn-cursors-windows.zip</li><li>169&nbsp;KB</li></ul>
+                  </div>
+                  <a class="button button-secondary" href="/downloads/blowhorn-cursors-windows.zip">Download</a>
+                </div>
+                <p class="meta caption">Removal steps are in the ZIP's README.txt</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
         <aside class="download-requirements" aria-labelledby="requirements-title">
           <div>
             <p class="label">What you need</p>
@@ -327,6 +491,15 @@
         </aside>
       </div>
     </main>
+    <dialog class="video-dialog" data-video-dialog aria-labelledby="video-dialog-title">
+  <video controls preload="metadata" playsinline></video>
+  <div class="video-dialog-youtube" data-dialog-youtube hidden></div>
+  <div class="video-dialog-bar">
+    <span class="vd-title" id="video-dialog-title" data-dialog-title></span>
+    <button type="button" class="video-dialog-close" data-dialog-close>Close</button>
+  </div>
+</dialog>
+
 
     <footer class="site-footer">
       <div class="wrap">
@@ -393,9 +566,25 @@
     </section>
 
 
-    <script src="/js/download.min.0d267da0c98c909efa4396777c1af645cbef27e7e0c6ef5c9541cb961b100194.js" defer></script>
-    <script src="/js/code-card.min.681cde1d563b320da97fa3f2c094be9469b193e726a2734eb3eb264d3a5e33e4.js" defer></script>
+    <script src="/js/download.min.70b533f9428297825541c7607a09877cade45686f65660c6171d587af87dc1d7.js" defer></script>
+<script src="/js/resources.bundle.min.937990ac2d017ec7110ae1d8d7b52da183cf057c78ad7ed251d6d5f982f285a5.js" defer></script>
+
+    <script src="/js/code-card.min.4c2fda39af25d3b3a223aadf8e3efc2e0e053f069721072f4e5f7eb7675226b5.js" defer></script>
     <script type="application/json" id="docs-events">{"$schema":"../schemas/docs_events.schema.json","attribution_params":["first_source","first_medium","first_campaign","first_content","first_term","first_referrer_host","landing_guide","landing_page"],"clients":{"chatgpt":"ChatGPT","claude-code":"Claude Code","claude-desktop":"Claude Desktop","cline":"Cline","cursor":"Cursor","gemini-cli":"Gemini CLI","goose":"Goose","openai-codex-cli":"OpenAI Codex CLI","vs-code":"VS Code with GitHub Copilot","vs-code-with-github-copilot":"VS Code with GitHub Copilot","windsurf-devin-desktop":"Windsurf (Devin Desktop)","zed":"Zed"},"consent_event":"blowhorn:consent","consent_key":"blowhorn-consent","default_client":"general","events":{"docs_guide_view":{"description":"A tracked guide was viewed after consent: once per page load.","params":["page_path","guide","client"]},"docs_outbound_click":{"description":"A link to npm, an MCP registry or a Blowhorn download was followed.","params":["page_path","client","link_kind","link_url"]},"docs_snippet_copy":{"description":"The copy button on a code card was pressed. Never carries the copied text.","params":["page_path","client","snippet_kind","snippet_title"]}},"internal_hosts":["blowhorn.ai","www.blowhorn.ai"],"outbound":[{"hosts":["npmjs.com","www.npmjs.com","registry.npmjs.org"],"kind":"npm"},{"hosts":["registry.modelcontextprotocol.io"],"kind":"registry"},{"hosts":["github.com"],"kind":"registry","paths":["^/mcp(/|$)"]},{"hosts":["github.com"],"kind":"download","paths":["^/blowhorn-ai/[^/]+/releases(/|$)"]},{"hosts":["blowhorn.ai","www.blowhorn.ai"],"kind":"download","paths":["^/download/"]}],"pages":["/docs/how-to/set-up/connect-mcp-client/","/docs/reference/mcp-server/","/docs/reference/python-client/","/docs/tutorials/first-mcp-connection/","/docs/explanation/mcp-and-safety/","/ai/mcp/"],"snippet_kinds":{"bash":"shell","console":"shell","json":"json","sh":"shell","shell":"shell","text":"text","toml":"toml","yaml":"yaml","yml":"yaml","zsh":"shell"},"storage_key":"blowhorn-docs-attribution","utm_params":["utm_source","utm_medium","utm_campaign","utm_content","utm_term"]}</script>
-    <script src="/js/docs-attribution.min.1be585bb90d12fd1bc9a08fea053d087e031b32eced81aeba9f8f18390a7c3ad.js" integrity="sha256-G&#43;WFu5DRL9G8mgj&#43;oFPQh&#43;Axsy7O2Brrqfjxg5Cnw60=" crossorigin="anonymous" defer></script>
+    <script src="/js/docs-attribution.min.1be585bb90d12fd1bc9a08fea053d087e031b32eced81aeba9f8f18390a7c3ad.js" integrity="sha256-G&#43;WFu5DRL9G8mgj&#43;oFPQh&#43;Axsy7O2Brrqfjxg5Cnw60=" crossorigin="anonymous" defer></script><div id="pagefind-search-modal" class="pagefind-modal" hidden role="dialog" aria-modal="true" aria-label="Search site">
+  <div class="pagefind-modal__backdrop" data-pagefind-close></div>
+  <div class="pagefind-modal__dialog">
+    <div class="pagefind-modal__header">
+      <span class="pagefind-modal__title">Search</span>
+      <div class="pagefind-modal__actions">
+        <kbd class="pagefind-modal__kbd">Esc</kbd>
+        <button type="button" class="pagefind-modal__close" data-pagefind-close aria-label="Close search">&times;</button>
+      </div>
+    </div>
+    <div id="pagefind-search-container" class="pagefind-modal__body"></div>
+  </div>
+</div>
+<script src="/js/pagefind-search.min.cdfa592c0e9f6ccfc38627d1202a85bcc87de961bdf7e8b10ea8a521ed3f4fc0.js" defer></script>
+
   </body>
 </html>
