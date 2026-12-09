@@ -2590,6 +2590,8 @@ body { background: var(--surface); }
    Built on the Agentic AI Marketing glass components. */
 .versus-page .agent-mark-xl { font-size: 1.6rem; }
 .versus-page .agent-hero-plus { font-size: 1.25rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+.versus-honest-fit { padding: var(--card-pad); margin-bottom: var(--head-gap); border-radius: var(--radius-lg, 16px); }
+.versus-honest-fit__lead { max-width: var(--text-measure); margin: 0; }
 /* Four presentation patterns, one per kind of information, so the page reads as
    a sequence instead of a stack of identical cards (tokens: --teal, --teal-deep,
    --teal-bright, --surface-tint, --line, --line-strong, --ink-muted, --radius-lg,
