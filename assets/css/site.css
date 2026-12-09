@@ -4367,14 +4367,18 @@ a.docs-card.platform-card[href$="/facebook/"]::before { background-image: url(".
   flex-wrap: wrap;
 }
 .docs-page-meta .td-page-meta__lastmod { margin: 0; }
-.docs-page-edit-link {
+.docs-page-edit-link,
+.docs-page-meta-edit,
+.docs-page-meta-view {
   color: var(--ink-muted);
   text-decoration: underline;
   text-decoration-style: dotted;
   text-decoration-thickness: 0.5px;
   text-underline-offset: 2px;
 }
-.docs-page-edit-link:hover { color: var(--link); }
+.docs-page-edit-link:hover,
+.docs-page-meta-edit:hover,
+.docs-page-meta-view:hover { color: var(--link); }
 
 /* ---------- Support page (/support/) ---------- */
 .support-contact-grid {
